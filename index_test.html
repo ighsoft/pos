@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  PAR POS — الإصدار: b60-32 "المساحة على التابلت" (قيس على Tab S7 FE: 1280×724 وبخطّ Baloo)
+    ✅ رأس PAR POS سطرٌ واحد (⚙️ أيقونة). رؤوس الأعمدة أنحف. فراغات الزبائن وبحث المنتجات أصغر.
+    ✅ منطقة الانتظار تكبر مع البطاقات حتى سطرين على الأكثر، والزائد يتمرّر؛ السلال تأخذ الباقي.
+    ✅ «➕ جديد» ← «➕». منطقة المسح صفٌّ واحد: الخانة + ➕ + 📷.
+    ✅ بطاقة المنتج: الاسم وحده في السطر الأوّل، والزرّان ℹ️ ➕ في الزاوية العليا اليسرى؛
+       السطر الثاني: السعر · الشارة · 📷 الباركود · 📦 المخزون (والحدّ فقط حين يكون تحته). الفئة في ℹ️ وأزرار الفئات.
+  ------------------------------------------------------------
   PAR POS — الإصدار: b60-31 "الجملة + التسمية + شريط الربط"
     ✅ السلّة المربوطة بزبون جملة = سعر الجملة في كلّ شيء: الأسطر والمجموع والدفع النقديّ (السلّة كاملة أو سطر واحد) والطباعة وتلميحات السحب ونافذة ℹ️.
        المخزَّن في السلّة لا يتغيّر؛ السعر يُحسب لحظة العرض/الدفع (_itemEff). منتج بلا سعر جملة = تجزئة. «✅ سجّل» كما كان.
@@ -1734,11 +1741,8 @@
         .floating-card-buttons .fc-small { padding:2px 5px !important; font-size:11px !important; opacity:.85; }
         .product-item .product-info { min-width:0; }
         .pi-l1 { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-        .pi-l1 .pi-price { margin-inline-start:auto; font-weight:800; white-space:nowrap; }
         .pi-l2 { display:flex; align-items:center; gap:6px; margin-top:2px; font-size:10px; }
         .pi-l2 .product-barcode-small, .pi-l2 .product-stock { white-space:nowrap; }
-        .pi-l2 .pi-btns { margin-inline-start:auto; display:flex; gap:4px; }
-        .pi-l2 .pi-btns button { padding:2px 8px; font-size:12px; }
         .customer-card .customer-name { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
         .customer-card .customer-actions { flex-wrap:nowrap; align-items:center; gap:5px; }
         .customer-card .customer-actions button { padding:5px 10px !important; white-space:nowrap; }
@@ -1815,15 +1819,37 @@
         @keyframes beltBump { 0%{transform:scale(1)} 40%{transform:scale(1.035) translateY(-3px)} 100%{transform:scale(1)} }
         @keyframes beltBumpC { 0%{transform:translate(-50%,-50%) scale(1)} 40%{transform:translate(-50%,-50%) scale(1.15)} 100%{transform:translate(-50%,-50%) scale(1)} }
         @media (prefers-reduced-motion: reduce) { .belt-flow, .belt-pill { animation:none !important; } .belt-pill { display:none; } }
+        /* ✅ b60-32: المساحة على التابلت */
+        .column-header { padding-top:5px !important; padding-bottom:5px !important; min-height:0 !important; }
+        .column-header button { padding-top:3px !important; padding-bottom:3px !important; min-height:0 !important; }
+        .column-header:has(#lockBtn) { flex-wrap:nowrap !important; padding-top:8px !important; padding-bottom:8px !important; }
+        .column-header:has(#lockBtn) > span:first-child { white-space:nowrap; }
+        .customers-section .search-area { padding:4px 4px 2px !important; }
+        .customers-filter-bar { padding:2px 6px !important; }
+        .customers-list { padding-top:4px !important; }
+        .products-search-area { padding-bottom:2px !important; margin-bottom:0 !important; }
+        #productsList { padding-top:2px !important; max-height:none !important; } /* كان 300px ثابتاً فيترك فراغاً فوق منطقة المسح */
+        #scanArea { padding:8px !important; }
+        #scanArea .scan-row { display:flex; gap:6px; align-items:center; }
+        #scanArea .scan-row #barcodeInput { flex:1 1 0; min-width:0; width:auto; margin:0; }
+        #scanArea .scan-row button { flex:0 0 auto; padding:8px 13px; font-size:16px; line-height:1.1; }
+        .product-item .product-info { flex:1 1 100%; min-width:0; }
+        .product-item > .pi-btns { position:absolute; top:4px; inset-inline-end:4px; display:flex; gap:4px; z-index:2; flex-wrap:nowrap; }
+        .product-item > .pi-btns button { padding:2px 8px; font-size:12px; }
+        .pi-l1 { padding-inline-end:62px; min-height:26px; }
+        .pi-l2 { flex-wrap:nowrap; min-width:0; }
+        .pi-l2 .pi-price { white-space:nowrap; font-size:12px; font-weight:800; flex:0 0 auto; }
+        .pi-l2 .pi-lv, .pi-l2 .product-barcode-small { flex:0 0 auto; }
+        .pi-l2 .product-stock { overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto; }
         /* حالاتٌ لا يجوز أن يخفيها الجلد — تُعاد صراحةً (درس b60-25) */
         body:not(.dark-mode) .customer-card.drag-over-highlight { border-color:#16a34a; background:#dcfce7; }
         body:not(.dark-mode) .cart-card.dz-hot, body:not(.dark-mode) .customer-card.dz-hot { background:var(--dzt) !important; }
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-31';
+        const APP_VERSION = 'v1.5-b60-32';
         const APP_RELEASE_DATE = '2026-11-28';
-        const APP_BUILD = 6031; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6032; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -1958,7 +1984,7 @@
     </div>
 
     <div class="column col-right" style="display:flex; flex-direction:column;">
-        <div class="column-header"><span>📦 PAR POS</span><div style="display:flex;gap:6px;align-items:center;"><span id="devicesIndicator" style="font-size:11px;color:#94a3b8;display:none;background:rgba(255,255,255,0.1);border-radius:20px;padding:2px 8px 2px 6px;display:inline-flex;align-items:center;gap:4px;" title="عدد الأجهزة المتصلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="devicesCount" style="font-weight:bold;color:#e2e8f0;">1</span></span><span id="cloudStatusIndicator" style="font-size:10px;color:#94a3b8;"></span><button id="lockBtn" style="background:#ef4444;padding:4px 10px;font-size:11px;display:none;" onclick="lockSystem()">🔒</button><button id="generalSettingsBtn" style="background:#6d28d9; padding:4px 10px; font-size:11px;">⚙️ إعدادات</button></div></div>
+        <div class="column-header"><span>📦 PAR POS</span><div style="display:flex;gap:6px;align-items:center;"><span id="devicesIndicator" style="font-size:11px;color:#94a3b8;display:none;background:rgba(255,255,255,0.1);border-radius:20px;padding:2px 8px 2px 6px;display:inline-flex;align-items:center;gap:4px;" title="عدد الأجهزة المتصلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="devicesCount" style="font-weight:bold;color:#e2e8f0;">1</span></span><span id="cloudStatusIndicator" style="font-size:10px;color:#94a3b8;"></span><button id="lockBtn" style="background:#ef4444;padding:4px 10px;font-size:11px;display:none;" onclick="lockSystem()">🔒</button><button id="generalSettingsBtn" title="⚙️ إعدادات" style="background:#6d28d9; padding:4px 10px; font-size:13px;">⚙️</button></div></div>
         <div style="padding: 12px; display: flex; flex-direction: column; flex: 1; min-height: 0; box-sizing: border-box;">
             <!-- ✅ b55-3: المنتجات في الأعلى -->
             <div class="column-header" style="background:#334155; display:flex; justify-content:space-between; align-items:center;">
@@ -1966,7 +1992,7 @@
                 <div style="display:flex;gap:6px;">
                     <button id="receptionBtn" style="background:#0e7490; padding:4px 8px;font-size:11px;white-space:nowrap;">📦 استلام</button>
                     <button id="stockReportBtn" class="btn-warning" style="padding:4px 8px;font-size:11px;white-space:nowrap;">⚠️ مخزن</button>
-                    <button id="addProductManuallyBtn" style="background:#2c3e66; padding:4px 8px; font-size:11px;white-space:nowrap;">➕ جديد</button>
+                    <button id="addProductManuallyBtn" title="➕ منتج جديد" style="background:#2c3e66; padding:4px 10px; font-size:13px;white-space:nowrap;">➕</button>
                 </div>
             </div>
             <div id="stockAlertBanner" class="stock-alert-banner">⚠️ <span id="stockAlertText"></span> — اضغط للتفاصيل</div>
@@ -1977,13 +2003,10 @@
 
             <!-- ✅ b55-3: منطقة المسح في الأسفل — نقطة الربط تظهر هنا -->
             <div id="scanArea" style="position: relative; margin-top: auto; padding: 10px; background: linear-gradient(135deg, #1e293b, #334155); border-radius: 16px; border: 2px solid #475569; flex-shrink: 0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span style="color:#e2e8f0; font-weight:bold; font-size:13px;">📷 مسح الباركود</span>
-                </div>
-                <input type="text" id="barcodeInput" class="search-input" placeholder="📲 أدخل باركود" autocomplete="off" style="width:100%">
-                <div style="display:flex;gap:6px;margin-top:6px;">
-                    <button id="scanManualBtn" style="flex:1;">➕ إضافة منتج</button>
-                    <button id="cameraScanBtn" class="btn-success" style="flex:1;">📷 فتح الكاميرا</button>
+                <div class="scan-row"><!-- ✅ b60-32: صفٌّ واحد -->
+                    <input type="text" id="barcodeInput" class="search-input" placeholder="📲 أدخل باركود" autocomplete="off">
+                    <button id="scanManualBtn" title="➕ إضافة منتج">➕</button>
+                    <button id="cameraScanBtn" class="btn-success" title="📷 فتح الكاميرا">📷</button>
                 </div>
                 <div id="cameraPreview" style="margin-top:10px; display:none; position:relative;">
                     <video id="video" autoplay playsinline style="width:100%; border-radius:16px;"></video>
@@ -6982,7 +7005,7 @@
             const _lv = _stkLevel(p); // ✅ b60-30: نفس مستويات نافذة المخزن
             const div = document.createElement('div');
             div.className = `product-item ${isLow ? 'low-stock-item' : ''} ${_lv !== 'ok' ? 'stk-b-' + _lv : ''}`;
-            div.innerHTML = `<div class="product-info"><div class="pi-l1"><strong>${escapeHtml(p.name)}</strong>${p.category ? ` <span class="pi-cat" style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:1px 7px;border-radius:20px;">${escapeHtml(p.category)}</span>` : ''}${_lv !== 'ok' ? `<span class="pi-lv">${_lv === 'zero' ? 'نفد' : _lv === 'danger' ? 'قارب النفاد' : 'وصل الحدّ'}</span>` : ''}${(() => { const _wc = _activeWCust(); return (_wc && p.wholesalePrice > 0 && p.wholesalePrice !== p.price) ? `<span class="pi-price pi-ws" dir="ltr"><s>${formatPrice(p.price)}</s> ${_boltS()}${formatPrice(p.wholesalePrice)} ${getCurrencySymbol()}</span>` : `<span class="pi-price" dir="ltr">${formatPrice(p.price)} ${getCurrencySymbol()}</span>`; })()}</div><div class="pi-l2"><span class="product-barcode-small">📷 ${escapeHtml(p.barcode)}</span><span class="product-stock ${isLow ? 'low-stock' : ''}">· 📦 ${formatNumber(p.stock)} ${isLow && _lv === 'ok' ? '⚠️ منخفض' : ''} · حد: ${p.minStock}</span><span class="pi-btns"><button class="edit-product-btn btn-info" data-id="${escapeHtml(p.id)}" style="padding:2px 7px;">ℹ️</button><button class="btn-add-quick add-product-to-floating" data-barcode="${escapeHtml(p.barcode)}" style="background:#10b981;">➕</button></span></div></div>${_lv !== 'ok' ? _boilHtml(_lv) : ''}`; // ✅ b60-29: سطران
+            div.innerHTML = `<div class="product-info"><div class="pi-l1"><strong>${escapeHtml(p.name)}</strong></div><div class="pi-l2">${(() => { const _wc = _activeWCust(); return (_wc && p.wholesalePrice > 0 && p.wholesalePrice !== p.price) ? `<span class="pi-price pi-ws" dir="ltr"><s>${formatPrice(p.price)}</s> ${_boltS()}${formatPrice(p.wholesalePrice)} ${getCurrencySymbol()}</span>` : `<span class="pi-price" dir="ltr">${formatPrice(p.price)} ${getCurrencySymbol()}</span>`; })()}${_lv !== 'ok' ? `<span class="pi-lv">${_lv === 'zero' ? 'نفد' : _lv === 'danger' ? 'قارب النفاد' : 'وصل الحدّ'}</span>` : ''}<span class="product-barcode-small">📷 ${escapeHtml(p.barcode)}</span><span class="product-stock ${isLow ? 'low-stock' : ''}">· 📦 ${formatNumber(p.stock)}${isLow && _lv === 'ok' ? ' ⚠️ منخفض' : ''}${isLow ? ` · حد: ${p.minStock}` : ''}</span></div></div><span class="pi-btns"><button class="edit-product-btn btn-info" data-id="${escapeHtml(p.id)}" title="معلومات المنتج">ℹ️</button><button class="btn-add-quick add-product-to-floating" data-barcode="${escapeHtml(p.barcode)}" style="background:#10b981;" title="أضف للانتظار">➕</button></span>${_lv !== 'ok' ? _boilHtml(_lv) : ''}`; // ✅ b60-32: الاسم سطرٌ كامل، الزرّان في الزاوية، الباركود باقٍ
             container.appendChild(div);
             if (_piPopState && p.barcode === _piPopState.bc && Date.now() < _piPopState.until) { try { _piPopApply(div, p.barcode, _piPopState.plus); _piPopState.plus = false; } catch(e) {} } // ✅ b60-30: القفزة تنجو من إعادة الرسم
         });
@@ -7051,6 +7074,18 @@
         el.style.display = 'flex';
     }
     document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('#settingsBtn')) setTimeout(_loadCartTermInputs, 0); }, true);
+    // ✅ b60-32: منطقة الانتظار تكبر حتى سطرين على الأكثر (يُقاس من أطول بطاقة)، والزائد يتمرّر
+    function _waitMaxUpdate() {
+        const a = document.getElementById('floatingArea'); if (!a) return;
+        const cards = a.querySelectorAll('.floating-card');
+        if (!cards.length) { a.style.maxHeight = ''; return; }
+        let h = 0; cards.forEach(c => { h = Math.max(h, c.getBoundingClientRect().height); });
+        if (h <= 0) return;
+        const cs = getComputedStyle(a), px = v => parseFloat(v) || 0;
+        const m = Math.ceil(h * 2 + (px(cs.rowGap) || 12) + px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth));
+        a.style.maxHeight = m + 'px';
+    }
+    window.addEventListener('resize', () => { try { _waitMaxUpdate(); } catch(e) {} });
     function _piPop(bc) {
         _piPopState = { bc, until: Date.now() + 500, plus: true };
         const btn = document.querySelector('#productsList .add-product-to-floating[data-barcode="' + (window.CSS && CSS.escape ? CSS.escape(bc) : bc) + '"]');
@@ -7553,6 +7588,7 @@
             if (box && num) { num.textContent = pc; box.style.display = pc > 0 ? 'inline-flex' : 'none'; }
             try { _flameUpdate(); } catch(e) {} // ✅ b60-30
             try { _wsStripUpdate(); _applyCartTerm(); } catch(e) {} // ✅ b60-31
+            try { _waitMaxUpdate(); } catch(e) {} // ✅ b60-32
         })();
         const fa = document.getElementById('floatingArea'); fa.innerHTML = '';
         // ✅ b56-4: مجموع أسعار بطاقات الانتظار بالعملتين (مثل السلة تماماً)
