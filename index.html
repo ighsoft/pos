@@ -1160,6 +1160,13 @@
 .stk-act.a-gr{background:#fff;border:2px solid #CBD2D7;color:#555;}
 .stk-pend-inp{width:76px;text-align:center;font-weight:800;font-size:13px;background:#FFF3B0;border:2px solid #FFC800;border-radius:9px;padding:3px 4px;font-family:inherit;}
 .stk-pend-inp.stk-pend-cat{width:130px;font-size:11.5px;padding:1px 6px;}
+/* ✅ b60-40: وضع Excel — كلّ رقم يُكتب مباشرة */
+.stk-table td.stk-cell{cursor:text;}
+.stk-table tbody tr.disp td.stk-cell:hover{box-shadow:inset 0 0 0 2px #CBD2D7;border-radius:8px;}
+.stk-table td.stk-namecell-td{cursor:pointer;}
+.stk-pend-inp.stk-cell-inp:focus{outline:none;border-color:#1CB0F6;}
+.stk-pend-inp.stk-same{background:#fff;border-color:#1CB0F6;}
+body.dark-mode .stk-pend-inp.stk-same{background:#0f172a;}
 .stk-foot-left{display:flex;align-items:center;gap:8px;}
 .stk-bulkbar{display:flex;gap:6px;align-items:center;background:#0e4f63;color:#fff;border-radius:14px;padding:5px 9px;font-size:12.5px;flex-wrap:wrap;}
 .stk-bulkbar button{background:rgba(255,255,255,.16);color:#fff;border:none;border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;}
@@ -2012,9 +2019,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-39';
+        const APP_VERSION = 'v1.5-b60-40';
         const APP_RELEASE_DATE = '2026-12-02';
-        const APP_BUILD = 6039; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6040; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -2445,7 +2452,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         <option value="name_asc">الاسم أ-ي</option>
         <option value="category">الصنف</option>
       </select>
-      <span class="stk-edit-hint">✏️ المس سطراً لتعديله · ☐ حدّد عدّة أسطر لعمل جماعيّ</span>
+      <span class="stk-edit-hint">✏️ المس رقماً لتعديله ثمّ «💾 حفظ» للكلّ · المس الاسم لتعديل المنتج · ☐ عمل جماعيّ</span>
     </div>
 
     <!-- معاينة الكاميرا -->
@@ -8126,7 +8133,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         _stockEditingId = null;
         _stockPage = 1;
         _stkPulse = '__all';
-        _stkSel.clear(); _stkPend = {}; _stkBulkClose(); // ✅ b60-39
+        _stkSel.clear(); _stkPend = {}; _stkPendO = {}; _stkBulkClose(); // ✅ b60-39/40
         document.getElementById('stockReportModal').style.display = 'flex';
         _stkFillCats();
         // أزرار الفلتر المخفية (للتوافق مع منطق lowOnly)
@@ -8180,7 +8187,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     // ===== ✅ b60-39: المخزن الذكيّ — العدسات، التحديد، العمل الجماعيّ =====
     let _stkLens = 'attn';
     let _stkSel = new Set();      // معرّفات الأسطر المحدّدة
-    let _stkPend = {};            // تعديلات جماعيّة لم تُحفظ: { id: { field: value } }
+    let _stkPend = {};            // تعديلات لم تُحفظ: { id: { field: value } }
+    let _stkPendO = {};           // ✅ b60-40: قيمة الخانة لحظة بدء تعديلها { id: { field: value } } — للمخزون بالفرق
     let _stkVisibleIds = [];
     const _STK_LENSES = [
         { k:'attn',       t:'⭐ يحتاج انتباهاً',          c:'#1CB0F6' },
@@ -8345,21 +8353,13 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 </tr>`;
             }
             const sel=_stkSel.has(id), pd=_stkPend[id]||null;
-            const pin=(fld,shown)=> (pd && fld in pd)
-                ? `<input class="stk-pend-inp" type="number" min="0" step="0.01" value="${escapeHtml(String(pd[fld]))}" data-pid="${escapeHtml(id)}" data-pf="${fld}" onclick="event.stopPropagation()" oninput="_stkPendInput(this)">`
-                : shown;
             const catShown = (pd && 'category' in pd)
                 ? `<input class="stk-pend-inp stk-pend-cat" type="text" list="stkCatList" value="${escapeHtml(String(pd.category))}" data-pid="${escapeHtml(id)}" data-pf="category" onclick="event.stopPropagation()" oninput="_stkPendInput(this)">`
                 : (p.category ? escapeHtml(p.category) : '<span style="color:#D98A00">بلا صنف</span>');
-            const bar = f.mn>0 ? `<div class="stk-bar"><i style="width:${Math.max(3,Math.min(100,Math.round(f.st/(2*f.mn)*100)))}%;background:${_STK_LVLCOL[l]}"></i></div>` : '';
-            return `<tr class="disp ${sel?'stk-sel-row':''} ${pd?'stk-pend-row':''}" data-id="${escapeHtml(p.id)}" onclick="_stkOpenEditEl(this)">
+            return `<tr class="disp ${sel?'stk-sel-row':''} ${pd?'stk-pend-row':''}" data-id="${escapeHtml(p.id)}">
                 <td class="c" onclick="event.stopPropagation();_stkToggleSelEl(this)"><span class="stk-ck ${sel?'on':''}">${sel?'✓':''}</span></td>
-                <td><div class="stk-name-cell"><span class="stk-lvl-bar" style="background:${_STK_LVLCOL[l]}"></span><div style="min-width:0;"><div class="stk-pname">${escapeHtml(p.name)}<span class="stk-ptype">${p.productType==='weight'?'وزن':p.productType==='cash'?'نقد':'قطعة'}</span>${_stkChips(f)}</div><div class="stk-pmeta">${escapeHtml(p.barcode)} · ${catShown}</div></div></div></td>
-                <td class="c"><span class="stk-pill ${pc}">${formatNumber(p.stock||0)} ${stIcon}</span>${bar}</td>
-                <td class="c">${pin('price',`<span class="stk-price" style="${f.sellBad?'color:#D64545':''}">${formatPrice(p.price||0)}</span>`)}</td>
-                <td class="c" style="color:#1d4ed8;font-family:monospace;font-size:12px;">${pin('wholesalePrice', p.wholesalePrice>0?`<span style="${f.whBad?'color:#D64545':''}">${formatPrice(p.wholesalePrice)}</span>`:'<span style=\'color:#cbd5e1\'>—</span>')}</td>
-                <td class="c" style="color:#64748b;font-family:monospace;">${p.costPrice>0?formatPrice(p.costPrice):'<span style=\'color:#D98A00\' title=\'بلا سعر شراء\'>—</span>'}</td>
-                <td class="c" style="color:#64748b;font-family:monospace;">${pin('minStock', String(p.minStock||0))}</td>
+                <td class="stk-namecell-td" onclick="_stkOpenEditEl(this.closest('tr'))"><div class="stk-name-cell"><span class="stk-lvl-bar" style="background:${_STK_LVLCOL[l]}"></span><div style="min-width:0;"><div class="stk-pname">${escapeHtml(p.name)}<span class="stk-ptype">${p.productType==='weight'?'وزن':p.productType==='cash'?'نقد':'قطعة'}</span>${_stkChips(f)}</div><div class="stk-pmeta">${escapeHtml(p.barcode)} · ${catShown}</div></div></div></td>
+                ${_STK_CELLF.map(fl=>`<td class="c stk-cell" data-f="${fl}" onclick="_stkCellEdit(this)">${_stkCellHtml(p,fl,f)}</td>`).join('')}
                 <td class="c" onclick="event.stopPropagation()">${_stkAction(f)}</td>
             </tr>`;
         }).join('');
@@ -8448,20 +8448,97 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if(s===''||!isFinite(n)||n<0) return {ok:false,msg:'رقم غير صالح'};
         if(n>=100000) return {ok:false,msg:'الرقم '+s+' كبير جداً — يبدو أنّ القارئ كتب باركوداً'};
         if(field==='price' && n<=0) return {ok:false,msg:'سعر البيع يجب أن يكون أكبر من 0'};
-        return {ok:true,v:field==='minStock'?_qty(n):_money(n)};
+        return {ok:true,v:(field==='minStock'||field==='stock')?_qty(n):_money(n)};
     }
     function _stkBulkApply(field){
         const inp=document.getElementById('stkBulkVal'); if(!inp) return;
         const r=_stkCheckVal(field, inp.value);
         if(!r.ok){ _stkFlash('⛔ '+r.msg); inp.focus(); return; }
-        _stkSel.forEach(id=>{ if(!products.some(p=>String(p.id)===id)) return; (_stkPend[id]=_stkPend[id]||{})[field]=r.v; });
+        _stkSel.forEach(id=>{ const p=products.find(x=>String(x.id)===id); if(!p) return; (_stkPend[id]=_stkPend[id]||{})[field]=r.v; const O=(_stkPendO[id]=_stkPendO[id]||{}); if(!(field in O)) O[field]=p[field]; });
         _stkSel.clear(); _stkBulkClose(); _stkRerender();
     }
-    function _stkPendInput(el){ // التعديل الاستثنائيّ لسطر واحد قبل الحفظ
-        const id=el.getAttribute('data-pid'), f=el.getAttribute('data-pf');
-        if(_stkPend[id]) _stkPend[id][f]=el.value;
+    // ===== ✅ b60-40: وضع Excel — المس رقماً، اكتب، و«💾 حفظ» واحد للكلّ =====
+    const _STK_CELLF = ['stock','price','wholesalePrice','costPrice','minStock'];
+    function _stkCellHtml(p, fl, f){
+        const id=String(p.id), pd=_stkPend[id];
+        if(pd && fl in pd) return _stkCellInp(id, fl, pd[fl], '');
+        f = f || _stkFlags(p, {bc:{},dup:{}});
+        if(fl==='stock'){
+            const l=_stkLevel(p), pc=_stkPillClass(l), stIcon=l==='zero'?'❌':l==='danger'?'🔴':l==='warn'?'⚠️':'';
+            const bar = f.mn>0 ? `<div class="stk-bar"><i style="width:${Math.max(3,Math.min(100,Math.round(f.st/(2*f.mn)*100)))}%;background:${_STK_LVLCOL[l]}"></i></div>` : '';
+            return `<span class="stk-pill ${pc}">${formatNumber(p.stock||0)} ${stIcon}</span>${bar}`;
+        }
+        if(fl==='price') return `<span class="stk-price" style="${f.sellBad?'color:#D64545':''}">${formatPrice(p.price||0)}</span>`;
+        if(fl==='wholesalePrice') return p.wholesalePrice>0?`<span style="color:${f.whBad?'#D64545':'#1d4ed8'};font-family:monospace;font-size:12px;">${formatPrice(p.wholesalePrice)}</span>`:'<span style="color:#cbd5e1">—</span>';
+        if(fl==='costPrice') return p.costPrice>0?`<span style="color:#64748b;font-family:monospace;">${formatPrice(p.costPrice)}</span>`:'<span style="color:#D98A00" title="بلا سعر شراء">—</span>';
+        return `<span style="color:#64748b;font-family:monospace;">${p.minStock||0}</span>`;
     }
-    function _stkPendUndo(){ _stkPend={}; _stkRerender(); }
+    function _stkCellInp(id, fl, v, o0){
+        return `<input class="stk-pend-inp stk-cell-inp" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(String(v))}" data-pid="${escapeHtml(String(id))}" data-pf="${fl}"${o0!==''?` data-o0="${escapeHtml(String(o0))}"`:''} onclick="event.stopPropagation()" oninput="_stkPendInput(this)" onkeydown="_stkCellKey(event,this)" onblur="_stkCellBlur(this)">`;
+    }
+    function _stkCellEdit(td){
+        if(!td) return;
+        const ex=td.querySelector('input'); if(ex){ try{ex.focus();}catch(e){} return; }
+        const tr=td.closest('tr'), id=tr&&tr.getAttribute('data-id'), fl=td.getAttribute('data-f');
+        const p=products.find(x=>String(x.id)===String(id)); if(!p) return;
+        const cur=p[fl]||0;
+        td.innerHTML=_stkCellInp(id, fl, (_stkPend[id]&&fl in _stkPend[id])?_stkPend[id][fl]:cur, cur);
+        const inp=td.querySelector('input'); inp.classList.add('stk-same');
+        try{ inp.focus(); inp.select(); }catch(e){}
+    }
+    function _stkPendOrig(id, f, el){
+        if(_stkPendO[id] && (f in _stkPendO[id])) return _stkPendO[id][f];
+        if(el && el.hasAttribute('data-o0')) return el.getAttribute('data-o0');
+        const p=products.find(x=>String(x.id)===String(id)); return p?p[f]:'';
+    }
+    function _stkPendInput(el){ // ✅ b60-40: كلّ خانة — تصفرّ إن اختلفت عن قيمتها، وتعود عاديّة إن أرجعتها
+        const id=el.getAttribute('data-pid'), f=el.getAttribute('data-pf');
+        if(!products.some(x=>String(x.id)===String(id))) return;
+        const O=_stkPendOrig(id, f, el), raw=String(el.value);
+        const same = (f==='category') ? raw.trim()===String(O==null?'':O).trim()
+            : (raw.trim()!=='' && Math.abs((parseFloat(raw.replace(',','.'))||0)-(parseFloat(O)||0))<1e-9);
+        if(same){
+            if(_stkPend[id]){ delete _stkPend[id][f]; if(!Object.keys(_stkPend[id]).length) delete _stkPend[id]; }
+            if(_stkPendO[id]){ delete _stkPendO[id][f]; if(!Object.keys(_stkPendO[id]).length) delete _stkPendO[id]; }
+        } else {
+            (_stkPend[id]=_stkPend[id]||{})[f]=raw;
+            const OO=(_stkPendO[id]=_stkPendO[id]||{}); if(!(f in OO)) OO[f]=O;
+        }
+        el.classList.toggle('stk-same', same);
+        const tr=el.closest('tr'); if(tr) tr.classList.toggle('stk-pend-row', !!_stkPend[id]);
+        _stkRenderBars();
+    }
+    function _stkCellGuard(el){ // رقم القارئ داخل خانة ⇒ يُرجَع ولا ينتظر الحفظ
+        const n=parseFloat(String(el.value).replace(',','.'));
+        if(isFinite(n) && n>=100000){
+            const id=el.getAttribute('data-pid'), f=el.getAttribute('data-pf');
+            el.value=String(_stkPendOrig(id,f,el)); _stkPendInput(el);
+            _stkFlash('⛔ الرقم '+n+' كبير جداً — يبدو أنّ القارئ كتب باركوداً، لم يُغيَّر شيء');
+            return false;
+        }
+        return true;
+    }
+    function _stkCellBlur(el){
+        _stkCellGuard(el);
+        const id=el.getAttribute('data-pid'), f=el.getAttribute('data-pf');
+        if(_stkPend[id] && f in _stkPend[id]) return; // تبقى صفراء تنتظر «حفظ»
+        const td=el.closest('td'), p=products.find(x=>String(x.id)===String(id));
+        if(td && p && td.classList.contains('stk-cell')) td.innerHTML=_stkCellHtml(p, f);
+    }
+    function _stkCellKey(e, el){
+        if(e.key==='Enter'){ // إلى نفس العمود في السطر التالي — كما في Excel
+            e.preventDefault();
+            if(!_stkCellGuard(el)){ el.blur(); return; }
+            const f=el.getAttribute('data-pf'); let n=el.closest('tr'); n=n&&n.nextElementSibling;
+            while(n && !n.querySelector('td.stk-cell[data-f="'+f+'"]')) n=n.nextElementSibling;
+            if(n) _stkCellEdit(n.querySelector('td.stk-cell[data-f="'+f+'"]')); else el.blur();
+        } else if(e.key==='Escape'){
+            e.preventDefault();
+            const id=el.getAttribute('data-pid'), f=el.getAttribute('data-pf');
+            el.value=String(_stkPendOrig(id,f,el)); _stkPendInput(el); el.blur();
+        }
+    }
+    function _stkPendUndo(){ _stkPend={}; _stkPendO={}; _stkRerender(); }
     function _stkPendSave(){
         // تحقّق أوّلاً من كلّ القيم — لا يُحفظ شيء إن كانت قيمة واحدة خاطئة
         const plan=[];
@@ -8470,13 +8547,15 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             for(const f of Object.keys(_stkPend[id])){
                 const r=_stkCheckVal(f,_stkPend[id][f]);
                 if(!r.ok){ _stkFlash('⛔ '+(p.name||'')+': '+r.msg); return; }
-                plan.push({p,f,v:r.v});
+                let v=r.v;
+                if(f==='stock'){ const O=_qty(parseFloat(_stkPendOrig(id,'stock'))||0); v=_qty(Math.max(0, _qty(p.stock)+(r.v-O))); } // ✅ b60-40: فرقك على الحيّ
+                plan.push({p,f,v});
             }
         }
         let n=0; const now=_serverNow(), touched=new Set();
         plan.forEach(({p,f,v})=>{ if(p[f]!==v){ p[f]=v; n++; touched.add(p); } });
         touched.forEach(p=>{ p._modified=now; });
-        _stkPend={};
+        _stkPend={}; _stkPendO={};
         if(n){ saveAllData(); renderAllUI(); try{ buildCategoryFilterBar(); checkLowStock(); }catch(e){} _stkFillCats(); }
         const sb=document.getElementById('stkSaveBar');
         if(sb){ sb._done=1; sb.style.display='flex'; sb.innerHTML=n?`✅ حُفظ ${n} تعديلاً`:'لا تغيير'; setTimeout(()=>{ sb._done=0; _stkRenderBars(); },2200); }
@@ -8514,7 +8593,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     function _stkOpenEditEl(el){ const id=el.getAttribute('data-id'); if(id==null)return; _stkOpenEditId(id); } // ✅ b60-39: لا يُفتح سطر فيه تعديل جماعيّ
     function _stkClose(){
         try { _stkCloseCam(); } catch(e) {} // ✅ b57-3 (خطر#1): أغلق الكاميرا إن بقيت مفتوحة قبل الرجوع للبيع
-        if(_stockHasUnsaved || _stkPendCount()){ showSimpleConfirm('⚠️ لديك تعديلات غير محفوظة — الإغلاق بدون حفظ؟',(c)=>{ if(c){_stockHasUnsaved=false;_stkPend={};_stkSel.clear();_stkBulkClose();document.getElementById('stockReportModal').style.display='none';} }); } // ✅ b60-39
+        if(_stockHasUnsaved || _stkPendCount()){ showSimpleConfirm('⚠️ لديك تعديلات غير محفوظة — الإغلاق بدون حفظ؟',(c)=>{ if(c){_stockHasUnsaved=false;_stkPend={};_stkPendO={};_stkSel.clear();_stkBulkClose();document.getElementById('stockReportModal').style.display='none';} }); } // ✅ b60-39
         else { _stkSel.clear(); _stkBulkClose(); document.getElementById('stockReportModal').style.display='none'; }
     }
     // كاميرا البحث (تعيد استخدام BarcodeDetector)
@@ -8633,7 +8712,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             tbody._stkFo = 1;
             tbody.addEventListener('focusout', () => {
                 if (!_stkLivePending) return;
-                setTimeout(() => { if (typing()) return; _stkLiveRefresh(); }, 0);
+                setTimeout(() => { if (typing()) return; _stkLiveRefresh(); }, 350); // ✅ b60-40: لا تضيع لمسة على خانة أخرى
             });
         }
         const keep = (_stockEditingId != null) ? _stkRowById(_stockEditingId) : null;
