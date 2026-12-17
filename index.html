@@ -1956,6 +1956,151 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         .jard-banner .jb-go { background:#fff; color:#C46A00; border-radius:40px; padding:0 12px; }
         .jard-ov { position:fixed; inset:0; z-index:10010; background:rgba(30,40,50,.55); align-items:center; justify-content:center; padding:10px; }
         .jard-ov.jard-top { z-index:10030; } #jardPage { z-index:10020; }
+        /* ===== ✅ b60-41: وصل الاستلام ===== */
+        .rc-ov { position:fixed; inset:0; z-index:10005; background:rgba(30,40,50,.55); align-items:stretch; justify-content:center; padding:8px; }
+        .rc-win { position:relative; flex:1; max-width:1400px; background:#F7F7F7; border-radius:20px; border:3px solid #0e7490; display:flex; flex-direction:column; overflow:hidden; color:#3C3C3C; font-size:13px; }
+        .rc-hd { display:flex; align-items:center; gap:8px; background:#0e7490; color:#fff; padding:6px 12px; flex-wrap:wrap; }
+        .rc-hd b { font-size:18px; }
+        .rc-chip { background:rgba(255,255,255,.18); border-radius:12px; padding:1px 10px; font-size:12px; }
+        .rc-chip.rc-jd { background:#FFC800; color:#3C3C3C; font-weight:800; }
+        .rc-x { margin-inline-start:auto; width:34px; height:32px; border-radius:10px; background:rgba(255,255,255,.22); color:#fff; border:none; font-size:17px; font-weight:800; cursor:pointer; }
+        .rc-bd { flex:1; display:flex; gap:10px; padding:9px 10px; min-height:0; }
+        .rc-side { width:262px; flex-shrink:0; display:flex; flex-direction:column; gap:8px; overflow-y:auto; }
+        .rc-card { background:#fff; border:2px solid #E5E5E5; border-radius:16px; padding:8px 10px; }
+        .rc-card h4 { font-size:13.5px; font-weight:800; margin:0 0 5px; display:flex; justify-content:space-between; }
+        .rc-card label { display:block; font-size:11.5px; color:#777; margin-top:4px; }
+        .rc-card input { width:100%; box-sizing:border-box; border:2px solid #E5E5E5; border-radius:11px; padding:4px 9px; font-weight:800; font-size:14px; font-family:inherit; }
+        .rc-two { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+        .rc-dr { display:flex; justify-content:space-between; padding:5px 3px; border-bottom:1px dashed #E5E5E5; font-size:12px; cursor:pointer; }
+        .rc-dr.on { color:#0e7490; font-weight:800; }
+        .rc-newbtn { width:100%; margin-top:6px; border:2px dashed #1CB0F6; background:#fff; color:#0e7490; border-radius:11px; padding:4px; font-weight:800; cursor:pointer; font-family:inherit; }
+        .rc-help { font-size:12px; color:#777; line-height:1.6; }
+        .rc-help kbd { border:2px solid #CBD2D7; border-bottom-width:3px; border-radius:7px; padding:0 5px; font-size:11px; color:#3C3C3C; background:#fff; font-family:inherit; }
+        .rc-main { flex:1; display:flex; flex-direction:column; gap:8px; min-width:0; }
+        .rc-entry { background:#fff; border:3px solid #1CB0F6; border-radius:18px; padding:8px 12px 9px; }
+        .rc-entry.rc-new { border-color:#FF9600; }
+        .rc-eh { display:flex; align-items:center; gap:8px; }
+        .rc-pn { flex:1; min-width:0; }
+        .rc-pn b { display:block; font-size:18px; font-weight:800; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .rc-pn span { font-size:12px; color:#999; }
+        .rc-in { color:#0e7490; }
+        .rc-tag { background:#FF9600; color:#fff; border-radius:10px; padding:1px 9px; font-size:12px; font-weight:800; white-space:nowrap; }
+        .rc-scan { flex:0 0 300px; display:flex; gap:6px; }
+        .rc-scan input { flex:1; border:2px solid #E5E5E5; border-radius:12px; padding:6px 10px; font-size:13.5px; font-family:inherit; min-width:0; }
+        .rc-scan button { width:40px; border:none; border-radius:12px; background:#1CB0F6; box-shadow:0 3px 0 #1899D6; color:#fff; font-size:17px; cursor:pointer; }
+        #rcCam video { width:100%; max-height:150px; border-radius:12px; background:#000; margin-top:6px; }
+        .rc-steps { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; margin-top:8px; }
+        .rc-steps.rc-one { grid-template-columns:1fr; max-width:380px; }
+        .rc-st { border:2px solid #E5E5E5; border-radius:16px; padding:5px 10px 7px; background:#FAFAFA; }
+        .rc-st.on { border-color:#1CB0F6; background:#EAF7FF; box-shadow:0 4px 0 #1899D6; }
+        .rc-lb { font-size:12.5px; font-weight:800; color:#777; display:flex; align-items:center; gap:6px; }
+        .rc-lb i { font-style:normal; width:20px; height:20px; border-radius:50%; background:#CBD2D7; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; }
+        .rc-st.on .rc-lb { color:#0e7490; } .rc-st.on .rc-lb i { background:#1CB0F6; }
+        .rc-st input { width:100%; box-sizing:border-box; font-size:30px; font-weight:800; text-align:center; border:2px solid #E5E5E5; border-radius:12px; margin-top:3px; padding:2px; font-family:inherit; }
+        .rc-st.on input { border-color:#1CB0F6; color:#0e4f63; outline:none; }
+        .rc-sub { font-size:11.5px; color:#999; text-align:center; margin-top:3px; min-height:16px; }
+        .rc-qb { display:flex; gap:5px; justify-content:center; margin-top:5px; }
+        .rc-qb button { border:2px solid #CBD2D7; border-radius:10px; padding:0 10px; font-weight:800; background:#fff; font-size:13px; cursor:pointer; font-family:inherit; color:#3C3C3C; }
+        .rc-sg { background:#58CC02; color:#fff; border:none; border-radius:9px; padding:0 7px; font-size:12px; font-weight:800; box-shadow:0 2px 0 #58A700; cursor:pointer; font-family:inherit; }
+        .rc-up { color:#D12F2F !important; font-weight:800; } .rc-dn { color:#3C8A00 !important; font-weight:800; }
+        .rc-newf { display:flex; align-items:center; gap:8px; margin-top:7px; flex-wrap:wrap; font-size:12px; }
+        .rc-newf input { flex:1; min-width:160px; border:2px solid #E5E5E5; border-radius:10px; padding:3px 9px; font-family:inherit; font-size:13px; }
+        .rc-newf select { border:2px solid #E5E5E5; border-radius:10px; padding:3px 6px; font-family:inherit; }
+        .rc-later { background:#FFF4E0; border:2px dashed #FF9600; border-radius:12px; padding:2px 9px; color:#B45309; font-weight:800; }
+        .rc-hist { margin-top:6px; background:#F4F8FB; border:2px dashed #CBD2D7; border-radius:12px; padding:3px 10px; font-size:12px; color:#555; display:flex; gap:12px; flex-wrap:wrap; }
+        .rc-hint { display:flex; gap:12px; justify-content:space-between; align-items:center; margin-top:6px; font-size:11.5px; color:#777; }
+        .rc-hint kbd { border:2px solid #CBD2D7; border-bottom-width:3px; border-radius:7px; padding:0 5px; font-size:11px; color:#3C3C3C; background:#fff; font-family:inherit; }
+        .rc-hint button { border:2px solid #E5E5E5; background:#fff; border-radius:10px; padding:1px 9px; font-family:inherit; cursor:pointer; color:#555; font-weight:800; }
+        .rc-picks, #rcSugg { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+        .rc-pick { border:2px solid #1CB0F6; background:#fff; border-radius:12px; padding:5px 12px; font-weight:800; cursor:pointer; font-family:inherit; text-align:right; color:#3C3C3C; font-size:13px; }
+        .rc-pick small { display:block; color:#777; font-weight:600; font-size:11px; }
+        .rc-tbl { flex:1; background:#fff; border:2px solid #E5E5E5; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; min-height:0; }
+        .rc-th, .rc-ln { display:grid; grid-template-columns:28px minmax(0,1fr) 72px 96px 96px 76px 88px 30px; gap:6px; align-items:center; padding:0 10px; }
+        .rc-th { background:#ECEFF1; font-size:11.5px; color:#777; font-weight:800; height:26px; }
+        .rc-th span, .rc-ln > span, .rc-ln > div:not(.rc-nm) { text-align:center; }
+        .rc-rows { flex:1; overflow-y:auto; }
+        .rc-ln { min-height:40px; border-bottom:1px solid #F0F0F0; font-size:14px; font-weight:800; cursor:pointer; }
+        .rc-ln small { display:block; font-size:10.5px; font-weight:600; color:#999; }
+        .rc-nm { min-width:0; } .rc-nm b { display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .rc-num { color:#AFAFAF; } .rc-tot { text-align:left !important; }
+        .rc-ln.rc-nw { background:#FFF4E0; } .rc-ln.rc-bad { background:#FFE9E9; } .rc-ln.rc-cur { background:#EAF7FF; }
+        .rc-badge { display:inline-block; background:#FF9600; color:#fff; border-radius:8px; padding:0 6px; font-size:10.5px; margin-inline-start:4px; }
+        .rc-del { border:none; background:none; color:#FF4B4B; font-size:16px; font-weight:800; cursor:pointer; }
+        .rc-empty { text-align:center; color:#AFAFAF; padding:24px; }
+        .rc-ft { border-top:2px solid #E5E5E5; background:#FAFAFA; padding:6px 12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .rc-footk { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+        .rc-k { font-size:11.5px; color:#777; line-height:1.15; } .rc-k b { display:block; font-size:18px; color:#3C3C3C; font-weight:800; }
+        .rc-k.rc-diff { background:#FFE9E9; border-radius:12px; padding:2px 10px; } .rc-k.rc-diff b { color:#D12F2F; }
+        .rc-k.rc-eq { background:#E7F7D9; border-radius:12px; padding:2px 10px; }
+        .rc-btns { margin-inline-start:auto; display:flex; gap:8px; align-items:center; }
+        .rc-b { border-radius:14px; padding:7px 13px; font-weight:800; font-size:14px; background:#fff; border:2px solid #E5E5E5; box-shadow:0 3px 0 #E5E5E5; cursor:pointer; font-family:inherit; color:#3C3C3C; }
+        .rc-b.rc-bc { border-color:#FFB3B3; color:#D12F2F; box-shadow:0 3px 0 #FFB3B3; }
+        .rc-b.rc-bok { background:#58CC02; border-color:#58CC02; color:#fff; box-shadow:0 4px 0 #58A700; }
+        .rc-b small { display:block; font-size:10.5px; font-weight:600; }
+        .rc-wait { background:#FFF4E0; border-radius:12px; padding:4px 10px; color:#B45309; font-weight:800; }
+        .rc-flash { position:absolute; top:60px; left:50%; transform:translateX(-50%); z-index:5; background:#3C3C3C; color:#fff; border-radius:14px; padding:7px 16px; font-weight:800; font-size:13px; box-shadow:0 6px 18px rgba(0,0,0,.3); max-width:80%; text-align:center; }
+        .rc-flash button { background:#fff; color:#3C3C3C; border:none; border-radius:9px; padding:1px 8px; font-weight:800; margin-inline-start:6px; cursor:pointer; font-family:inherit; }
+        .rc-dlg { position:absolute; inset:0; z-index:6; background:rgba(0,0,0,.45); align-items:center; justify-content:center; }
+        .rc-dbox { width:540px; max-width:94%; background:#fff; border-radius:22px; border:3px solid #58A700; overflow:hidden; font-size:13.5px; }
+        .rc-dhd { background:#58A700; color:#fff; padding:9px 16px; font-size:18px; font-weight:800; }
+        .rc-dbd { padding:10px 16px; line-height:1.9; }
+        .rc-dk { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; text-align:center; margin-bottom:6px; }
+        .rc-dk div { background:#F4F8FB; border-radius:12px; padding:3px; color:#777; font-size:12px; } .rc-dk b { display:block; font-size:21px; color:#3C3C3C; }
+        .rc-dwarn { background:#FFE9E9; border-radius:10px; padding:0 8px; color:#C62828; font-weight:800; }
+        .rc-dpaid input { width:110px; border:2px solid #E5E5E5; border-radius:10px; padding:1px 8px; font-weight:800; font-family:inherit; font-size:14px; }
+        .rc-dpaid small, .rc-dnote { color:#777; font-size:11.5px; }
+        .rc-dft { display:flex; gap:8px; padding:0 16px 14px; } .rc-dft .rc-b { flex:1; }
+        /* ===== ✅ b60-42: التبويبات · المعتمدة · العكس ===== */
+        .rc-tabs { display:flex; gap:6px; padding:6px 12px; background:#fff; border-bottom:2px solid #E5E5E5; }
+        .rc-tab { border:2px solid #E5E5E5; border-radius:14px; padding:3px 12px; font-weight:800; background:#fff; box-shadow:0 3px 0 #E5E5E5; cursor:pointer; font-family:inherit; color:#3C3C3C; font-size:13px; }
+        .rc-tab.on { border-color:#1CB0F6; background:#DDF4FF; color:#0e4f63; box-shadow:0 3px 0 #1899D6; }
+        .rc-tab.rc-tabnew { margin-inline-start:auto; border-color:#58CC02; color:#3C6E00; }
+        .rc-hbd { flex:1; gap:10px; padding:9px 10px; min-height:0; }
+        .rc-hlist { width:420px; flex-shrink:0; background:#fff; border:2px solid #E5E5E5; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }
+        .rc-hsrch { display:flex; gap:6px; padding:7px; }
+        .rc-hsrch input { flex:1; min-width:0; border:2px solid #E5E5E5; border-radius:12px; padding:4px 10px; font-family:inherit; font-size:13px; }
+        .rc-hsrch select { border:2px solid #E5E5E5; border-radius:12px; padding:3px 6px; font-weight:800; font-family:inherit; }
+        .rc-hitems { flex:1; overflow-y:auto; }
+        .rc-hit { display:grid; grid-template-columns:58px 1fr 92px; gap:6px; align-items:center; padding:7px 10px; border-top:1px solid #F0F0F0; cursor:pointer; }
+        .rc-hit.on { background:#EAF7FF; box-shadow:inset -4px 0 0 #1CB0F6; }
+        .rc-hit .d { font-weight:800; line-height:1.2; } .rc-hit small { display:block; color:#999; font-weight:600; font-size:11px; }
+        .rc-hit .s b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .rc-hit .t { text-align:left; font-weight:800; font-size:14.5px; }
+        .rc-st-ok { background:#E7F7D9; color:#3C6E00; border-radius:8px; padding:0 6px; font-size:10.5px; font-weight:800; }
+        .rc-st-rv { background:#FFE0E0; color:#C62828; border-radius:8px; padding:0 6px; font-size:10.5px; font-weight:800; }
+        .rc-hsum { border-top:2px solid #E5E5E5; padding:6px 10px; font-size:12px; color:#777; }
+        .rc-hdet { flex:1; min-width:0; background:#fff; border:2px solid #E5E5E5; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }
+        .rc-hdh { display:flex; gap:12px; padding:9px 12px; border-bottom:2px solid #E5E5E5; align-items:flex-start; }
+        .rc-hdh b { display:block; font-size:16px; } .rc-hdh small { color:#777; }
+        .rc-hkv { display:flex; gap:6px; margin-inline-start:auto; } .rc-hkv div { background:#F4F8FB; border-radius:12px; padding:2px 10px; font-size:11px; color:#777; text-align:center; } .rc-hkv b { font-size:15px; color:#3C3C3C; }
+        .rc-hth, .rc-hln { display:grid; grid-template-columns:minmax(0,1fr) 70px 100px 100px 90px; gap:6px; align-items:center; padding:0 12px; }
+        .rc-hth { height:26px; background:#ECEFF1; font-size:11.5px; color:#777; font-weight:800; }
+        .rc-hth span:not(:first-child), .rc-hln > span { text-align:center; }
+        .rc-hrows { flex:1; overflow-y:auto; }
+        .rc-hln { min-height:38px; border-bottom:1px solid #F0F0F0; font-weight:800; font-size:13.5px; }
+        .rc-hln b { display:block; font-size:13px; } .rc-hln small { display:block; color:#999; font-size:10.5px; font-weight:600; }
+        .rc-hft { border-top:2px solid #E5E5E5; background:#FAFAFA; padding:8px 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .rc-hnote { margin-inline-start:auto; font-size:11.5px; color:#777; }
+        .rc-b.rc-bp { border-color:#1CB0F6; color:#0e7490; }
+        .rc-b.rc-brv { background:#D12F2F; border-color:#D12F2F; color:#fff; box-shadow:0 4px 0 #A11F1F; }
+        .rc-dbox.rc-rv { border-color:#D12F2F; } .rc-rv .rc-dhd { background:#D12F2F; }
+        .rc-rvt { display:grid; grid-template-columns:minmax(0,1fr) 70px 150px; gap:6px; border-bottom:1px dashed #E5E5E5; line-height:1.6; }
+        .rc-rvt span:not(:first-child) { text-align:center; } .rc-rvh { color:#777; font-size:11.5px; font-weight:800; border-bottom:2px solid #E5E5E5; }
+        .rc-rvw { background:#FFF4E0; border-radius:10px; padding:2px 8px; color:#B45309; font-weight:800; margin-top:6px; line-height:1.5; }
+        .rc-rvi { background:#F4F8FB; border-radius:10px; padding:1px 8px; color:#555; margin-top:4px; font-size:12.5px; line-height:1.6; }
+        .rc-rvpin { margin-top:8px; display:flex; align-items:center; gap:8px; font-weight:800; }
+        .rc-rvpin input { width:120px; border:2px solid #D12F2F; border-radius:11px; padding:2px 10px; font-size:20px; letter-spacing:5px; text-align:center; font-family:inherit; }
+        .rc-dupw { background:#FFF4E0; border:2px solid #FF9600; border-radius:10px; padding:2px 8px; font-size:11.5px; color:#B45309; font-weight:800; margin-top:5px; line-height:1.45; }
+        .rc-dupw button, .rc-oos button { border:none; background:none; color:#1CB0F6; font-weight:800; cursor:pointer; font-family:inherit; padding:0; }
+        .rc-oos { margin-top:4px; background:#FFF1E0; border-radius:9px; padding:2px 8px; font-size:11.5px; color:#B45309; font-weight:800; display:flex; justify-content:space-between; }
+        .rc-oosl { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; max-height:120px; overflow-y:auto; }
+        .rc-oosl button { border:2px solid #FF9600; background:#fff; border-radius:9px; padding:1px 7px; font-size:11.5px; font-weight:800; cursor:pointer; font-family:inherit; color:#3C3C3C; }
+        body.dark-mode .rc-tabs, body.dark-mode .rc-hlist, body.dark-mode .rc-hdet, body.dark-mode .rc-tab { background:#1e293b; color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .rc-hth, body.dark-mode .rc-hft { background:#0f172a; color:#cbd5e1; } body.dark-mode .rc-hit.on { background:#0c2a3a; }
+        body.dark-mode .rc-win { background:#0f172a; color:#e2e8f0; }
+        body.dark-mode .rc-card, body.dark-mode .rc-entry, body.dark-mode .rc-tbl, body.dark-mode .rc-dbox, body.dark-mode .rc-b:not(.rc-bok) { background:#1e293b; color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .rc-st, body.dark-mode .rc-ft, body.dark-mode .rc-th { background:#0f172a; color:#cbd5e1; border-color:#334155; }
+        body.dark-mode .rc-st input, body.dark-mode .rc-card input, body.dark-mode .rc-scan input, body.dark-mode .rc-newf input { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .rc-k b { color:#e2e8f0; } body.dark-mode .rc-ln.rc-nw { background:#3a2a10; } body.dark-mode .rc-ln.rc-bad { background:#3a1414; } body.dark-mode .rc-ln.rc-cur { background:#0c2a3a; }
         .jd-box { width:min(430px,96vw); max-height:96vh; overflow:auto; background:#fff; border-radius:24px; box-shadow:0 6px 0 #9AA6B0; font-family:'Baloo Bhaijaan 2','Segoe UI',sans-serif; color:#3C4650; }
         .jd-hd { display:flex; align-items:center; gap:8px; color:#fff; font-weight:800; font-size:18px; padding:8px 14px; position:sticky; top:0; z-index:1; }
         .jd-x { margin-inline-start:auto; background:#fff3 !important; color:#fff !important; border:none; border-radius:50%; width:30px; height:30px; padding:0 !important; font-size:14px; box-shadow:none !important; }
@@ -2019,9 +2164,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-40';
-        const APP_RELEASE_DATE = '2026-12-02';
-        const APP_BUILD = 6040; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_VERSION = 'v1.5-b60-42';
+        const APP_RELEASE_DATE = '2026-12-09';
+        const APP_BUILD = 6042; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -2420,6 +2565,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </div></div>
 
 
+<div id="rcvModal" class="rc-ov" style="display:none;"></div><!-- ✅ b60-41: وصل الاستلام -->
 <div id="jardModal" class="jard-ov" style="display:none;"></div><div id="jardPage" class="jard-ov" style="display:none;"></div><div id="jardDlg" class="jard-ov jard-top" style="display:none;"></div><!-- ✅ b60-33: الجرد (لا تُغلق بالنقر خارجها) -->
 <div id="stockReportModal" class="modal stock-fullcover">
   <div class="stock-win">
@@ -4829,6 +4975,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 
         _startChunkListener(code); // ✅ b56-2: راقب غرفة المنتجات مباشرة
         try { _jardListen(code); } catch(e) {} // ✅ b60-33
+        try { _rcListen(code); } catch(e) {} // ✅ b60-41
         try { _pinListen(code); } catch(e) {} // ✅ b60-34
 
         _cloudBusy('جارٍ الاتصال'); // ✅ b60-15
@@ -10062,6 +10209,12 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 <div style="font-size:13px;">${escapeHtml(p.notes)}</div>
             </div>`;
         }
+        if (Array.isArray(p.ph) && p.ph.length && _canSeeCost()) { // ✅ b60-41: آخر 5 مشتريات (من وصولات الاستلام)
+            fieldsHtml += `<div style="background:#f8fafc;border-radius:16px;padding:10px;margin-top:8px;">
+                <div style="font-size:11px;color:#64748b;margin-bottom:4px;">📜 آخر المشتريات</div>
+                ${p.ph.map(h => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;border-bottom:1px dashed #e2e8f0;padding:2px 0;"><span>${escapeHtml(String(h.d || ''))}${h.sup ? ' · ' + escapeHtml(h.sup) : ''}</span><span>${formatNumber(h.q || 0)} × <b>${h.c != null ? formatPrice(h.c) : '—'}</b></span></div>`).join('')}
+            </div>`;
+        }
 
         document.querySelector('#productInfoModal .settings-section').innerHTML = `
             <div style="font-size:16px;font-weight:bold;margin-bottom:12px;">🏷️ <span class="pi-sel">${escapeHtml(p.name)}</span><button type="button" class="pi-copy" data-copy="name" title="نسخ الاسم">📋 نسخ</button></div>
@@ -10339,7 +10492,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         }
     }
 
-    document.getElementById('receptionBtn').onclick = showReceptionModal;
+    document.getElementById('receptionBtn').onclick = () => showRcvModal(); // ✅ b60-41: الاستلام الجديد (النافذة القديمة لم تعد تُفتح)
     document.getElementById('receptionScanBtn').onclick = () => {
         const bc = document.getElementById('receptionBarcodeInput').value.trim().toUpperCase();
         receptionProcessBarcode(bc);
@@ -10987,12 +11140,739 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         document.querySelectorAll('#zkB button').forEach(b => { b.classList.toggle('on', b.dataset.b === basis); b.onclick = () => { basis = b.dataset.b; document.querySelectorAll('#zkB button').forEach(x => x.classList.toggle('on', x === b)); calc(); }; });
         document.querySelectorAll('#jardDlg input').forEach(x => x.addEventListener('input', calc)); calc();
     }
+    // ═══════════════════════════════════════════════════════════════════
+    // ✅ b60-41: الاستلام الجديد — «وصل استلام» في وثيقة مستقلّة shops/{code}/receipts/{id}
+    //   المسوّدة تُحفظ وتُزامَن سطراً سطراً (لكلّ سطر ختم t، الأحدث يفوز). لا يُلمس المخزون قبل «✅ اعتماد».
+    //   الاعتماد: معاملة واحدة تتحقّق أنّ الوصل ما زال مسوّدة ⇒ يُعتمد مرّة واحدة فقط ولو ضغط جهازان معاً.
+    //   بعدها: المخزون يُزاد (لا يُستبدل)، الشراء = آخر سعر، البيع يتغيّر فقط إن غيّرته، آخر 5 مشتريات في المنتج (ph).
+    // ═══════════════════════════════════════════════════════════════════
+    var _rcv = {}, _rcvQ = {}, _rcvTimer = null, _rcvUnsub = null, _rcCurId = null, _rcEnt = null, _rcCamOn = false, _rcCamStream = null, _rcUndo = null;
+    const _RC_KEY = 'pos_rcv_v1', _RCQ_KEY = 'pos_rcv_q_v1', _RC_SUP_KEY = 'pos_rcv_sups_v1', _RC_APPLY_KEY = 'pos_rcv_applying_v1';
+    function _rcLoad() { try { _rcv = JSON.parse(localStorage.getItem(_RC_KEY) || '{}') || {}; } catch(e) { _rcv = {}; } try { _rcvQ = JSON.parse(localStorage.getItem(_RCQ_KEY) || '{}') || {}; } catch(e) { _rcvQ = {}; } }
+    function _rcPrune() { // ✅ b60-42: الجهاز يحتفظ بالمسوّدات وبالمنتهية حديثاً فقط — الأرشيف الكامل في السحابة
+        const lim = _serverNow() - 30 * 86400000;
+        Object.keys(_rcv).forEach(k => { const r = _rcv[k]; if (r && r.status !== 'draft' && !_rcvQ[k] && (r.reversedAt || r.approvedAt || r.cancelledAt || r.metaT || 0) < lim) delete _rcv[k]; });
+    }
+    function _rcSaveLocal() { _rcPrune(); try { localStorage.setItem(_RC_KEY, JSON.stringify(_rcv)); localStorage.setItem(_RCQ_KEY, JSON.stringify(_rcvQ)); } catch(e) {} }
+    function _rcOwner() { return currentUser === 'owner'; }
+    function _rcColl(code) { code = code || getShopCode(); if (!code || typeof _db === 'undefined') return null; return _db.collection('shops').doc(code).collection('receipts'); }
+    function _rcRef(id, code) { const c = _rcColl(code); return c ? c.doc(id) : null; }
+    function _rcNum(v) { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : NaN; }
+    function _rcBig(n) { return n >= 100000; }
+    function _rcToday() { return String(getLatinTimeString()).slice(0, 10); }
+    function _rcLines(r, all) { return Object.values((r && r.lines) || {}).filter(l => l && (all || !l.del)).sort((a, b) => (a.o || 0) - (b.o || 0) || String(a.id).localeCompare(String(b.id))); }
+    function _rcDrafts() { return Object.values(_rcv).filter(r => r && r.status === 'draft').sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); }
+    function _rcSups() { try { return JSON.parse(localStorage.getItem(_RC_SUP_KEY) || '[]') || []; } catch(e) { return []; } }
+    function _rcAddSup(s) { s = String(s || '').trim(); if (!s) return; const a = _rcSups().filter(x => x !== s); a.unshift(s); try { localStorage.setItem(_RC_SUP_KEY, JSON.stringify(a.slice(0, 60))); } catch(e) {} }
+
+    // ── التغييرات المحلّيّة: تُحفظ فوراً وتُرسَل للسحابة بعد لحظة ──
+    function _rcQueue(rid, lid) { const q = _rcvQ[rid] = _rcvQ[rid] || { lines: {}, meta: 0 }; if (lid) q.lines[lid] = 1; else q.meta = 1; _rcSaveLocal(); _rcSchedule(); }
+    function _rcSchedule() { clearTimeout(_rcvTimer); _rcvTimer = setTimeout(() => { _rcPush(); }, 1000); }
+    function _rcSetLine(rid, l) {
+        const r = _rcv[rid]; if (!r || r.status !== 'draft') return null;
+        r.lines = r.lines || {}; l.id = l.id || ('L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+        if (!l.o) { const old = r.lines[l.id]; l.o = old && old.o ? old.o : Date.now(); }
+        l.t = _serverNow(); l.by = currentUser; r.lines[l.id] = l; _rcQueue(rid, l.id); return l;
+    }
+    function _rcSetMeta(rid, patch) { const r = _rcv[rid]; if (!r || r.status !== 'draft') return; Object.assign(r, patch); r.metaT = _serverNow(); _rcQueue(rid, null); }
+    function _rcNew() {
+        const id = 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        _rcv[id] = { id, status: 'draft', sup: '', inv: '', date: _rcToday(), paper: null, metaT: _serverNow(), createdAt: _serverNow(), createdTs: getLatinTimeString(), by: currentUser, lines: {} };
+        _rcSaveLocal(); return id; // ✅ b60-42: لا يُرسَل للسحابة قبل أوّل سطر أو بيان (لا مسوّدات فارغة)
+    }
+    // دمج سطر: الأحدث (t) يفوز — المحذوف سطرٌ بعلامة del يفوز أيضاً إن كان أحدث
+    function _rcMergeLines(A, B) { const L = Object.assign({}, A || {}); Object.values(B || {}).forEach(l => { if (!l || !l.id) return; const a = L[l.id]; if (!a || (l.t || 0) >= (a.t || 0)) L[l.id] = l; }); return L; }
+    function _rcMeta(r) { return { sup: r.sup || '', inv: r.inv || '', date: r.date || '', paper: (r.paper == null ? null : r.paper), status: r.status, metaT: r.metaT || 0 }; }
+    async function _rcPush() {
+        const ids = Object.keys(_rcvQ); if (!ids.length) return true;
+        let ok = true;
+        for (const rid of ids) {
+            const ref = _rcRef(rid), loc = _rcv[rid], q = _rcvQ[rid];
+            if (!loc) { delete _rcvQ[rid]; continue; }
+            if (!ref) { ok = false; continue; } // بلا سحابة: يبقى محلّيّاً
+            const sendLines = Object.keys(q.lines || {}).map(k => loc.lines[k]).filter(Boolean), sendMeta = !!q.meta;
+            try {
+                let remoteFinal = null;
+                await _db.runTransaction(async tx => {
+                    const d = await tx.get(ref); const cur = d.exists ? d.data() : null;
+                    if (cur && cur.status && cur.status !== 'draft') { remoteFinal = cur; return; } // اعتُمد/أُلغي على جهاز آخر ⇒ لا نكتب فوقه
+                    const base = cur ? Object.assign({}, cur) : Object.assign({}, loc, { lines: {} });
+                    const L = _rcMergeLines(base.lines, Object.fromEntries(sendLines.map(l => [l.id, l])));
+                    let meta = {}; if (sendMeta && (!cur || (loc.metaT || 0) >= (cur.metaT || 0))) meta = _rcMeta(loc);
+                    tx.set(ref, Object.assign(base, meta, { id: rid, lines: L, at: _serverNow() }));
+                });
+                if (remoteFinal) _rcMerge(remoteFinal);
+                const q2 = _rcvQ[rid]; if (q2) { sendLines.forEach(l => { if (q2.lines[l.id] && loc.lines[l.id] === l) delete q2.lines[l.id]; }); if (sendMeta) q2.meta = 0; if (!Object.keys(q2.lines).length && !q2.meta) delete _rcvQ[rid]; }
+                if (_rcv[rid]) _rcv[rid]._pushed = 1;
+            } catch(e) { ok = false; }
+        }
+        _rcSaveLocal();
+        if (!ok) setTimeout(() => _rcSchedule(), 15000);
+        _rcUI();
+        return ok;
+    }
+    function _rcMerge(r) {
+        if (!r || !r.id) return;
+        const loc = _rcv[r.id];
+        if (!loc) { _rcv[r.id] = Object.assign({}, r, { lines: Object.assign({}, r.lines || {}), _pushed: 1 }); _rcSaveLocal(); return; }
+        if (r.status && r.status !== 'draft') { // حالة نهائيّة من السحابة تفوز دائماً
+            Object.assign(loc, r); loc.lines = Object.assign({}, r.lines || {}); delete _rcvQ[r.id];
+        } else {
+            if (loc.status !== 'draft') return; // ألغيته أنا محلّيّاً ولم يصل بعد
+            loc.lines = _rcMergeLines(loc.lines, r.lines);
+            if ((r.metaT || 0) > (loc.metaT || 0)) Object.assign(loc, _rcMeta(r));
+            loc._pushed = 1;
+        }
+        _rcSaveLocal();
+    }
+    function _rcListen(code) {
+        try { if (_rcvUnsub) { _rcvUnsub(); _rcvUnsub = null; } } catch(e) {}
+        const c = _rcColl(code); if (!c) return;
+        try {
+            _rcvUnsub = c.where('status', '==', 'draft').onSnapshot(qs => {
+                const seen = new Set();
+                qs.docs.forEach(d => { const x = d.data(); if (x && x.id) { seen.add(x.id); _rcMerge(x); } });
+                // مسوّدة عندي اختفت من المسوّدات ⇒ اعتُمدت أو أُلغيت على جهاز آخر: اجلب حالتها
+                Object.values(_rcv).filter(r => r.status === 'draft' && r._pushed && !seen.has(r.id) && !_rcvQ[r.id]).forEach(r => {
+                    const ref = _rcRef(r.id); if (ref) ref.get().then(d => { if (d.exists) { _rcMerge(d.data()); _rcUI(); } }).catch(() => {});
+                });
+                _rcUI();
+            }, () => {});
+        } catch(e) {}
+        _rcResume(); _rcResumeReverse();
+    }
+
+    // ── الأرقام ──
+    function _rcProd(pid) { return products.find(p => String(p.id) === String(pid)); }
+    function _rcTotals(r) {
+        let n = 0, u = 0, tot = 0;
+        _rcLines(r).forEach(l => { n++; u = _qty(u + (parseFloat(l.q) || 0)); tot += (parseFloat(l.q) || 0) * (parseFloat(l.c) || 0); });
+        return { n, u, tot: _money(tot) };
+    }
+    function _rcLineProblem(l) {
+        const q = parseFloat(l.q) || 0;
+        if (!(q > 0)) return 'الكمّيّة';
+        if (_rcBig(q) || _rcBig(parseFloat(l.c) || 0) || _rcBig(parseFloat(l.s) || 0)) return 'رقم ضخم';
+        if (l.pid && !_rcProd(l.pid)) return 'المنتج حُذف';
+        if (!l.pid && !((parseFloat(l.s) || 0) > 0) && !products.some(x => String(x.barcode || '').toLowerCase() === String(l.bc || '').toLowerCase())) return 'سعر البيع';
+        return '';
+    }
+
+    // ── النافذة ──
+    function showRcvModal() {
+        const m = document.getElementById('rcvModal'); if (!m) return;
+        if (!_rcCurId || !_rcv[_rcCurId] || _rcv[_rcCurId].status !== 'draft') { const d = _rcDrafts(); _rcCurId = d.length ? d[d.length - 1].id : _rcNew(); }
+        _rcEnt = null; _rcMode = 'draft'; m.style.display = 'flex'; _rcRender(); _rcFocusScan();
+    }
+    function _rcClose() {
+        _rcCamStop(); _rcCommitEntry(); const m = document.getElementById('rcvModal'); if (m) m.style.display = 'none'; _rcEnt = null;
+        const r = _rcv[_rcCurId]; // ✅ b60-42: مسوّدة فارغة لم تُرسَل ⇒ تُحذف
+        if (r && r.status === 'draft' && !_rcLines(r, true).length && !r.sup && !r.inv && r.paper == null && !r._pushed && !_rcvQ[r.id]) { delete _rcv[r.id]; _rcCurId = null; _rcSaveLocal(); }
+    }
+    function _rcOpen() { const m = document.getElementById('rcvModal'); return !!(m && m.style.display === 'flex'); }
+    let _rcLastSig = '';
+    function _rcSig(r) { return r ? JSON.stringify([r.id, r.status, r.metaT, _rcLines(r, true).map(l => [l.id, l.t]), _rcDrafts().map(x => [x.id, x.sup, Object.keys(x.lines || {}).length])]) : ''; }
+    function _rcUI() {
+        if (!_rcOpen()) return;
+        const r = _rcv[_rcCurId]; if (!r || r.status !== 'draft') { _rcAfterFinal(r); return; }
+        _rcRenderHead();
+        const sig = _rcSig(r); if (sig === _rcLastSig) return; // لا تغيير ⇒ لا نعيد الرسم (لا تضيع لمسة)
+        _rcLastSig = sig; _rcRenderSide(); _rcRenderTable(); _rcRenderFoot();
+    }
+    function _rcAfterFinal(r) {
+        // الوصل المفتوح اعتُمد/أُلغي على جهاز آخر
+        if (r && r.status === 'approved' && r._localApplied !== 1) _rcFlash('✅ اعتُمد هذا الوصل على جهاز آخر');
+        else if (r && r.status === 'cancelled') _rcFlash('✖ أُلغي هذا الوصل على جهاز آخر');
+        const d = _rcDrafts(); _rcCurId = d.length ? d[d.length - 1].id : null; _rcEnt = null;
+        if (!_rcCurId) { _rcClose(); return; }
+        _rcRender();
+    }
+    function _rcFocusScan() { setTimeout(() => { const ae = document.activeElement; if (ae && ae.closest && ae.closest('#rcEntry .rc-st')) return; /* لا نسرق المؤشّر من خانة يكتب فيها */ const s = document.getElementById('rcScan'); if (s && _rcOpen()) s.focus(); }, 30); }
+    function _rcFlash(msg, undoFn) {
+        const el = document.getElementById('rcFlash'); if (!el) return;
+        el.innerHTML = escapeHtml(msg) + (undoFn ? ' <button id="rcUndoBtn">↩️ تراجع</button>' : '');
+        el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, undoFn ? 4000 : 2800);
+        if (undoFn) document.getElementById('rcUndoBtn').onclick = () => { el.style.display = 'none'; undoFn(); };
+    }
+    function _rcRender() {
+        const m = document.getElementById('rcvModal'); if (!m) return;
+        m.innerHTML = `<div class="rc-win">
+            <div class="rc-hd"><b>📦 وصل استلام</b><span class="rc-chip" id="rcSaved"></span><span class="rc-chip">يُضاف المخزون عند «اعتماد» فقط</span><span class="rc-chip rc-jd" id="rcJd" style="display:none">🧮 جرد مفتوح — يُسجَّل الاستلام فيه</span><button class="rc-x" id="rcCloseBtn" title="إغلاق">✕</button></div>
+            <div class="rc-tabs"><button class="rc-tab on" id="rcTabD">📂 مفتوحة</button><button class="rc-tab" id="rcTabH">📜 معتمدة</button><button class="rc-tab rc-tabnew" id="rcTabN">➕ وصل جديد</button></div>
+            <div class="rc-hbd" id="rcHist" style="display:none"></div>
+            <div class="rc-bd" id="rcBody">
+              <div class="rc-side" id="rcSide"></div>
+              <div class="rc-main">
+                <div class="rc-entry" id="rcEntry"></div>
+                <div class="rc-tbl"><div class="rc-th"><span>#</span><span>المنتج</span><span>الكمّيّة</span><span>الشراء</span><span>البيع</span><span>الربح</span><span>المجموع</span><span></span></div><div class="rc-rows" id="rcRows"></div><div class="rc-ft" id="rcFoot"></div></div>
+              </div>
+            </div>
+            <div class="rc-flash" id="rcFlash" style="display:none"></div>
+            <div class="rc-dlg" id="rcDlg" style="display:none"></div>
+          </div>`;
+        document.getElementById('rcCloseBtn').onclick = _rcClose;
+        document.getElementById('rcTabD').onclick = () => _rcSetMode('draft');
+        document.getElementById('rcTabH').onclick = () => _rcSetMode('hist');
+        document.getElementById('rcTabN').onclick = () => { _rcCommitEntry(); _rcCurId = _rcNew(); _rcEnt = null; _rcMode = 'draft'; _rcRender(); _rcFocusScan(); };
+        _rcRenderHead(); _rcRenderSide(); _rcRenderEntry(); _rcRenderTable(); _rcRenderFoot();
+        _rcSetMode(_rcMode, true);
+    }
+    function _rcRenderHead() {
+        const r = _rcv[_rcCurId], s = document.getElementById('rcSaved');
+        if (s && r) s.textContent = (_rcvQ[r.id] ? '⏳ يُرسَل…' : '💾 مسوّدة محفوظة') + ' · ' + (r.createdTs ? String(r.createdTs).slice(5, 16) : '');
+        const j = document.getElementById('rcJd'); if (j) j.style.display = (typeof _jardActive === 'function' && _jardActive()) ? '' : 'none';
+        const td = document.getElementById('rcTabD'); if (td) td.textContent = '📂 مفتوحة (' + _rcDrafts().length + ')';
+    }
+    function _rcRenderSide() {
+        const el = document.getElementById('rcSide'), r = _rcv[_rcCurId]; if (!el || !r) return;
+        const ae = document.activeElement; if (ae && el.contains(ae) && ae.tagName === 'INPUT') { _rcRenderDrafts(); return; } // لا نقاطع الكتابة
+        el.innerHTML = `<div class="rc-card"><h4>🧾 بيانات الوصل</h4>
+              <label>المورّد</label><input id="rcSup" list="rcSupList" value="${escapeHtml(r.sup || '')}" placeholder="اختر أو اكتب" autocomplete="off"><datalist id="rcSupList">${_rcSups().map(s => `<option value="${escapeHtml(s)}"></option>`).join('')}</datalist>
+              <div id="rcOos"></div>
+              <div class="rc-two"><div><label>رقم الفاتورة</label><input id="rcInv" value="${escapeHtml(r.inv || '')}" autocomplete="off"></div><div><label>التاريخ</label><input id="rcDate" type="date" value="${escapeHtml(r.date || '')}"></div></div>
+              <div id="rcDup"></div>
+              <label>مجموع الفاتورة الورقيّة (اختياريّ)</label><input id="rcPaper" type="number" step="any" min="0" inputmode="decimal" value="${r.paper == null ? '' : r.paper}">
+            </div>
+            <div class="rc-card" id="rcDraftsCard"></div>
+            <div class="rc-card rc-help"><h4>⌨️ طريقة الإدخال</h4>امسح ← <b>الكمّيّة</b> ← <kbd>Enter</kbd><br>${_rcCanPrice() ? 'سعر الشراء: اكتبه إن تغيّر وإلّا <kbd>Enter</kbd><br>سعر البيع كذلك ← <kbd>Enter</kbd><br>' : ''}المسح التالي يحفظ السطر تلقائيّاً.</div>`;
+        const bind = (id, f, num) => { const i = document.getElementById(id); i.addEventListener('change', () => { let v = i.value; if (num) { v = v.trim() === '' ? null : _rcNum(v); if (v !== null && (isNaN(v) || v < 0 || _rcBig(v))) { _rcFlash('⛔ رقم غير صالح'); i.value = r.paper == null ? '' : r.paper; return; } } else v = String(v).trim(); _rcSetMeta(r.id, { [f]: v }); if (f === 'sup') _rcAddSup(v); _rcRenderFoot(); _rcRenderDrafts(); if (f === 'sup') _rcRenderOos(); if (f === 'sup' || f === 'inv') _rcDupCheck(); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i.blur(); _rcFocusScan(); } }); };
+        bind('rcSup', 'sup'); bind('rcInv', 'inv'); bind('rcDate', 'date'); bind('rcPaper', 'paper', true);
+        _rcRenderDrafts(); _rcRenderOos(); _rcDupCheck();
+    }
+    function _rcRenderDrafts() {
+        const el = document.getElementById('rcDraftsCard'); if (!el) return;
+        const d = _rcDrafts();
+        el.innerHTML = `<h4>📂 وصولات مفتوحة <small>${d.length}</small></h4>` + d.map(r => { const t = _rcTotals(r); return `<div class="rc-dr ${r.id === _rcCurId ? 'on' : ''}" data-id="${escapeHtml(r.id)}"><span>${escapeHtml(r.sup || 'بلا مورّد')} · ${escapeHtml(String(r.createdTs || '').slice(5, 10))}</span><span>${t.n} سطراً</span></div>`; }).join('') + `<button class="rc-newbtn" id="rcNewBtn">➕ وصل جديد</button>`;
+        el.querySelectorAll('.rc-dr').forEach(x => x.onclick = () => { _rcCommitEntry(); _rcCurId = x.dataset.id; _rcEnt = null; _rcRender(); _rcFocusScan(); });
+        document.getElementById('rcNewBtn').onclick = () => { _rcCommitEntry(); _rcCurId = _rcNew(); _rcEnt = null; _rcRender(); _rcFocusScan(); };
+    }
+    function _rcCanPrice() { return _rcOwner(); } // ✅ قرار: الموظّف يُدخل الكمّيّات فقط
+    function _rcCanSeeCost() { return _rcOwner() || (typeof _canSeeCost === 'function' && _canSeeCost()); }
+
+    // ── لوحة الإدخال ──
+    function _rcScanBar() { return `<div class="rc-scan"><input id="rcScan" placeholder="امسح أو اكتب الباركود أو الاسم…" autocomplete="off"><button id="rcCamBtn" title="الكاميرا">📷</button></div><div id="rcCam" style="display:none"><video id="rcCamVideo" playsinline muted></video></div>`; }
+    function _rcBindScan() {
+        const sc = document.getElementById('rcScan'); if (!sc) return;
+        sc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = sc.value.trim(); sc.value = ''; if (v) _rcScan(v); } });
+        sc.addEventListener('input', () => _rcSuggest(sc.value));
+        document.getElementById('rcCamBtn').onclick = _rcCamToggle;
+    }
+    function _rcRenderEntry() {
+        const el = document.getElementById('rcEntry'); if (!el) return;
+        el.className = 'rc-entry';
+        if (!_rcEnt) { el.innerHTML = `<div class="rc-eh"><div class="rc-pn"><b>📷 امسح المنتج</b><span>الكمّيّة أوّلاً، ثمّ سعر الشراء إن تغيّر، ثمّ سعر البيع</span></div>${_rcScanBar()}</div><div id="rcSugg"></div>`; _rcBindScan(); return; }
+        if (_rcEnt.kind === 'pick') {
+            el.innerHTML = `<div class="rc-eh"><div class="rc-pn"><b>⚠️ الباركود ${escapeHtml(_rcEnt.code)} لعدّة منتجات — اختر:</b></div>${_rcScanBar()}</div><div class="rc-picks">` + _rcEnt.ms.map(p => `<button class="rc-pick" data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)}<small>${formatPrice(p.price || 0)} · ${p.productType === 'weight' ? 'وزن' : 'قطعة'} · المخزون ${formatNumber(p.stock || 0)}</small></button>`).join('') + `</div>`;
+            _rcBindScan(); el.querySelectorAll('.rc-pick').forEach(b => b.onclick = () => _rcShowProd(_rcProd(b.dataset.id)));
+            return;
+        }
+        const E = _rcEnt, p = E.p, own = _rcCanPrice(), w = E.w, isNew = E.kind === 'new';
+        if (isNew) el.className = 'rc-entry rc-new';
+        const ph = (!isNew && _rcCanSeeCost() && Array.isArray(p.ph)) ? p.ph.slice(0, 3) : [];
+        el.innerHTML = `<div class="rc-eh">${isNew ? `<span class="rc-tag">🆕 باركود غير مسجّل</span><div class="rc-pn"><b><bdi>${escapeHtml(E.code)}</bdi></b><span>يُضاف منتجاً جديداً عند الاعتماد${own ? ' — يكفي الآن الكمّيّة والسعران' : ' — يكمل المالك السعرين'}</span></div>`
+                : `<div class="rc-pn"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.barcode || '')} · المخزون الآن ${formatNumber(p.stock || 0)}${E.lid ? ' · <b class="rc-in">موجود في الوصل</b>' : ''}</span></div>`}${_rcScanBar()}</div>
+            <div class="rc-steps ${own ? '' : 'rc-one'}">
+              <div class="rc-st" id="rcStQ"><div class="rc-lb"><i>1</i>الكمّيّة المستلمة${w ? ' (كغ)' : ''}</div><input id="rcQ" type="number" step="any" min="0" inputmode="decimal" value="${E.q == null ? '' : E.q}"><div class="rc-qb">${w ? '' : [6, 12, 24, 48].map(n => `<button data-q="${n}">${n}</button>`).join('') + '<button data-q="+1">+1</button>'}</div></div>
+              ${own ? `<div class="rc-st" id="rcStC"><div class="rc-lb"><i>2</i>سعر الشراء</div><input id="rcC" type="number" step="any" min="0" inputmode="decimal" value="${E.c == null ? '' : E.c}"><div class="rc-sub" id="rcCSub"></div></div>
+              <div class="rc-st" id="rcStS"><div class="rc-lb"><i>3</i>سعر البيع</div><input id="rcS" type="number" step="any" min="0" inputmode="decimal" value="${E.s == null ? '' : E.s}"><div class="rc-sub" id="rcSSub"></div></div>` : ''}
+            </div>
+            ${isNew ? `<div class="rc-newf"><label>✍️ الاسم (اختياريّ الآن)</label><input id="rcNN" value="${escapeHtml(E.nm || '')}" placeholder="منتج جديد ${escapeHtml(E.code)}"><select id="rcNT"><option value="unit" ${w ? '' : 'selected'}>قطعة</option><option value="weight" ${w ? 'selected' : ''}>وزن</option></select><span class="rc-later">📝 الصنف والنوع… لاحقاً — يُكتب «بحاجة إلى إضافات»</span></div>` : ''}
+            ${ph.length ? `<div class="rc-hist">📜 آخر مشتريات: ${ph.map(h => `<span><b>${escapeHtml(String(h.d || '').slice(5))}</b> · ${formatNumber(h.q || 0)} · ${formatPrice(h.c || 0)}${h.sup ? ' · ' + escapeHtml(h.sup) : ''}</span>`).join('')}</div>` : ''}
+            <div class="rc-hint"><span><kbd>Enter</kbd> ← التالي · المسح التالي يحفظ السطر</span><span>🛡️ القارئ لا يكتب رقماً في الخانات</span>${E.lid ? '' : '<button id="rcSkip">✕ تجاهل</button>'}</div>`;
+        _rcBindScan();
+        const q = document.getElementById('rcQ'), c = document.getElementById('rcC'), s = document.getElementById('rcS');
+        const upd = () => {
+            E.q = q.value; if (c) E.c = c.value; if (s) E.s = s.value;
+            if (c) { const cv = _rcNum(c.value), c0 = parseFloat(E.c0) || 0, sub = document.getElementById('rcCSub');
+                sub.innerHTML = isNew ? '' : (!isNaN(cv) && c0 > 0 && Math.abs(cv - c0) > 0.0001 ? `<span class="${cv > c0 ? 'rc-up' : 'rc-dn'}">${cv > c0 ? '⬆' : '⬇'} كان ${formatPrice(c0)} (<bdi>${cv > c0 ? '+' : ''}${formatPrice(_money(cv - c0))}</bdi>)</span>` : (c0 > 0 ? 'آخر سعر — اتركه إن لم يتغيّر' : '')); }
+            if (s) { const sv = _rcNum(s.value), cv = c ? _rcNum(c.value) : NaN, sub = document.getElementById('rcSSub');
+                let h = !isNaN(sv) && !isNaN(cv) && cv > 0 ? `<span class="${sv - cv <= 0 ? 'rc-up' : ''}">ربح القطعة ${formatPrice(_money(sv - cv))}${sv - cv <= 0 ? ' — البيع ≤ الشراء' : ''}</span>` : '';
+                const sug = _rcSuggestPrice(E, cv);
+                if (sug && Math.abs(sug - sv) > 0.0001) h = `<button class="rc-sg" id="rcSg">💡 ${formatPrice(sug)} · يحافظ على ربح ${formatPrice(_money((parseFloat(E.s0) || 0) - (parseFloat(E.c0) || 0)))}</button> ` + h;
+                sub.innerHTML = h; const b = document.getElementById('rcSg'); if (b) b.onclick = () => { s.value = String(sug); upd(); s.focus(); }; }
+        };
+        [q, c, s].forEach(x => { if (!x) return; x.addEventListener('input', upd); x.addEventListener('focus', () => { try { x.select(); } catch(e) {} document.querySelectorAll('.rc-st').forEach(st => st.classList.toggle('on', st.contains(x))); }); });
+        q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!_rcCheckQ()) return; if (c) c.focus(); else { _rcCommitEntry(); _rcFocusScan(); } } });
+        if (c) c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (_rcBigIn(c)) return; s.focus(); } });
+        if (s) s.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (_rcBigIn(s)) return; if (_rcCommitEntry()) _rcFocusScan(); } });
+        el.querySelectorAll('.rc-qb button').forEach(b => b.onclick = () => { const v = b.dataset.q; if (v === '+1') q.value = String(_qty((_rcNum(q.value) || 0) + 1)); else q.value = v; upd(); q.focus(); });
+        const sk = document.getElementById('rcSkip'); if (sk) sk.onclick = () => { _rcEnt = null; _rcRenderEntry(); _rcFocusScan(); };
+        if (isNew) { const nn = document.getElementById('rcNN'), nt = document.getElementById('rcNT'); nn.addEventListener('input', () => { E.nm = nn.value; }); nt.addEventListener('change', () => { E.w = nt.value === 'weight'; }); }
+        upd();
+        setTimeout(() => { try { q.focus(); q.select(); } catch(e) {} }, 30);
+    }
+    // سعر بيع يحافظ على ربح القطعة السابق (حين تغيّر سعر الشراء)
+    function _rcSuggestPrice(E, cv) {
+        const c0 = parseFloat(E.c0) || 0, s0 = parseFloat(E.s0) || 0;
+        if (E.kind === 'new' || isNaN(cv) || !(c0 > 0) || !(s0 > 0) || Math.abs(cv - c0) < 0.0001) return 0;
+        return _money(cv + (s0 - c0));
+    }
+    function _rcBigIn(inp) { const n = _rcNum(inp.value); if (_rcBig(n)) { _rcFlash('⛔ الرقم ' + n + ' كبير جداً — يبدو أنّ القارئ كتب باركوداً'); inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus(); return true; } return false; }
+    function _rcCheckQ() {
+        const q = document.getElementById('rcQ'); if (!q) return true;
+        if (_rcBigIn(q)) return false;
+        const n = _rcNum(q.value); if (isNaN(n) || n <= 0) { _rcFlash('⚠️ اكتب الكمّيّة'); q.focus(); return false; }
+        if (_rcEnt && !_rcEnt.w && Math.floor(n) !== n) { if (!confirm('الكمّيّة فيها كسر والمنتج بالقطعة — هل أنت متأكد؟')) { q.focus(); return false; } }
+        return true;
+    }
+    // يحفظ ما في اللوحة سطراً في الوصل. كمّيّة فارغة ⇒ لا شيء (المنتج لم يُضف)
+    function _rcCommitEntry() {
+        const E = _rcEnt, r = _rcv[_rcCurId]; if (!E || E.kind === 'pick' || !r || r.status !== 'draft') return true;
+        const q = _rcNum(E.q);
+        if (isNaN(q) || q <= 0) { _rcEnt = null; return true; }
+        if (_rcBig(q) || _rcBig(_rcNum(E.c)) || _rcBig(_rcNum(E.s))) { _rcFlash('⛔ رقم ضخم — لم يُحفظ السطر'); _rcEnt = null; return false; }
+        const old = E.lid ? r.lines[E.lid] : null;
+        const l = Object.assign({}, old || {}, { id: E.lid || undefined, q: _qty(q) });
+        if (E.kind === 'new') { l.pid = null; l.bc = E.code; l.isNew = 1; l.nm = String(E.nm || '').trim(); l.pt = E.w ? 'weight' : 'unit'; }
+        else { l.pid = String(E.p.id); l.bc = E.p.barcode || ''; l.c0 = E.c0; l.s0 = E.s0; }
+        if (_rcCanPrice()) { const c = _rcNum(E.c), s = _rcNum(E.s); l.c = isNaN(c) || c < 0 ? (old ? old.c : null) : _money(c); l.s = isNaN(s) || s < 0 ? (old ? old.s : null) : _money(s); }
+        else if (!old) { l.c = E.kind === 'new' ? null : E.c0; l.s = E.kind === 'new' ? null : E.s0; }
+        _rcSetLine(r.id, l); _rcEnt = null;
+        _rcRenderEntry(); _rcRenderTable(); _rcRenderFoot(); _rcRenderHead(); _rcRenderDrafts();
+        return true;
+    }
+    function _rcScan(code) {
+        if (!_rcCommitEntry()) return;
+        code = String(code).trim(); const lc = code.toLowerCase();
+        const ms = products.filter(p => String(p.barcode || '').toLowerCase() === lc);
+        if (!ms.length) {
+            // باركود جديد: إن كان في الوصل سطرٌ له فافتحه
+            const r = _rcv[_rcCurId], ex = _rcLines(r).find(l => !l.pid && String(l.bc).toLowerCase() === lc);
+            try { _unkBeep(); } catch(e) {}
+            _rcEnt = ex ? { kind: 'new', code: ex.bc, lid: ex.id, q: ex.q, c: ex.c, s: ex.s, nm: ex.nm, w: ex.pt === 'weight' } : { kind: 'new', code, q: '', c: '', s: '', nm: '', w: false };
+            _rcRenderEntry(); return;
+        }
+        if (ms.length > 1) { _rcEnt = { kind: 'pick', code, ms }; _rcRenderEntry(); return; }
+        _rcShowProd(ms[0]);
+    }
+    function _rcShowProd(p) {
+        if (!p) return; const r = _rcv[_rcCurId];
+        const ex = _rcLines(r).find(l => l.pid && String(l.pid) === String(p.id)); // ✅ قرار: المسح المكرّر يفتح سطره
+        const c0 = _money(parseFloat(p.costPrice) || 0), s0 = _money(parseFloat(p.price) || 0);
+        _rcEnt = ex ? { kind: 'prod', p, lid: ex.id, q: ex.q, c: ex.c == null ? (c0 || '') : ex.c, s: ex.s == null ? s0 : ex.s, c0: ex.c0 != null ? ex.c0 : c0, s0: ex.s0 != null ? ex.s0 : s0, w: p.productType === 'weight' }
+                    : { kind: 'prod', p, q: '', c: c0 > 0 ? c0 : '', s: s0, c0, s0, w: p.productType === 'weight' };
+        _rcRenderEntry();
+    }
+    // البحث بالاسم داخل خانة المسح (منتجات بلا باركود)
+    function _rcSuggest(v) {
+        const el = document.getElementById('rcSugg'); if (!el) return;
+        v = String(v || '').trim().toLowerCase(); if (v.length < 2 || /^\d+$/.test(v)) { el.innerHTML = ''; return; }
+        const ms = products.filter(p => String(p.name || '').toLowerCase().includes(v)).slice(0, 6);
+        el.innerHTML = ms.map(p => `<button class="rc-pick" data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)}<small>${escapeHtml(p.barcode || '')} · ${formatPrice(p.price || 0)}</small></button>`).join('');
+        el.querySelectorAll('.rc-pick').forEach(b => b.onclick = () => { const sc = document.getElementById('rcScan'); if (sc) sc.value = ''; _rcShowProd(_rcProd(b.dataset.id)); });
+    }
+
+    // ── الجدول ──
+    function _rcRenderTable() {
+        const el = document.getElementById('rcRows'), r = _rcv[_rcCurId]; if (!el || !r) return;
+        _rcLastSig = _rcSig(r);
+        const ls = _rcLines(r).reverse(), seeC = _rcCanSeeCost();
+        if (!ls.length) { el.innerHTML = '<p class="rc-empty">لا أسطر بعد — امسح أوّل منتج</p>'; return; }
+        el.innerHTML = ls.map((l, i) => {
+            const p = l.pid ? _rcProd(l.pid) : null, prob = _rcLineProblem(l), c = parseFloat(l.c), s = parseFloat(l.s);
+            const cHas = l.c != null && !isNaN(c), sHas = l.s != null && !isNaN(s);
+            const nm = l.pid ? (p ? escapeHtml(p.name) : '⚠️ منتج حُذف') : (escapeHtml(l.nm || ('منتج جديد ' + l.bc)) + '<span class="rc-badge">🆕 أكمل لاحقاً</span>');
+            const sub = l.pid ? escapeHtml(l.bc || '') : 'الاسم والصنف ناقصة' ;
+            const cCh = l.pid && cHas && l.c0 > 0 && Math.abs(c - l.c0) > 0.0001 ? `<small class="${c > l.c0 ? 'rc-up' : 'rc-dn'}">${c > l.c0 ? '⬆' : '⬇'} كان ${formatPrice(l.c0)}</small>` : '';
+            const sCh = l.pid && sHas && Math.abs(s - (parseFloat(l.s0) || 0)) > 0.0001 ? `<small class="rc-up">كان ${formatPrice(l.s0 || 0)}</small>` : '';
+            const pr = cHas && sHas && c > 0 ? _money(s - c) : null;
+            return `<div class="rc-ln ${l.pid ? '' : 'rc-nw'} ${prob ? 'rc-bad' : ''} ${_rcEnt && _rcEnt.lid === l.id ? 'rc-cur' : ''}" data-lid="${escapeHtml(l.id)}">
+                <span class="rc-num">${ls.length - i}</span><div class="rc-nm"><b>${nm}</b><small>${sub}${prob ? ` · <span class="rc-up">⛔ ${prob}</span>` : ''}</small></div>
+                <span>${formatNumber(l.q || 0)}</span><div>${seeC ? (cHas ? formatPrice(c) : '—') + cCh : '•••'}</div><div>${sHas ? formatPrice(s) : '—'}${sCh}</div>
+                <div class="${pr != null && pr <= 0 ? 'rc-up' : ''}">${seeC && pr != null ? '<bdi>' + formatPrice(pr) + '</bdi>' : '—'}</div><span class="rc-tot">${seeC && cHas ? formatPrice(_money((l.q || 0) * c)) : '—'}</span><button class="rc-del" title="حذف السطر">✕</button></div>`;
+        }).join('');
+        el.querySelectorAll('.rc-ln').forEach(row => {
+            row.onclick = () => { _rcCommitEntry(); const l = r.lines[row.dataset.lid]; if (!l) return; if (l.pid) { const p = _rcProd(l.pid); if (!p) return; _rcShowProd(p); } else { _rcEnt = { kind: 'new', code: l.bc, lid: l.id, q: l.q, c: l.c, s: l.s, nm: l.nm, w: l.pt === 'weight' }; _rcRenderEntry(); } _rcRenderTable(); };
+            row.querySelector('.rc-del').onclick = (e) => { e.stopPropagation(); _rcDelLine(row.dataset.lid); };
+        });
+    }
+    function _rcDelLine(lid) {
+        const r = _rcv[_rcCurId]; if (!r || !r.lines[lid]) return;
+        const was = Object.assign({}, r.lines[lid]);
+        _rcSetLine(r.id, Object.assign({}, was, { del: 1 }));
+        if (_rcEnt && _rcEnt.lid === lid) _rcEnt = null;
+        _rcRenderEntry(); _rcRenderTable(); _rcRenderFoot(); _rcRenderDrafts();
+        _rcFlash('🗑️ حُذف السطر', () => { const rr = _rcv[r.id]; if (!rr || rr.status !== 'draft') return; const l = Object.assign({}, was); delete l.del; _rcSetLine(r.id, l); _rcRenderTable(); _rcRenderFoot(); _rcRenderDrafts(); });
+    }
+    function _rcRenderFoot() {
+        const el = document.getElementById('rcFoot'), r = _rcv[_rcCurId]; if (!el || !r) return;
+        const t = _rcTotals(r), seeC = _rcCanSeeCost(), paper = r.paper == null ? null : parseFloat(r.paper), diff = paper == null ? null : _money(t.tot - paper);
+        // الأزرار تُرسم مرّة واحدة فقط — إعادة رسمها بين الضغط والرفع كانت تُضيع اللمسة
+        if (!document.getElementById('rcFootK') || el.dataset.role !== String(currentUser)) {
+            el.dataset.role = String(currentUser);
+            el.innerHTML = `<div id="rcFootK" class="rc-footk"></div><div class="rc-btns">${_rcOwner() ? '<button class="rc-b rc-bc" id="rcCancelBtn">🗑️ إلغاء الوصل</button>' : ''}<button class="rc-b" id="rcSaveClose">💾 حفظ وإغلاق</button>${_rcOwner() ? '<button class="rc-b rc-bok" id="rcApproveBtn">✅ اعتماد<small>يُضاف المخزون</small></button>' : '<span class="rc-wait">⏳ ينتظر اعتماد المالك</span>'}</div>`;
+            document.getElementById('rcSaveClose').onclick = _rcClose;
+            const cb = document.getElementById('rcCancelBtn'); if (cb) cb.onclick = _rcCancel;
+            const ab = document.getElementById('rcApproveBtn'); if (ab) ab.onclick = _rcAskApprove;
+        }
+        document.getElementById('rcFootK').innerHTML = `<div class="rc-k">السطور<b>${t.n}</b></div><div class="rc-k">القطع<b>${formatNumber(t.u)}</b></div>
+            ${seeC ? `<div class="rc-k">مجموع الوصل<b>${formatPrice(t.tot)}</b></div>${paper != null ? `<div class="rc-k">الفاتورة<b>${formatPrice(paper)}</b></div><div class="rc-k ${Math.abs(diff) > 0.009 ? 'rc-diff' : 'rc-eq'}">الفرق<b><bdi>${diff > 0 ? '+' : ''}${formatPrice(diff)}</bdi></b></div>` : ''}` : ''}`;
+    }
+
+    // ── إلغاء المسوّدة ──
+    function _rcCancel() {
+        if (!guardOwnerAction(null, 'إلغاء وصل الاستلام')) return;
+        const r = _rcv[_rcCurId]; if (!r) return;
+        showSimpleConfirm('🗑️ إلغاء هذا الوصل كلّه؟ المخزون لم يُلمس، ولن يتغيّر شيء.', (ok) => {
+            if (!ok) return;
+            _rcEnt = null; r.status = 'cancelled'; r.metaT = _serverNow(); r.cancelledAt = _serverNow(); _rcQueue(r.id, null);
+            logActivity('🗑️', `إلغاء وصل استلام ${r.inv || ''} ${r.sup || ''}`.trim());
+            const d = _rcDrafts(); _rcCurId = d.length ? d[d.length - 1].id : null;
+            if (_rcCurId) _rcRender(); else _rcClose();
+        });
+    }
+
+    // ── الاعتماد ──
+    function _rcPlan(r) {
+        const rows = [], problems = [];
+        _rcLines(r).forEach(l => {
+            const prob = _rcLineProblem(l); if (prob) { problems.push(((l.pid && _rcProd(l.pid)) ? _rcProd(l.pid).name : (l.nm || l.bc)) + ': ' + prob); return; }
+            let p = l.pid ? _rcProd(l.pid) : null;
+            if (!p && !l.pid) { // باركود جديد أُضيف منتجه في الأثناء (ربّما على الجهاز الآخر) ⇒ لا نُنشئ نسخة ثانية
+                const same = products.filter(x => String(x.barcode || '').toLowerCase() === String(l.bc || '').toLowerCase());
+                if (same.length > 1) { problems.push((l.nm || l.bc) + ': الباركود صار لعدّة منتجات — احذف السطر وامسحه من جديد'); return; }
+                if (same.length === 1) p = same[0];
+            }
+            const c = parseFloat(l.c), s = parseFloat(l.s);
+            rows.push({ lid: l.id, pid: p ? String(p.id) : null, bc: l.bc, name: p ? p.name : (String(l.nm || '').trim() || ('منتج جديد ' + l.bc)), pt: p ? p.productType : (l.pt || 'unit'), q: _qty(l.q),
+                c: isNaN(c) || l.c == null ? null : _money(c), s: isNaN(s) || l.s == null ? null : _money(s),
+                cOld: p ? _money(parseFloat(p.costPrice) || 0) : 0, sOld: p ? _money(parseFloat(p.price) || 0) : 0, isNew: p ? 0 : 1 });
+        });
+        return { rows, problems };
+    }
+    function _rcAskApprove() {
+        if (!guardOwnerAction(null, 'اعتماد وصل الاستلام')) return;
+        if (!_rcCommitEntry()) return;
+        const r = _rcv[_rcCurId]; if (!r || r.status !== 'draft') return;
+        const P = _rcPlan(r);
+        if (!P.rows.length && !P.problems.length) { _rcFlash('⚠️ الوصل فارغ'); return; }
+        if (P.problems.length) { alert('⛔ لا يمكن الاعتماد — أصلح هذه الأسطر:\n\n' + P.problems.join('\n')); return; }
+        const t = _rcTotals(r), paper = r.paper == null ? null : parseFloat(r.paper), diff = paper == null ? null : _money(t.tot - paper);
+        const newN = P.rows.filter(x => x.isNew).length, sCh = P.rows.filter(x => !x.isNew && x.s != null && Math.abs(x.s - x.sOld) > 0.0001);
+        const bad = P.rows.filter(x => x.c != null && x.c > 0 && x.s != null && x.s <= x.c);
+        const dlg = document.getElementById('rcDlg');
+        dlg.innerHTML = `<div class="rc-dbox"><div class="rc-dhd">✅ اعتماد الوصل ${escapeHtml(r.inv || '')}</div><div class="rc-dbd">
+            <div class="rc-dk"><div>السطور<b>${t.n}</b></div><div>القطع<b>${formatNumber(t.u)}</b></div><div>المجموع<b>${formatPrice(t.tot)}</b></div></div>
+            <div>📦 يُضاف إلى المخزون <b>${formatNumber(t.u)}</b> (يُزاد على الموجود، لا يُستبدل)</div>
+            ${newN ? `<div>🆕 ${newN} منتجاً جديداً يُنشأ بملاحظة «بحاجة إلى إضافات»</div>` : ''}
+            ${sCh.length ? `<div>💲 يتغيّر سعر البيع لـ<b>${sCh.length}</b>: ${sCh.slice(0, 4).map(x => `${escapeHtml(x.name)} ${formatPrice(x.sOld)} ← ${formatPrice(x.s)}`).join(' · ')}${sCh.length > 4 ? ' …' : ''}</div>` : ''}
+            ${(typeof _jardActive === 'function' && _jardActive()) ? '<div>🧮 الجرد مفتوح: يُسجَّل الاستلام فيه</div>' : ''}
+            ${bad.length ? `<div class="rc-dwarn">📉 البيع ≤ الشراء في ${bad.length}: ${bad.slice(0, 3).map(x => escapeHtml(x.name)).join(' · ')}${bad.length > 3 ? ' …' : ''}</div>` : ''}
+            ${diff != null && Math.abs(diff) > 0.009 ? `<div class="rc-dwarn">⚠️ الفرق مع الفاتورة الورقيّة: <bdi>${diff > 0 ? '+' : ''}${formatPrice(diff)}</bdi> — هل راجعت السطور؟</div>` : ''}
+            <div class="rc-dpaid">💵 المدفوع للمورّد: <input id="rcPaid" type="number" step="any" min="0" inputmode="decimal" value="${t.tot}"> <small>(يُحفظ فقط — لا يمسّ الصندوق الآن)</small></div>
+            <p class="rc-dnote">🌐 الاعتماد يحتاج الإنترنت — حتّى لا يُعتمد الوصل مرّتين</p>
+          </div><div class="rc-dft"><button class="rc-b" id="rcDNo">↩️ رجوع للمراجعة</button><button class="rc-b rc-bok" id="rcDYes">✅ اعتماد نهائيّ</button></div></div>`;
+        dlg.style.display = 'flex';
+        document.getElementById('rcDNo').onclick = () => { dlg.style.display = 'none'; };
+        document.getElementById('rcDYes').onclick = async () => {
+            const pv = _rcNum(document.getElementById('rcPaid').value); if (isNaN(pv) || pv < 0 || _rcBig(pv)) { _rcFlash('⛔ المدفوع غير صالح'); return; }
+            const b = document.getElementById('rcDYes'); b.disabled = true; b.textContent = '⏳ جارٍ الاعتماد…';
+            const res = await _rcApprove(r.id, _money(pv));
+            dlg.style.display = 'none';
+            if (res === 'ok') { const d = _rcDrafts(); _rcCurId = d.length ? d[d.length - 1].id : null; if (_rcCurId) { _rcRender(); _rcFlash('✅ اعتُمد الوصل وأُضيف المخزون'); } else { _rcClose(); alert('✅ اعتُمد الوصل وأُضيف المخزون'); } }
+            else if (res === 'already') { alert('ℹ️ هذا الوصل اعتُمد أو أُلغي من قبل (ربّما على الجهاز الآخر) — لم يُضف شيء مرّة ثانية.'); _rcAfterFinal(_rcv[r.id]); }
+            else if (res === 'offline') alert('📴 الاعتماد يحتاج الإنترنت حتّى لا يُعتمد الوصل مرّتين.\nالوصل محفوظ — أعد المحاولة حين يعود الاتّصال.');
+            else alert('⚠️ تعذّر الاعتماد: ' + res);
+        };
+    }
+    async function _rcApprove(rid, paid) {
+        const r = _rcv[rid]; if (!r || r.status !== 'draft') return 'already';
+        await _rcPush();
+        const ref = _rcRef(rid), token = _DEVICE_ID + ':' + Date.now().toString(36), nowTs = getLatinTimeString(), now = _serverNow();
+        let final = null;
+        if (ref) {
+            try {
+                await _db.runTransaction(async tx => {
+                    const d = await tx.get(ref); const cur = d.exists ? d.data() : null;
+                    if (cur && cur.status && cur.status !== 'draft') { final = cur; throw new Error('ALREADY'); }
+                    const merged = Object.assign({}, r, cur || {}, { lines: _rcMergeLines((cur && cur.lines) || {}, r.lines) });
+                    if ((r.metaT || 0) >= ((cur && cur.metaT) || 0)) Object.assign(merged, _rcMeta(r));
+                    const P = _rcPlan(merged); if (P.problems.length) throw new Error('PROB:' + P.problems.join(' | '));
+                    final = Object.assign(merged, { id: rid, ym: String(merged.date || _rcToday()).slice(0, 7), status: 'approved', approvedAt: now, approvedTs: nowTs, approvedBy: currentUser, token, paid, results: { rows: P.rows, total: _rcTotals(merged).tot }, at: now });
+                    delete final._pushed; delete final._localApplied;
+                    try { localStorage.setItem(_RC_APPLY_KEY, JSON.stringify(final)); } catch(e) {} // للاستئناف إن انقطع البرنامج بعد المعاملة
+                    tx.set(ref, final);
+                });
+            } catch(e) {
+                const m = String(e && e.message || e);
+                if (m === 'ALREADY') { _rcMerge(final); try { localStorage.removeItem(_RC_APPLY_KEY); } catch(x) {} return 'already'; }
+                try { localStorage.removeItem(_RC_APPLY_KEY); } catch(x) {}
+                if (m.indexOf('PROB:') === 0) return m.slice(5);
+                return 'offline';
+            }
+        } else {
+            // محلّ بلا سحابة (جهاز واحد)
+            const P = _rcPlan(r); if (P.problems.length) return P.problems.join(' | ');
+            final = Object.assign({}, r, { ym: String(r.date || _rcToday()).slice(0, 7), status: 'approved', approvedAt: now, approvedTs: nowTs, approvedBy: currentUser, token, paid, results: { rows: P.rows, total: _rcTotals(r).tot } });
+            try { localStorage.setItem(_RC_APPLY_KEY, JSON.stringify(final)); } catch(e) {}
+        }
+        _rcApplyStock(final);
+        return 'ok';
+    }
+    // يطبّق الوصل المعتمد على المنتجات — مرّة واحدة لكلّ منتج (علامة الوصل في ph تمنع التكرار عند الاستئناف)
+    function _rcApplyStock(fin) {
+        const rid = fin.id, now = _serverNow(), date = fin.date || _rcToday(), sup = fin.sup || '';
+        let n = 0, units = 0;
+        (fin.results && fin.results.rows || []).forEach(x => {
+            let p = x.pid ? _rcProd(x.pid) : products.find(pp => pp.rcvFrom === rid + ':' + x.lid);
+            if (p && Array.isArray(p.ph) && p.ph.some(h => h.rid === rid)) return; // طُبّق من قبل
+            if (!p) {
+                if (x.pid) return; // حُذف المنتج بعد الاعتماد — لا شيء
+                p = { id: generateProductId(), barcode: String(x.bc || '').trim(), name: x.name, price: x.s != null ? x.s : 0, wholesalePrice: 0, productType: x.pt || 'unit', category: '', unit: '', notes: 'بحاجة إلى إضافات', costPrice: x.c != null ? x.c : 0, stock: 0, minStock: 0, rcvFrom: rid + ':' + x.lid };
+                products.push(p);
+            } else {
+                if (x.c != null && x.c > 0) p.costPrice = x.c;                                         // الشراء = آخر سعر
+                if (x.s != null && x.s > 0 && Math.abs(x.s - x.sOld) > 0.0001) p.price = x.s;            // البيع: فقط إن غيّرته
+            }
+            p.stock = _qty((parseFloat(p.stock) || 0) + x.q);                                          // يُزاد، لا يُستبدل
+            const h = { d: date, sup, q: x.q, c: x.c != null ? x.c : null, rid };
+            p.ph = [h].concat(Array.isArray(p.ph) ? p.ph.filter(y => y && y.rid !== rid) : []).slice(0, 5); // آخر 5 مشتريات
+            p._modified = now; n++; units = _qty(units + x.q);
+            try { if (typeof _jardActive === 'function' && _jardActive()) _jardAddLine({ k: 'r', pid: String(p.id), q: _qty(x.q) }); } catch(e) {}
+        });
+        _rcv[rid] = Object.assign({}, fin, { _localApplied: 1 }); delete _rcvQ[rid]; _rcSaveLocal();
+        _rcAddSup(sup);
+        saveAllData(); renderAllUI(); try { buildCategoryFilterBar(); checkLowStock(); } catch(e) {}
+        try { localStorage.removeItem(_RC_APPLY_KEY); } catch(e) {}
+        if (n) logActivity('📦', `اعتماد وصل استلام${fin.inv ? ' ' + fin.inv : ''}${sup ? ' — ' + sup : ''}: ${n} سطراً · ${formatNumber(units)} قطعة · ${formatPrice(fin.results && fin.results.total || 0)}`);
+    }
+    // استئناف: اعتُمد الوصل في السحابة ثمّ انقطع البرنامج قبل إضافة المخزون
+    async function _rcResume() {
+        let pend = null; try { pend = JSON.parse(localStorage.getItem(_RC_APPLY_KEY) || 'null'); } catch(e) {}
+        if (!pend || !pend.id) return;
+        const ref = _rcRef(pend.id);
+        if (!ref) { _rcApplyStock(pend); return; }
+        try { const d = await ref.get(); if (d.exists && d.data().status === 'approved' && d.data().token === pend.token) _rcApplyStock(d.data()); else localStorage.removeItem(_RC_APPLY_KEY); } catch(e) {}
+    }
+
+    // ═════ ✅ b60-42: التبويبات · الوصولات المعتمدة · الطباعة · العكس · الفاتورة المكرّرة · نفد من بضاعته ═════
+    var _rcMode = 'draft', _rcHist = {}, _rcHistSel = null, _rcHistYm = '', _rcHistQ = '', _rcHistBusy = false;
+    function _rcSetMode(mode, silent) {
+        _rcMode = mode;
+        const b = document.getElementById('rcBody'), h = document.getElementById('rcHist'); if (!b || !h) return;
+        b.style.display = mode === 'hist' ? 'none' : ''; h.style.display = mode === 'hist' ? 'flex' : 'none';
+        const td = document.getElementById('rcTabD'), th = document.getElementById('rcTabH');
+        if (td) td.classList.toggle('on', mode !== 'hist'); if (th) th.classList.toggle('on', mode === 'hist');
+        if (mode === 'hist') { if (!silent) _rcCommitEntry(); _rcCamStop(); if (!_rcHistYm) _rcHistYm = _rcToday().slice(0, 7); _rcRenderHist(); _rcLoadHist(); }
+        else if (!silent) _rcFocusScan();
+    }
+    function _rcYmOf(r) { return String(r.ym || r.date || r.approvedTs || '').slice(0, 7); }
+    function _rcHistAdd(r) { if (r && r.id && (r.status === 'approved' || r.status === 'reversed')) { const o = _rcHist[r.id]; if (!o || (r.at || 0) >= (o.at || 0) || r.status === 'reversed') _rcHist[r.id] = r; } }
+    async function _rcLoadHist() {
+        Object.values(_rcv).forEach(_rcHistAdd);
+        const c = _rcColl(); if (!c || _rcHistBusy) { _rcRenderHist(); return; }
+        _rcHistBusy = true; _rcRenderHist();
+        try {
+            const snaps = _rcHistYm === '*' ? [await c.where('status', '==', 'approved').get(), await c.where('status', '==', 'reversed').get()] : [await c.where('ym', '==', _rcHistYm).get()];
+            snaps.forEach(qs => qs.docs.forEach(d => _rcHistAdd(d.data())));
+        } catch(e) { _rcFlash('📴 تعذّر جلب الوصولات من السحابة — يظهر ما على الجهاز فقط'); }
+        _rcHistBusy = false; _rcRenderHist();
+    }
+    function _rcHistItems() {
+        const q = _rcHistQ.trim().toLowerCase();
+        return Object.values(_rcHist).filter(r => (_rcHistYm === '*' || _rcYmOf(r) === _rcHistYm) && (!q || String(r.sup || '').toLowerCase().includes(q) || String(r.inv || '').toLowerCase().includes(q)))
+            .sort((a, b) => (b.approvedAt || 0) - (a.approvedAt || 0));
+    }
+    function _rcRenderHist() {
+        const el = document.getElementById('rcHist'); if (!el) return;
+        const items = _rcHistItems(), months = []; const d0 = new Date(); for (let i = 0; i < 12; i++) { const d = new Date(d0.getFullYear(), d0.getMonth() - i, 1); months.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); }
+        if (_rcHistSel && !_rcHist[_rcHistSel]) _rcHistSel = null;
+        if (!_rcHistSel && items.length) _rcHistSel = items[0].id;
+        const tot = _money(items.filter(r => r.status === 'approved').reduce((s, r) => s + (parseFloat(r.results && r.results.total) || 0), 0));
+        const keepQ = document.activeElement && document.activeElement.id === 'rcHQ';
+        el.innerHTML = `<div class="rc-hlist"><div class="rc-hsrch"><input id="rcHQ" placeholder="🔍 مورّد أو رقم فاتورة…" value="${escapeHtml(_rcHistQ)}"><select id="rcHYm">${months.map(m => `<option value="${m}" ${m === _rcHistYm ? 'selected' : ''}>${m}</option>`).join('')}<option value="*" ${_rcHistYm === '*' ? 'selected' : ''}>كلّ الأشهر</option></select></div>
+            <div class="rc-hitems">${_rcHistBusy && !items.length ? '<p class="rc-empty">⏳ جارٍ الجلب…</p>' : (items.length ? items.map(r => { const t = r.results || {}; const n = (t.rows || []).length; return `<div class="rc-hit ${r.id === _rcHistSel ? 'on' : ''}" data-id="${escapeHtml(r.id)}"><div class="d">${escapeHtml(String(r.date || '').slice(5))}<small>${escapeHtml(String(r.approvedTs || '').slice(11, 16))}</small></div><div class="s"><b>${escapeHtml(r.sup || 'بلا مورّد')}</b><small>${escapeHtml(r.inv || 'بلا رقم')} · ${n} سطراً</small></div><div class="t">${formatPrice(t.total || 0)}<small>${r.status === 'reversed' ? '<span class="rc-st-rv">↩️ معكوس</span>' : '<span class="rc-st-ok">✅ معتمد</span>'}</small></div></div>`; }).join('') : '<p class="rc-empty">لا وصولات معتمدة في هذا الشهر</p>')}</div>
+            <div class="rc-hsum">${_rcHistYm === '*' ? 'الكلّ' : _rcHistYm}: ${items.filter(r => r.status === 'approved').length} وصلاً · ${formatPrice(tot)}</div></div>
+          <div class="rc-hdet" id="rcHDet"></div>`;
+        const qi = document.getElementById('rcHQ'); qi.addEventListener('input', () => { _rcHistQ = qi.value; _rcRenderHist(); });
+        if (keepQ) { qi.focus(); const n = qi.value.length; try { qi.setSelectionRange(n, n); } catch(e) {} }
+        document.getElementById('rcHYm').onchange = e => { _rcHistYm = e.target.value; _rcHistSel = null; _rcLoadHist(); };
+        el.querySelectorAll('.rc-hit').forEach(x => x.onclick = () => { _rcHistSel = x.dataset.id; _rcRenderHist(); });
+        _rcRenderHistDet();
+    }
+    function _rcRenderHistDet() {
+        const el = document.getElementById('rcHDet'), r = _rcHistSel ? _rcHist[_rcHistSel] : null; if (!el) return;
+        if (!r) { el.innerHTML = '<p class="rc-empty">اختر وصلاً من القائمة</p>'; return; }
+        const rows = (r.results && r.results.rows) || [], seeC = _rcCanSeeCost(), u = rows.reduce((s, x) => _qty(s + (x.q || 0)), 0);
+        el.innerHTML = `<div class="rc-hdh"><div><b>${escapeHtml(r.sup || 'بلا مورّد')}${r.inv ? ' · ' + escapeHtml(r.inv) : ''}</b><small>اعتُمد ${escapeHtml(String(r.approvedTs || '').slice(0, 16))} · ${r.approvedBy === 'owner' ? 'المالك' : 'الموظّف'} ${r.status === 'reversed' ? `<span class="rc-st-rv">↩️ معكوس ${escapeHtml(String(r.reversedTs || '').slice(0, 16))}</span>` : '<span class="rc-st-ok">✅ معتمد</span>'}</small></div>
+              <div class="rc-hkv"><div>السطور<b>${rows.length}</b></div><div>القطع<b>${formatNumber(u)}</b></div>${seeC ? `<div>المجموع<b>${formatPrice(r.results && r.results.total || 0)}</b></div><div>المدفوع<b>${formatPrice(r.paid || 0)}</b></div>` : ''}</div></div>
+            <div class="rc-hth"><span>المنتج</span><span>الكمّيّة</span><span>الشراء</span><span>البيع</span><span>المجموع</span></div>
+            <div class="rc-hrows">${rows.map(x => { const cCh = x.c != null && x.cOld > 0 && Math.abs(x.c - x.cOld) > 0.0001, sCh = !x.isNew && x.s != null && Math.abs(x.s - x.sOld) > 0.0001;
+                return `<div class="rc-hln"><div><b>${escapeHtml(x.name)}${x.isNew ? ' <span class="rc-badge">🆕 أُنشئ</span>' : ''}</b><small>${escapeHtml(x.bc || '')}</small></div><span>${formatNumber(x.q)}</span><span>${seeC ? (x.c != null ? formatPrice(x.c) : '—') + (cCh ? `<small class="rc-up">${x.c > x.cOld ? '⬆' : '⬇'} كان ${formatPrice(x.cOld)}</small>` : '') : '•••'}</span><span>${x.s != null ? formatPrice(x.s) : '—'}${sCh ? `<small class="rc-up">كان ${formatPrice(x.sOld)}</small>` : ''}</span><span class="rc-tot">${seeC && x.c != null ? formatPrice(_money(x.q * x.c)) : '—'}</span></div>`; }).join('')}</div>
+            <div class="rc-hft"><button class="rc-b rc-bp" id="rcHPrint">🖨️ طباعة الوصل</button>${_rcOwner() && r.status === 'approved' ? '<button class="rc-b rc-bc" id="rcHRev">↩️ عكس الوصل</button>' : ''}<span class="rc-hnote">لا يُعدَّل الوصل المعتمد — للتصحيح: اعكسه ثمّ أدخله من جديد</span></div>`;
+        document.getElementById('rcHPrint').onclick = () => _rcPrint(r);
+        const rv = document.getElementById('rcHRev'); if (rv) rv.onclick = () => _rcAskReverse(r);
+    }
+    // ── طباعة الوصل (بوّابة الطباعة الموحّدة — لا كود محلّ) ──
+    function _rcPrint(r) {
+        const rows = (r.results && r.results.rows) || [], seeC = _rcCanSeeCost();
+        openPrintWindow('وصل استلام', paper => {
+            let h = `<div class="tp-title">${escapeHtml(receiptSettings.storeName || '')}</div><div class="tp-hr"></div>`;
+            h += `<div class="tp-c" style="font-weight:800;">📦 وصل استلام${r.status === 'reversed' ? ' — ↩️ معكوس' : ''}</div>`;
+            h += `<div class="tp-sm">المورّد: ${escapeHtml(r.sup || '—')}</div><div class="tp-sm">الفاتورة: ${escapeHtml(r.inv || '—')} · ${escapeHtml(r.date || '')}</div><div class="tp-sm">اعتُمد: ${escapeHtml(String(r.approvedTs || '').slice(0, 16))}</div><div class="tp-hr"></div>`;
+            h += `<table class="tp-tbl"><thead><tr><th style="width:${paper === 'A4' ? '55%' : '46%'};text-align:right">المنتج</th><th>الكمّيّة</th>${seeC ? '<th>الشراء</th><th>المجموع</th>' : '<th>البيع</th>'}</tr></thead><tbody>`;
+            rows.forEach(x => { h += `<tr><td class="name"><span class="tp-nm">${escapeHtml(x.name)}</span></td><td style="text-align:center">${formatNumber(x.q)}</td>${seeC ? `<td style="text-align:center">${x.c != null ? formatPrice(x.c) : '—'}</td><td style="text-align:left">${x.c != null ? formatPrice(_money(x.q * x.c)) : '—'}</td>` : `<td style="text-align:center">${x.s != null ? formatPrice(x.s) : '—'}</td>`}</tr>`; });
+            h += `</tbody></table><div class="tp-hr"></div><div class="tp-sm">السطور: ${rows.length} · القطع: ${formatNumber(rows.reduce((s, x) => _qty(s + (x.q || 0)), 0))}</div>`;
+            if (seeC) h += `<div class="tp-tot">المجموع: ${formatPrice(r.results && r.results.total || 0)}</div><div class="tp-sm">المدفوع: ${formatPrice(r.paid || 0)}</div>`;
+            return h;
+        });
+    }
+    // ── عكس الوصل: يُنقص المخزون فقط (الأسعار لا تُرجَع) — مرّة واحدة، برمز المالك ──
+    const _RC_REV_KEY = 'pos_rcv_reversing_v1', _RC_REVDONE_KEY = 'pos_rcv_revdone_v1';
+    function _rcRevDone() { try { return JSON.parse(localStorage.getItem(_RC_REVDONE_KEY) || '[]') || []; } catch(e) { return []; } }
+    function _rcRevProd(rid, x) { return x.pid ? _rcProd(x.pid) : products.find(p => p.rcvFrom === rid + ':' + x.lid); }
+    function _rcAskReverse(r) {
+        if (!guardOwnerAction(null, 'عكس وصل الاستلام')) return;
+        const rows = (r.results && r.results.rows) || [];
+        const plan = rows.map(x => { const p = _rcRevProd(r.id, x); const now = p ? (parseFloat(p.stock) || 0) : null; return { x, p, now, after: p ? _qty(Math.max(0, now - x.q)) : null }; });
+        const short = plan.filter(y => y.p && y.now < y.x.q), gone = plan.filter(y => !y.p);
+        const dlg = document.getElementById('rcDlg');
+        dlg.innerHTML = `<div class="rc-dbox rc-rv"><div class="rc-dhd">↩️ عكس الوصل ${escapeHtml(r.inv || '')}</div><div class="rc-dbd">
+            <div>يُنقص من المخزون ما أضافه هذا الوصل:</div>
+            <div class="rc-rvt rc-rvh"><span>المنتج</span><span>يُنقص</span><span>المخزون: الآن ← بعد</span></div>
+            ${plan.map(y => `<div class="rc-rvt"><span>${escapeHtml(y.x.name)}</span><span>${formatNumber(y.x.q)}</span><span class="${y.p && y.now < y.x.q ? 'rc-up' : ''}">${y.p ? `${formatNumber(y.now)} ← ${formatNumber(y.after)}` : 'حُذف المنتج'}</span></div>`).join('')}
+            ${short.length ? `<div class="rc-rvw">⚠️ ${short.map(y => escapeHtml(y.x.name)).join('، ')}: بِيع منه بعد الاستلام — المخزون أقلّ من الكمّيّة، فيصير 0 لا سالباً</div>` : ''}
+            ${gone.length ? `<div class="rc-rvi">🗑️ ${gone.length} منتجاً حُذف بعد الاستلام — لا شيء يُنقص منه</div>` : ''}
+            <div class="rc-rvi">💲 الأسعار لا تُرجَع — صحّحها في الوصل الجديد${rows.some(x => x.isNew) ? ' · 🆕 المنتج الذي أُنشئ يبقى' : ''}</div>
+            <div class="rc-rvi">📜 يُحذف الوصل من «آخر المشتريات» في المنتجات · يُكتب في سجلّ النشاط</div>
+            <div class="rc-rvpin">🔒 رمز المالك: <input id="rcRvPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+            <p class="rc-dnote">🌐 العكس يحتاج الإنترنت — حتّى لا يُعكس الوصل مرّتين</p>
+          </div><div class="rc-dft"><button class="rc-b" id="rcRvNo">رجوع</button><button class="rc-b rc-brv" id="rcRvYes">↩️ عكس نهائيّ</button></div></div>`;
+        dlg.style.display = 'flex';
+        setTimeout(() => { const i = document.getElementById('rcRvPin'); if (i) i.focus(); }, 30);
+        document.getElementById('rcRvNo').onclick = () => { dlg.style.display = 'none'; };
+        document.getElementById('rcRvYes').onclick = async () => {
+            const pin = document.getElementById('rcRvPin').value;
+            if (!checkPin('owner', pin)) { _rcFlash('⛔ رمز المالك غير صحيح'); document.getElementById('rcRvPin').value = ''; document.getElementById('rcRvPin').focus(); return; }
+            const b = document.getElementById('rcRvYes'); b.disabled = true; b.textContent = '⏳ جارٍ العكس…';
+            const res = await _rcReverse(r.id);
+            dlg.style.display = 'none';
+            if (res === 'ok') { _rcFlash('↩️ عُكس الوصل ونقص المخزون'); _rcRenderHist(); }
+            else if (res === 'already') { alert('ℹ️ هذا الوصل عُكس من قبل (ربّما على الجهاز الآخر) — لم يُنقص شيء مرّة ثانية.'); _rcLoadHist(); }
+            else if (res === 'offline') alert('📴 العكس يحتاج الإنترنت حتّى لا يُعكس الوصل مرّتين.\nأعد المحاولة حين يعود الاتّصال.');
+            else alert('⚠️ تعذّر العكس: ' + res);
+        };
+    }
+    async function _rcReverse(rid) {
+        const loc = _rcHist[rid] || _rcv[rid]; if (!loc || loc.status !== 'approved') return 'already';
+        const ref = _rcRef(rid), token = _DEVICE_ID + ':' + Date.now().toString(36), now = _serverNow(), nowTs = getLatinTimeString();
+        let final = null;
+        if (ref) {
+            try {
+                await _db.runTransaction(async tx => {
+                    const d = await tx.get(ref); const cur = d.exists ? d.data() : null;
+                    if (!cur || cur.status !== 'approved') { final = cur; throw new Error('ALREADY'); }
+                    final = Object.assign({}, cur, { status: 'reversed', reversedAt: now, reversedTs: nowTs, reversedBy: currentUser, rtoken: token, at: now });
+                    try { localStorage.setItem(_RC_REV_KEY, JSON.stringify(final)); } catch(e) {}
+                    tx.set(ref, final);
+                });
+            } catch(e) {
+                try { localStorage.removeItem(_RC_REV_KEY); } catch(x) {}
+                if (String(e && e.message) === 'ALREADY') { if (final) { _rcHistAdd(final); if (_rcv[rid]) _rcv[rid] = final; _rcSaveLocal(); } return 'already'; }
+                return 'offline';
+            }
+        } else {
+            final = Object.assign({}, loc, { status: 'reversed', reversedAt: now, reversedTs: nowTs, reversedBy: currentUser, rtoken: token });
+            try { localStorage.setItem(_RC_REV_KEY, JSON.stringify(final)); } catch(e) {}
+        }
+        _rcApplyReverse(final);
+        return 'ok';
+    }
+    function _rcApplyReverse(fin) {
+        const rid = fin.id, done = _rcRevDone(); if (done.includes(rid)) { try { localStorage.removeItem(_RC_REV_KEY); } catch(e) {} return; }
+        const now = _serverNow(); let n = 0, units = 0;
+        ((fin.results && fin.results.rows) || []).forEach(x => {
+            const p = _rcRevProd(rid, x); if (!p) return;
+            p.stock = _qty(Math.max(0, (parseFloat(p.stock) || 0) - x.q));                       // يُنقص، ولا ينزل تحت 0
+            if (Array.isArray(p.ph)) p.ph = p.ph.filter(h => h && h.rid !== rid);
+            p._modified = now; n++; units = _qty(units + x.q);
+            try { if (typeof _jardActive === 'function' && _jardActive()) _jardAddLine({ k: 'r', pid: String(p.id), q: _qty(-x.q) }); } catch(e) {}
+        });
+        try { localStorage.setItem(_RC_REVDONE_KEY, JSON.stringify(done.concat([rid]).slice(-200))); } catch(e) {}
+        _rcHistAdd(fin); if (_rcv[rid]) _rcv[rid] = Object.assign({}, fin); _rcSaveLocal();
+        saveAllData(); renderAllUI(); try { checkLowStock(); } catch(e) {}
+        try { localStorage.removeItem(_RC_REV_KEY); } catch(e) {}
+        logActivity('↩️', `عكس وصل استلام${fin.inv ? ' ' + fin.inv : ''}${fin.sup ? ' — ' + fin.sup : ''}: ${n} سطراً · ${formatNumber(units)} قطعة أُنقصت`);
+    }
+    async function _rcResumeReverse() {
+        let pend = null; try { pend = JSON.parse(localStorage.getItem(_RC_REV_KEY) || 'null'); } catch(e) {}
+        if (!pend || !pend.id) return;
+        const ref = _rcRef(pend.id);
+        if (!ref) { _rcApplyReverse(pend); return; }
+        try { const d = await ref.get(); if (d.exists && d.data().status === 'reversed' && d.data().rtoken === pend.rtoken) _rcApplyReverse(d.data()); else localStorage.removeItem(_RC_REV_KEY); } catch(e) {}
+    }
+    // ── الفاتورة المكرّرة: نفس المورّد ونفس الرقم في وصل معتمد ──
+    async function _rcDupCheck() {
+        const el = document.getElementById('rcDup'), r = _rcv[_rcCurId]; if (!el || !r) return;
+        const inv = String(r.inv || '').trim(), sup = String(r.sup || '').trim().toLowerCase();
+        const put = h => { const e2 = document.getElementById('rcDup'); if (e2 && e2.dataset.h !== h) { e2.dataset.h = h; e2.innerHTML = h; const b = document.getElementById('rcDupOpen'); if (b && hitRef) b.onclick = () => { _rcHistAdd(hitRef); _rcHistYm = _rcYmOf(hitRef) || '*'; _rcHistSel = hitRef.id; _rcSetMode('hist'); }; } }; // لا نعيد الرسم إن لم يتغيّر (لا تضيع لمسة)
+        let hitRef = null;
+        if (!inv) { put(''); return; }
+        const same = x => x && x.id !== r.id && x.status === 'approved' && String(x.inv || '').trim() === inv && String(x.sup || '').trim().toLowerCase() === sup;
+        let hit = Object.values(_rcv).find(same) || Object.values(_rcHist).find(same);
+        if (!hit) { const c = _rcColl(); if (c) { try { const qs = await c.where('inv', '==', inv).get(); qs.docs.forEach(d => { const x = d.data(); _rcHistAdd(x); if (!hit && same(x)) hit = x; }); } catch(e) {} } }
+        const r2 = _rcv[_rcCurId]; if (!r2 || r2.id !== r.id) return;
+        hitRef = hit || null;
+        put(hit ? `<div class="rc-dupw">⚠️ نفس المورّد ونفس الرقم اعتُمد يوم ${escapeHtml(String(hit.date || hit.approvedTs || '').slice(5, 10))} — <button id="rcDupOpen">فتحه</button></div>` : '');
+        const b = document.getElementById('rcDupOpen'); if (b && hit) b.onclick = () => { _rcHistAdd(hit); _rcHistYm = _rcYmOf(hit) || '*'; _rcHistSel = hit.id; _rcSetMode('hist'); };
+    }
+    // ── نفد من بضاعة هذا المورّد (من «آخر المشتريات» في المنتجات) ──
+    function _rcSupOut(sup) { sup = String(sup || '').trim().toLowerCase(); if (!sup) return []; return products.filter(p => (parseFloat(p.stock) || 0) <= 0 && Array.isArray(p.ph) && p.ph.some(h => h && String(h.sup || '').trim().toLowerCase() === sup)); }
+    function _rcRenderOos(open) {
+        const el = document.getElementById('rcOos'), r = _rcv[_rcCurId]; if (!el || !r) return;
+        const out = _rcSupOut(r.sup); if (!out.length) { el.innerHTML = ''; el.dataset.h = ''; return; }
+        const sig = (open ? 'o' : 'c') + out.map(p => p.id).join(','); if (el.dataset.h === sig) return; el.dataset.h = sig; // لا نعيد الرسم إن لم يتغيّر
+        el.innerHTML = `<div class="rc-oos">📭 نفد من بضاعته: ${out.length} <button id="rcOosBtn">${open ? 'إخفاء' : 'عرض ›'}</button></div>` + (open ? `<div class="rc-oosl">${out.slice(0, 30).map(p => `<button data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)}</button>`).join('')}</div>` : '');
+        document.getElementById('rcOosBtn').onclick = () => _rcRenderOos(!open);
+        el.querySelectorAll('.rc-oosl button').forEach(b => b.onclick = () => { _rcCommitEntry(); _rcShowProd(_rcProd(b.dataset.id)); });
+    }
+
+    // ── الكاميرا ──
+    function _rcCamStop() { try { if (_rcCamStream) _rcCamStream.getTracks().forEach(t => t.stop()); } catch(e) {} _rcCamStream = null; _rcCamOn = false; const c = document.getElementById('rcCam'); if (c) c.style.display = 'none'; }
+    async function _rcCamToggle() {
+        if (_rcCamOn) { _rcCamStop(); return; }
+        if (!('BarcodeDetector' in window)) { alert('قراءة الباركود بالكاميرا غير مدعومة في هذا المتصفح. استعمل Chrome.'); return; }
+        const box = document.getElementById('rcCam'), video = document.getElementById('rcCamVideo'); box.style.display = 'block';
+        try {
+            _rcCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); _rcCamOn = true; video.srcObject = _rcCamStream; await video.play();
+            const det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code'] });
+            const loop = async () => { if (!_rcCamOn) return; try { const c = await det.detect(video); if (c.length) { const v = c[0].rawValue; _rcCamStop(); _rcScan(v); return; } } catch(e) {} requestAnimationFrame(loop); };
+            loop();
+        } catch(err) { alert('تعذّر فتح الكاميرا: ' + err.message); _rcCamStop(); }
+    }
+    // المسح نشطٌ دائماً: دفعة القارئ السريعة تُحوَّل للمسح ولو كان المؤشّر في خانة رقم
+    (function() {
+        let buf = '', t0 = 0, last = 0, el = null, v0 = '';
+        document.addEventListener('mousedown', e => {
+            const m = document.getElementById('rcvModal'); if (!m || m.style.display !== 'flex' || !m.contains(e.target) || _rcMode === 'hist') return;
+            if (e.target.closest('input,button,select,textarea,video,.rc-ln,.rc-dr')) return;
+            setTimeout(() => { const sc = document.getElementById('rcScan'); if (sc && !(document.getElementById('rcDlg') || {}).offsetParent) sc.focus(); }, 0);
+        });
+        document.addEventListener('keydown', e => {
+            const m = document.getElementById('rcvModal'); if (!m || m.style.display !== 'flex') return;
+            const dlg = document.getElementById('rcDlg'); if ((dlg && dlg.style.display === 'flex') || _rcMode === 'hist') return; // ✅ b60-42: لا مسح في تبويب «معتمدة»
+            const ae = document.activeElement, sc = document.getElementById('rcScan');
+            if (!ae || !m.contains(ae) || ae.tagName !== 'INPUT') { if (e.key.length === 1 && sc) sc.focus(); return; }
+            if (e.ctrlKey || e.metaKey || e.altKey) return; // اختصارات لوحة المفاتيح ليست من القارئ
+            const now = performance.now();
+            if (e.key.length === 1) { if (now - last > 150 || el !== ae) { buf = ''; t0 = now; el = ae; v0 = ae.value; } buf += e.key; last = now; return; }
+            if (e.key === 'Enter' && ae !== sc && el === ae && buf.length >= 6 && (now - t0) / buf.length < 40 && now - last < 150) {
+                e.preventDefault(); e.stopImmediatePropagation();
+                const code = buf; ae.value = v0; ae.dispatchEvent(new Event('input')); buf = ''; el = null;
+                if (ae.closest('.rc-side')) { _rcFocusScan(); }
+                _rcScan(code);
+            }
+        }, true);
+    })();
+    _rcLoad();
+    setTimeout(() => { try { _rcResume(); _rcResumeReverse(); } catch(e) {} }, 1500);
+
     _jdLoad();
 
     // ===== مسح الباركود المباشر — التركيز التلقائي على حقل الباركود =====
     const _barcodeInput = document.getElementById('barcodeInput');
     const _ignoredTags = ['INPUT','TEXTAREA','SELECT'];
-    const _ignoredModals = ['weightModal','addProductModal','editCustomerModal','paymentModal','settingsModal','generalSettingsModal','receptionModal','backupModal','jardModal','jardDlg','jardPage']; // ✅ b60-33
+    const _ignoredModals = ['weightModal','addProductModal','editCustomerModal','paymentModal','settingsModal','generalSettingsModal','receptionModal','backupModal','jardModal','jardDlg','jardPage','rcvModal']; // ✅ b60-33 · b60-41
     document.addEventListener('keydown', (e) => {
         if (_ignoredTags.includes(document.activeElement.tagName)) return;
         if (e.ctrlKey || e.altKey || e.metaKey) return;
