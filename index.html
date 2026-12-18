@@ -989,6 +989,73 @@
         .settings-switch { background: #059669; }
         .warning-text { font-size: 12px; margin-top: 6px; padding: 8px 12px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 16px; color: #b91c1c; display: block; }
         .warning-text:empty { display: none; }
+        /* ===== ✅ b60-43: نافذة المنتج الجديدة ===== */
+        #addProductModal .pm-box { max-width:1000px; width:96vw; min-width:0; padding:0; text-align:right; overflow:hidden; max-height:97vh; display:flex; flex-direction:column; border-radius:24px; border:3px solid #58CC02; }
+        #addProductModal.pm-edit .pm-box { border-color:#1CB0F6; }
+        #addProductModal .pm-hd { background:#58CC02; color:#fff; display:flex; align-items:center; gap:10px; padding:7px 14px; flex-shrink:0; }
+        #addProductModal.pm-edit .pm-hd { background:#1CB0F6; }
+        #addProductModal .pm-hd h3 { margin:0; font-size:19px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px; }
+        .pm-chgc { background:rgba(255,255,255,.22); border-radius:10px; padding:2px 10px; font-weight:800; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:380px; }
+        .pm-prog { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; }
+        .pm-prog i { width:130px; height:9px; border-radius:6px; background:rgba(255,255,255,.35); overflow:hidden; display:block; } .pm-prog u { display:block; height:100%; width:0; background:#fff; transition:width .25s; }
+        .pm-x { margin-inline-start:auto; width:34px; height:34px; border-radius:10px; border:none; background:rgba(255,255,255,.22); color:#fff; font-size:17px; cursor:pointer; font-family:inherit; }
+        .pm-body { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:8px 16px 2px; overflow-y:auto; min-height:0; }
+        .pm-h4 { font-size:12.5px; color:#888; font-weight:800; border-bottom:2px solid #F0F0F0; padding-bottom:2px; margin-bottom:5px; }
+        #addProductModal .pm-f { margin:0 0 6px; text-align:right; }
+        #addProductModal .pm-f label { display:flex; align-items:center; gap:6px; font-weight:800; font-size:13px; margin-bottom:3px; }
+        .pm-n { width:19px; height:19px; border-radius:50%; background:#E5E5E5; color:#777; font-size:11px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; }
+        .pm-n.ok { background:#58CC02; color:#fff; font-size:0; } .pm-n.ok:after { content:'✓'; font-size:11px; }
+        .pm-n.cur { background:#1CB0F6; color:#fff; box-shadow:0 0 0 4px #bfe8fc; }
+        .pm-rq { color:#FF4B4B; } .pm-hint, .pm-lk { margin-inline-start:auto; font-size:11px; color:#999; font-weight:600; } .pm-lk { font-weight:800; }
+        .pm-was { font-size:11px; color:#a07800; background:#FFF1B8; border-radius:8px; padding:0 6px; font-weight:800; } .pm-was:empty { display:none; }
+        #addProductModal .pm-f input, #addProductModal .pm-f select, #addProductModal .pm-f textarea { width:100%; box-sizing:border-box; border:2px solid #E5E5E5; border-radius:12px; padding:5px 11px; font-weight:800; font-size:15.5px; min-height:36px; font-family:inherit; background:#fff; color:#3C3C3C; transition:border-color .15s, background .15s; }
+        #addProductModal .pm-f textarea { min-height:52px; font-weight:600; font-size:13.5px; resize:vertical; }
+        #addProductModal .pm-f input:focus { border-color:#1CB0F6; box-shadow:0 0 0 3px #d4effd; outline:none; }
+        #addProductModal .pm-f input:disabled, #addProductModal .pm-f select:disabled { background:#F4F6F8; color:#999; border-style:dashed; }
+        #addProductModal #newProductBarcode { font-family:monospace; letter-spacing:1px; }
+        #addProductModal .pm-f .pm-chg { border-color:#FFC800; background:#FFFBE6; }
+        #addProductModal .pm-f .pm-bad { border-color:#FF4B4B; background:#FFF5F5; }
+        .pm-hide { display:none !important; }
+        .pm-seg { display:flex; border:2px solid #E5E5E5; border-radius:12px; overflow:hidden; }
+        .pm-seg button { flex:1; border:none; background:#fff; padding:6px; font-weight:800; font-size:14px; cursor:pointer; font-family:inherit; color:#3C3C3C; transition:background .2s; }
+        .pm-seg button.on { background:#1CB0F6; color:#fff; }
+        .pm-seg.pm-locked { opacity:.55; pointer-events:none; border-style:dashed; }
+        .pm-chips { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; } .pm-chips:empty { display:none; }
+        .pm-chip { border:2px solid #E5E5E5; background:#fff; border-radius:10px; padding:0 8px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; color:#555; }
+        .pm-more { border:2px dashed #E5E5E5; border-radius:12px; padding:2px 10px; margin-top:2px; }
+        .pm-more summary { color:#888; font-weight:800; font-size:12.5px; cursor:pointer; padding:2px 0; }
+        .pm-msg:empty { display:none; } .pm-msg { font-size:12px; font-weight:800; margin-top:3px; border-radius:9px; padding:2px 9px; }
+        .pm-msg.pm-err { background:#FFE5E5; color:#C62828; } .pm-msg.pm-wrn { background:#FFF4E0; color:#a35c00; }
+        .pm-lnk { border:none; background:none; color:#0e7490; font-weight:800; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; font-size:inherit; }
+        .pm-pv { border:2px dashed #CBD2D7; border-radius:14px; padding:4px 10px 6px; margin-bottom:6px; background:#FAFCFD; }
+        .pm-pvt { font-size:11px; color:#999; font-weight:800; }
+        .pm-card { background:#fff; border:2px solid #E5E5E5; border-radius:12px; padding:3px 10px; margin-top:3px; display:grid; grid-template-columns:1fr auto; align-items:center; }
+        .pm-card b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pm-card small { grid-row:2; color:#777; font-size:11px; }
+        .pm-card span { grid-row:1 / span 2; grid-column:2; color:#2e7d00; font-weight:800; font-size:14.5px; white-space:nowrap; } .pm-card s { color:#bbb; font-size:12px; }
+        .pm-ph { font-size:11.5px; font-weight:800; color:#555; background:#F4F8FB; border-radius:9px; padding:1px 9px; margin-top:3px; display:inline-block; }
+        #addProductModal .pm-mg { margin:-2px 0 6px; }
+        .pm-bar { height:9px; border-radius:6px; background:#EEE; overflow:hidden; } .pm-bar u { display:block; height:100%; width:0; background:#58CC02; transition:width .3s, background .3s; }
+        #profitMarginDisplay { padding:0 2px !important; border:none !important; background:none !important; font-weight:800; font-size:12.5px; margin-top:1px; }
+        .pm-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .pm-live { background:#e8f6fe; border:2px solid #1CB0F6; color:#1272a8; font-weight:800; font-size:12px; border-radius:10px; padding:3px 9px; margin-top:3px; line-height:1.5; }
+        .pm-live.pm-gone { background:#FFE5E5; border-color:#FF4B4B; color:#C62828; }
+        .pm-emp { background:#F4F8FB; border-radius:10px; padding:4px 10px; font-size:12px; color:#555; margin-top:6px; line-height:1.6; }
+        #addProductModal .pm-ft { display:flex; gap:9px; padding:6px 16px 8px; margin:0; flex-shrink:0; }
+        #addProductModal .pm-ft button { border-radius:14px; padding:8px 16px; font-weight:800; font-size:14.5px; font-family:inherit; cursor:pointer; }
+        #addProductModal #saveNewProductBtn { flex:1; background:#58CC02; border:2px solid #58CC02; color:#fff; box-shadow:0 4px 0 #58A700; transition:opacity .2s, box-shadow .3s; }
+        #addProductModal.pm-edit #saveNewProductBtn { background:#1CB0F6; border-color:#1CB0F6; box-shadow:0 4px 0 #1899D6; }
+        #addProductModal #saveNewProductBtn.pm-dim, #addProductModal .pm-morebtn.pm-dim { opacity:.5; }
+        #addProductModal #saveNewProductBtn.pm-go { animation:pmPulse 1.6s ease-out 1; }
+        @keyframes pmPulse { 0% { box-shadow:0 4px 0 #58A700, 0 0 0 0 rgba(88,204,2,.45); } 100% { box-shadow:0 4px 0 #58A700, 0 0 0 10px rgba(88,204,2,0); } }
+        .pm-morebtn { background:#fff; border:2px solid #58CC02; color:#3d7a00; }
+        .pm-sess { margin:0 16px 8px; background:#f4fbef; border:2px solid #d7f0c2; border-radius:12px; padding:3px 10px; display:flex; gap:6px; align-items:center; font-weight:800; font-size:12px; color:#3d7a00; flex-wrap:wrap; flex-shrink:0; }
+        .pm-sc { background:#fff; border:2px solid #d7f0c2; border-radius:9px; padding:0 7px; color:#3C3C3C; font-weight:800; font-size:12px; cursor:pointer; font-family:inherit; }
+        .pm-sc.pm-new { border-color:#58CC02; box-shadow:0 0 0 3px #c9f0a8; } .pm-sess small { margin-inline-start:auto; color:#777; }
+        #pmToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30000; background:#3C3C3C; color:#fff; font-weight:800; border-radius:14px; padding:7px 18px; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.25); display:none; direction:rtl; }
+        @media (max-width:760px) { .pm-body { grid-template-columns:1fr; } .pm-prog i { width:70px; } }
+        body.dark-mode #addProductModal .pm-f input, body.dark-mode #addProductModal .pm-f select, body.dark-mode #addProductModal .pm-f textarea, body.dark-mode .pm-seg button, body.dark-mode .pm-card, body.dark-mode .pm-chip { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .pm-pv, body.dark-mode .pm-emp, body.dark-mode .pm-ph { background:#1e293b; color:#cbd5e1; }
+        body.dark-mode .pm-seg button.on { background:#1CB0F6; color:#fff; }
         .product-stock.low-stock { color: #b91c1c; font-weight: bold; }
         .product-item.low-stock-item { background: #fff1f1; border: 1px solid #fca5a5; }
         .stock-alert-banner { background: #fef2f2; border: 1px solid #fca5a5; border-radius: 16px; padding: 8px 12px; margin: 6px 8px; font-size: 11px; color: #b91c1c; display: none; cursor: pointer; }
@@ -2164,9 +2231,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-42';
-        const APP_RELEASE_DATE = '2026-12-09';
-        const APP_BUILD = 6042; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_VERSION = 'v1.5-b60-43';
+        const APP_RELEASE_DATE = '2026-12-17';
+        const APP_BUILD = 6043; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -2461,22 +2528,37 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     </div>
 </div>
 
-<div id="addProductModal" class="modal"><div class="modal-content" style="max-width: 550px;"><h3 id="productModalTitle">➕ إضافة منتج جديد</h3><div id="productFormContainer">
-<div class="form-row"><label>🆔 ID فريد</label><input type="text" id="newProductId" readonly style="background:#f3f4f6;"></div>
-<div class="form-row"><label>📦 الباركود *</label><input type="text" id="newProductBarcode" placeholder="أدخل الباركود"><div id="barcodeWarning" class="warning-text"></div></div>
-<div class="form-row"><label>🏷️ اسم المنتج *</label><input type="text" id="newProductName" placeholder="اسم المنتج"></div>
-<div class="form-row"><label>⚖️ نوع السلعة</label><select id="newProductType"><option value="unit">وحدة</option><option value="weight">وزن (كجم)</option><option value="cash">نقد</option></select></div>
-<div class="form-row"><label>💰 سعر البيع (تجزئة) * <span style="background:#e0f2fe;color:#0369a1;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:bold;">DH</span></label><input type="number" id="newProductPrice" placeholder="سعر البيع بالتجزئة"></div>
-<div class="form-row"><label>💰 سعر البيع (جملة) <span style="background:#e0f2fe;color:#0369a1;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:bold;">DH</span></label><input type="number" id="newProductWholesalePrice" placeholder="سعر البيع بالجملة"></div>
-<div class="form-row"><label>💵 سعر الشراء <span style="background:#e0f2fe;color:#0369a1;font-size:11px;padding:1px 7px;border-radius:20px;font-weight:bold;">DH</span></label><input type="number" id="newProductCost" placeholder="سعر الشراء"></div>
-<div class="form-row"><label>📈 هامش الربح (تجزئة)</label><div id="profitMarginDisplay" style="padding:8px 12px;border-radius:20px;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-weight:bold;font-size:13px;">— أدخل سعر البيع وسعر الشراء —</div></div>
-<div class="form-row"><label>📐 وحدة القياس</label><select id="newProductUnit"><option value="">— بدون —</option><option value="كلغ">كلغ (Kg)</option><option value="غ">غرام (g)</option><option value="لتر">لتر (L)</option><option value="مل">مليلتر (ml)</option><option value="متر">متر (M)</option><option value="سم">سنتيمتر (cm)</option><option value="قطعة">قطعة</option><option value="علبة">علبة</option><option value="كيس">كيس</option><option value="حبة">حبة</option></select></div>
-<div class="form-row"><label>🗂️ الصنف</label><select id="newProductCategory"><option value="">— بدون صنف —</option><option value="حبوب">حبوب</option><option value="معجنات">معجنات</option><option value="زيوت">زيوت</option><option value="توابل">توابل</option><option value="بقوليات">بقوليات</option><option value="سكريات ومربيات">سكريات ومربيات</option><option value="منتجات الألبان">منتجات الألبان</option><option value="لحوم ودواجن">لحوم ودواجن</option><option value="أسماك">أسماك</option><option value="خضروات">خضروات</option><option value="فواكه طازجة">فواكه طازجة</option><option value="فواكه جافة ومكسرات">فواكه جافة ومكسرات</option><option value="معلبات">معلبات</option><option value="مشروبات">مشروبات</option><option value="وجبات خفيفة وبسكويت">وجبات خفيفة وبسكويت</option><option value="خبز ومخبوزات">خبز ومخبوزات</option><option value="منظفات">منظفات</option><option value="أدوات منزلية">أدوات منزلية</option><option value="إضاءة وبطاريات">إضاءة وبطاريات</option><option value="عناية بالجسم">عناية بالجسم</option><option value="عناية بالشعر">عناية بالشعر</option><option value="عناية بالفم">عناية بالفم</option><option value="عطور">عطور</option><option value="قرطاسية">قرطاسية</option><option value="إلكترونيات صغيرة">إلكترونيات صغيرة</option><option value="ألعاب أطفال">ألعاب أطفال</option><option value="متفرقات">متفرقات</option></select></div>
-<div class="form-row"><label>📦 المخزون الافتتاحي</label><input type="number" id="newProductStock" placeholder="0" value="0" step="any"></div>
-<div class="form-row"><label>⚠️ الحد الأدنى للمخزون</label><input type="number" id="newProductMinStock" placeholder="0" value="0" step="any"></div>
-<div class="form-row"><label>📝 ملاحظات</label><textarea id="newProductNotes" placeholder="ملاحظات إضافية..." style="width:100%;padding:8px;border-radius:16px;border:1px solid #ccc;min-height:60px;resize:vertical;"></textarea></div>
-<div class="modal-buttons"><button id="saveNewProductBtn" class="btn-success">💾 حفظ</button><button id="cancelAddProductBtn" class="cancel-delete">إلغاء</button></div>
-</div></div></div>
+<div id="addProductModal" class="modal"><div class="modal-content pm-box">
+<div class="pm-hd"><h3 id="productModalTitle">➕ إضافة منتج جديد</h3><span id="pmChg" class="pm-chgc" style="display:none"></span>
+<div id="pmProg" class="pm-prog"><span>المطلوب</span><i><u id="pmProgBar"></u></i><b id="pmProgTxt">0 / 3</b></div>
+<button type="button" id="pmCloseX" class="pm-x" title="إغلاق">✕</button></div>
+<div id="productFormContainer" class="pm-body">
+<input type="hidden" id="newProductId">
+<div class="pm-col"><div class="pm-h4">🏷️ هويّة المنتج</div>
+<div class="form-row pm-f" data-k="bc"><label><span class="pm-n">1</span>الباركود <b class="pm-rq">*</b><small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><input type="text" id="newProductBarcode" placeholder="امسح أو اكتب الباركود" autocomplete="off"><div id="barcodeWarning" class="warning-text"></div><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="name"><label><span class="pm-n">2</span>الاسم <b class="pm-rq">*</b><small class="pm-was"></small></label><input type="text" id="newProductName" placeholder="اسم المنتج" autocomplete="off"><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="type"><label><span class="pm-n">3</span>النوع<small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><select id="newProductType" class="pm-hide"><option value="unit">وحدة</option><option value="weight">وزن (كجم)</option><option value="cash">نقد</option></select><div class="pm-seg" id="pmTypeSeg"><button type="button" data-v="unit">📦 بالقطعة</button><button type="button" data-v="weight">⚖️ بالوزن (كلغ)</button><button type="button" data-v="cash" style="display:none">💵 نقد</button></div><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="cat"><label><span class="pm-n">4</span>الصنف<small class="pm-was"></small><span class="pm-hint">من أصناف محلّك</span></label><input type="text" id="newProductCategory" list="pmCatList" placeholder="▾ اختر أو اكتب صنفاً" autocomplete="off"><datalist id="pmCatList"></datalist><div id="pmCatChips" class="pm-chips"></div><div class="pm-msg"></div></div>
+<details class="pm-more" id="pmMore"><summary>＋ الوحدة · ملاحظات</summary>
+<div class="form-row pm-f" data-k="unit"><label>📐 وحدة القياس<small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><select id="newProductUnit"><option value="">— بدون —</option><option value="كلغ">كلغ (Kg)</option><option value="غ">غرام (g)</option><option value="لتر">لتر (L)</option><option value="مل">مليلتر (ml)</option><option value="متر">متر (M)</option><option value="سم">سنتيمتر (cm)</option><option value="قطعة">قطعة</option><option value="علبة">علبة</option><option value="كيس">كيس</option><option value="حبة">حبة</option></select><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="notes"><label>📝 ملاحظات<small class="pm-was"></small></label><textarea id="newProductNotes" placeholder="ملاحظات إضافية..."></textarea><div class="pm-msg"></div></div>
+</details>
+<div id="pmEmpNote" class="pm-emp" style="display:none">👤 الموظّف يعدّل <b>الاسم</b> و<b>الصنف</b> و<b>الملاحظات</b> فقط — الأسعار والمخزون للمالك (المخزون يُعدَّل بالجرد أو الوصل).</div>
+</div>
+<div class="pm-col"><div class="pm-h4">💲 الأسعار والمخزون</div>
+<div id="pmPreview" class="pm-pv"></div>
+<div class="form-row pm-f" data-k="cost"><label><span class="pm-n">5</span>سعر الشراء<small class="pm-was"></small><span class="pm-hint">👁️ للمالك فقط</span></label><input type="number" id="newProductCost" placeholder="سعر الشراء" step="any" inputmode="decimal"><div id="pmPh" class="pm-ph" style="display:none"></div><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="price"><label><span class="pm-n">6</span>سعر البيع <b class="pm-rq">*</b><small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><input type="number" id="newProductPrice" placeholder="سعر البيع بالتجزئة" step="any" inputmode="decimal"><div class="pm-msg"></div></div>
+<div class="form-row pm-mg"><div class="pm-bar"><u id="pmMgBar"></u></div><div id="profitMarginDisplay">— أدخل سعر البيع وسعر الشراء —</div></div>
+<div class="pm-two">
+<div class="form-row pm-f" data-k="wp"><label><span class="pm-n">7</span>سعر الجملة<small class="pm-was"></small><span class="pm-lk" style="display:none">🔒</span></label><input type="number" id="newProductWholesalePrice" placeholder="—" step="any" inputmode="decimal"><div class="pm-msg"></div></div>
+<div class="form-row pm-f" data-k="min"><label><span class="pm-n">9</span>الحدّ الأدنى<small class="pm-was"></small><span class="pm-lk" style="display:none">🔒</span></label><input type="number" id="newProductMinStock" placeholder="0" value="0" step="any" inputmode="decimal"><div class="pm-msg"></div></div>
+</div>
+<div class="form-row pm-f" data-k="stock"><label><span class="pm-n">8</span>📦 <span id="pmStockLbl">المخزون الافتتاحي</span><small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 يُعدَّل بالجرد أو الوصل</span></label><input type="number" id="newProductStock" placeholder="0" value="0" step="any" inputmode="decimal"><div id="pmStockNote" class="pm-live" style="display:none"></div><div class="pm-msg"></div></div>
+</div></div>
+<div class="modal-buttons pm-ft"><button id="saveNewProductBtn" class="btn-success">💾 حفظ</button><button id="pmSaveMoreBtn" type="button" class="pm-morebtn">💾 حفظ وإضافة آخر</button><button id="cancelAddProductBtn" class="cancel-delete">إلغاء</button></div>
+<div id="pmSess" class="pm-sess" style="display:none"></div>
+</div></div>
 <div id="returnFromCustomerModal" class="modal"><div class="modal-content"><h3>↩️ إرجاع سلعة من زبون</h3><div class="form-row"><label>اختر الزبون</label><select id="returnCustomerSelect"></select></div><div class="form-row"><label>اختر المنتج المراد إرجاعه</label><select id="returnProductFromCustomerSelect"></select></div><div class="modal-buttons"><button id="confirmReturnFromCustomerBtn" class="btn-warning">تأكيد الإرجاع</button><button class="close-modal">إلغاء</button></div></div></div>
 <div id="addCustomerModal" class="modal">
   <div class="modal-content" style="max-width:420px;">
@@ -7286,11 +7368,37 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     // ✅ b60-37: صنف المنتج إن لم يكن في القائمة الثابتة يُضاف إليها — كان التعديل يمسحه بصمت (مثلاً «عام»)
     function _ensureCatOpt(cat) {
         cat = (cat == null ? '' : String(cat)); if (!cat) return;
-        const sel = document.getElementById('newProductCategory'); if (!sel) return;
+        const sel = document.getElementById('newProductCategory'); if (!sel || !sel.options) return; // ✅ b60-43: صار حقلاً يقبل أيّ صنف
         if ([...sel.options].some(o => o.value === cat)) return;
         const o = document.createElement('option'); o.value = cat; o.textContent = cat; sel.appendChild(o);
     }
-    function showEditProductModal(p) { document.getElementById('productModalTitle').innerHTML = '✏️ تعديل المنتج'; document.getElementById('newProductId').value = p.id; document.getElementById('newProductBarcode').value = p.barcode; document.getElementById('newProductName').value = p.name; document.getElementById('newProductType').value = p.productType; _ensureCatOpt(p.category); document.getElementById('newProductCategory').value = p.category || ''; document.getElementById('newProductUnit').value = p.unit || ''; document.getElementById('newProductNotes').value = p.notes || ''; document.getElementById('newProductPrice').value = p.price; document.getElementById('newProductWholesalePrice').value = p.wholesalePrice || ''; document.getElementById('newProductCost').value = p.costPrice || 0; document.getElementById('newProductStock').value = p.stock || 0; document.getElementById('newProductMinStock').value = p.minStock || 0; document.getElementById('barcodeWarning').innerHTML=''; updateProfitMarginDisplay(); document.getElementById('newProductPrice').oninput = updateProfitMarginDisplay; document.getElementById('newProductCost').oninput = updateProfitMarginDisplay; document.getElementById('addProductModal').style.display = 'flex'; if (window._employeeHideCostFields) window._employeeHideCostFields(); const saveBtn = document.getElementById('saveNewProductBtn'); saveBtn.onclick = () => { const bc = document.getElementById('newProductBarcode').value.trim().toUpperCase(), nm = document.getElementById('newProductName').value.trim(), pr = parseFloat(document.getElementById('newProductPrice').value), wp = parseFloat(document.getElementById('newProductWholesalePrice').value) || 0, type = document.getElementById('newProductType').value, cat = document.getElementById('newProductCategory').value, unit = document.getElementById('newProductUnit').value, notes = document.getElementById('newProductNotes').value.trim(), cost = parseFloat(document.getElementById('newProductCost').value) || 0, stock = parseFloat(document.getElementById('newProductStock').value) || 0, minStock = parseFloat(document.getElementById('newProductMinStock').value) || 0; if (!bc || !nm || isNaN(pr)) { alert('املأ الحقول المطلوبة'); return; } const idx = products.findIndex(prd => prd.id === p.id); if (idx !== -1) { products[idx] = { ...products[idx], barcode: bc, name: nm, price: pr, wholesalePrice: wp, productType: type, category: cat, unit, notes, costPrice: cost, stock, minStock, _modified: _serverNow() }; saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock(); document.getElementById('addProductModal').style.display = 'none'; alert('✅ تم التحديث'); } }; }
+    // ✅ b60-43: التعديل — يُحفظ ما لمسته فقط، المخزون بالفرق، حمايات الإضافة نفسها، سجلّ النشاط، صلاحيّات الموظّف
+    function showEditProductModal(p) {
+        if (!p) return;
+        p = products.find(x => x.id === p.id) || p;
+        document.getElementById('productModalTitle').innerHTML = '✏️ تعديل المنتج <small style="font-weight:600;font-size:13px;opacity:.9">' + escapeHtml(String(p.name || '').slice(0, 40)) + '</small>';
+        document.getElementById('newProductId').value = p.id;
+        document.getElementById('newProductBarcode').value = p.barcode || '';
+        document.getElementById('newProductName').value = p.name || '';
+        document.getElementById('newProductType').value = p.productType || 'unit';
+        document.getElementById('newProductCategory').value = p.category || '';
+        document.getElementById('newProductUnit').value = p.unit || '';
+        document.getElementById('newProductNotes').value = p.notes || '';
+        document.getElementById('newProductPrice').value = p.price;
+        document.getElementById('newProductWholesalePrice').value = p.wholesalePrice || '';
+        document.getElementById('newProductCost').value = p.costPrice || 0;
+        document.getElementById('newProductStock').value = p.stock || 0;
+        document.getElementById('newProductMinStock').value = p.minStock || 0;
+        document.getElementById('barcodeWarning').innerHTML = '';
+        updateProfitMarginDisplay();
+        document.getElementById('newProductPrice').oninput = updateProfitMarginDisplay;
+        document.getElementById('newProductCost').oninput = updateProfitMarginDisplay;
+        document.getElementById('addProductModal').classList.add('pm-edit');
+        document.getElementById('addProductModal').style.display = 'flex';
+        if (window._employeeHideCostFields) window._employeeHideCostFields();
+        document.getElementById('saveNewProductBtn').onclick = () => _pmSaveEdit();
+        _pmAfterOpen('edit', p);
+    }
     function addNewProduct(p) { if (isBarcodeExists(p.barcode)) { alert('الباركود موجود'); return false; } products.push({ id: generateProductId(), barcode: p.barcode, name: p.name, price: parseFloat(p.price), productType: p.productType, costPrice: parseFloat(p.costPrice) || 0, stock: parseFloat(p.stock) || 0, minStock: parseFloat(p.minStock) || 0, _modified: _serverNow() }); saveAllData(); renderAllUI(); return true; }
     let currentCategoryFilter = '';
     
@@ -7767,7 +7875,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 
     function renderAllUI() {
         clearTimeout(_renderDebounceTimer);
-        _renderDebounceTimer = setTimeout(function () { try { _doRenderAllUI(); } finally { try { _stkLiveRefresh(); } catch(e) {} } }, 30); // ✅ b60-38: نافذة المخزن حيّة
+        _renderDebounceTimer = setTimeout(function () { try { _doRenderAllUI(); } finally { try { _stkLiveRefresh(); } catch(e) {} try { _pmLiveRefresh(); } catch(e) {} } }, 30); // ✅ b60-38: نافذة المخزن حيّة
     }
     function _doRenderAllUI() {
         const cartsDiv = document.getElementById('cartsList'); cartsDiv.innerHTML = '';
@@ -9253,12 +9361,294 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         }
     }
 
+    // ===== ✅ b60-43: نافذة المنتج الجديدة (إضافة وتعديل) =====
+    // الحقول بنفس المعرّفات القديمة؛ هذه الطبقة تضيف: الخطوات، المعاينة، شريط الربح، أصناف المحلّ،
+    // حفظ وإضافة آخر، وحمايات التعديل (المخزون بالفرق، ما لمسته فقط، الباركود المكرّر، السالب، سجلّ النشاط، صلاحيّات الموظّف).
+    const _PM_F = { bc:'newProductBarcode', name:'newProductName', type:'newProductType', price:'newProductPrice', wp:'newProductWholesalePrice', cost:'newProductCost', unit:'newProductUnit', cat:'newProductCategory', stock:'newProductStock', min:'newProductMinStock', notes:'newProductNotes' };
+    const _PM_P = { bc:'barcode', name:'name', type:'productType', price:'price', wp:'wholesalePrice', cost:'costPrice', unit:'unit', cat:'category', stock:'stock', min:'minStock', notes:'notes' };
+    const _PM_NUM = ['price','wp','cost','stock','min'];
+    const _PM_LBL = { bc:'الباركود', name:'الاسم', type:'النوع', price:'البيع', wp:'الجملة', cost:'سعر الشراء', unit:'الوحدة', cat:'الصنف', stock:'المخزون', min:'الحدّ الأدنى', notes:'الملاحظات' };
+    const _PM_EMP_OK = ['name','cat','notes'];
+    const _PM_DEFCATS = ['حبوب','معجنات','زيوت','توابل','بقوليات','سكريات ومربيات','منتجات الألبان','لحوم ودواجن','أسماك','خضروات','فواكه طازجة','فواكه جافة ومكسرات','معلبات','مشروبات','وجبات خفيفة وبسكويت','خبز ومخبوزات','منظفات','أدوات منزلية','إضاءة وبطاريات','عناية بالجسم','عناية بالشعر','عناية بالفم','عطور','قرطاسية','إلكترونيات صغيرة','ألعاب أطفال','متفرقات'];
+    let _pmMode = null, _pmId = null, _pmO = null, _pmOpenStock = 0, _pmSess = [], _pmCur = '', _pmGone = false;
+    function _pmEl(k) { return document.getElementById(_PM_F[k]); }
+    function _pmOpen() { const m = document.getElementById('addProductModal'); return !!(m && m.style.display === 'flex'); }
+    function _pmNum(v) { const s = String(v == null ? '' : v).trim().replace(',', '.'); if (s === '') return 0; const n = parseFloat(s); return isFinite(n) ? n : NaN; }
+    function _pmRead(k) {
+        const e = _pmEl(k); if (!e) return '';
+        if (k === 'price') { const s = String(e.value).trim().replace(',', '.'); return s === '' ? NaN : parseFloat(s); }
+        if (_PM_NUM.includes(k)) return _pmNum(e.value);
+        if (k === 'bc') return String(e.value || '').trim().toUpperCase();
+        if (k === 'type') return e.value || 'unit';
+        return String(e.value || '').trim();
+    }
+    function _pmProdVal(p, k) {
+        const v = p[_PM_P[k]];
+        if (_PM_NUM.includes(k)) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
+        if (k === 'bc') return String(v || '').trim().toUpperCase();
+        if (k === 'type') return v || 'unit';
+        return String(v == null ? '' : v).trim();
+    }
+    function _pmSame(k, a, b) { if (_PM_NUM.includes(k)) { if (isNaN(a) || isNaN(b)) return isNaN(a) && isNaN(b); return Math.abs(a - b) < 0.0005; } return a === b; }
+    function _pmShow(k, v) { const e = _pmEl(k); if (!e) return; e.value = (v == null ? '' : v); }
+    function _pmToast(msg) {
+        let t = document.getElementById('pmToast');
+        if (!t) { t = document.createElement('div'); t.id = 'pmToast'; document.body.appendChild(t); }
+        t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => { t.style.display = 'none'; }, 1800);
+    }
+    function _pmMsg(k, html, cls) { const e = _pmEl(k); const row = e && e.closest('.pm-f'); if (!row) return; const m = row.querySelector('.pm-msg'); if (m) { m.className = 'pm-msg' + (html ? ' ' + (cls || 'pm-err') : ''); m.innerHTML = html || ''; } }
+    function _pmShopCats() {
+        const cnt = {}; (products || []).forEach(p => { const c = String(p && p.category || '').trim(); if (c) cnt[c] = (cnt[c] || 0) + 1; });
+        return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    }
+    function _pmFillCats() {
+        const shop = _pmShopCats(), dl = document.getElementById('pmCatList'), ch = document.getElementById('pmCatChips');
+        if (dl) { const all = shop.concat(_PM_DEFCATS.filter(c => !shop.includes(c))); dl.innerHTML = all.map(c => `<option value="${escapeHtml(c)}">`).join(''); }
+        if (ch) ch.innerHTML = shop.slice(0, 5).map(c => `<button type="button" class="pm-chip" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+    }
+    function _pmLock(on) {
+        ['bc','price','wp','stock','min','unit'].forEach(k => { const e = _pmEl(k); if (!e) return;
+            if (on) { e.setAttribute('data-pmlock', '1'); e.disabled = true; } else if (e.getAttribute('data-pmlock')) { e.removeAttribute('data-pmlock'); e.disabled = false; } });
+        const seg = document.getElementById('pmTypeSeg'); if (seg) seg.classList.toggle('pm-locked', !!on);
+        document.querySelectorAll('#addProductModal .pm-lk').forEach(x => { x.style.display = on ? '' : 'none'; });
+        const n = document.getElementById('pmEmpNote'); if (n) n.style.display = on ? '' : 'none';
+    }
+    // تُستدعى بعد فتح النافذة (الإضافة من addProductManuallyBtn، التعديل من showEditProductModal)
+    function _pmAfterOpen(mode, p) {
+        _pmMode = mode; _pmCur = ''; _pmGone = false;
+        const emp = currentUser === 'employee';
+        _pmFillCats();
+        document.querySelectorAll('#addProductModal .pm-msg').forEach(m => { m.className = 'pm-msg'; m.innerHTML = ''; });
+        document.querySelectorAll('#addProductModal .pm-f input, #addProductModal .pm-f select').forEach(e => e.classList.remove('pm-chg', 'pm-bad'));
+        const more = document.getElementById('pmMore');
+        const sl = document.getElementById('pmStockLbl'), note = document.getElementById('pmStockNote'), ph = document.getElementById('pmPh');
+        if (note) { note.innerHTML = ''; note.style.display = 'none'; }
+        if (mode === 'edit' && p) {
+            _pmId = p.id; _pmO = {}; Object.keys(_PM_F).forEach(k => { _pmO[k] = _pmRead(k); });
+            _pmOpenStock = _pmO.stock;
+            if (sl) sl.textContent = 'المخزون الآن';
+            document.getElementById('pmSaveMoreBtn').style.display = 'none';
+            document.getElementById('pmSess').style.display = 'none';
+            document.getElementById('pmProg').style.display = 'none';
+            if (more) more.open = !!(_pmO.unit || _pmO.notes);
+            if (ph) { const h = Array.isArray(p.ph) && p.ph[0]; ph.innerHTML = (h && _canSeeCost()) ? `📜 آخر شراء ${h.c != null ? formatPrice(h.c) : '—'} · ${escapeHtml(String(h.d || ''))}` : ''; ph.style.display = ph.innerHTML ? '' : 'none'; }
+            _pmLock(emp);
+            const bc = _pmEl('bc'); if (bc) bc.oninput = _pmBcCheckEdit;
+            document.getElementById('saveNewProductBtn').innerHTML = '💾 حفظ التعديل';
+        } else {
+            _pmId = null; _pmO = null; _pmOpenStock = 0; _pmSess = [];
+            if (sl) sl.textContent = 'المخزون الافتتاحي';
+            document.getElementById('pmSaveMoreBtn').style.display = '';
+            document.getElementById('pmProg').style.display = '';
+            if (more) more.open = false;
+            if (ph) { ph.innerHTML = ''; ph.style.display = 'none'; }
+            _pmLock(false);
+            document.getElementById('saveNewProductBtn').innerHTML = '💾 حفظ';
+            _pmRenderSess();
+        }
+        _pmRefresh();
+    }
+    let _pmAudio = null;
+    function _pmBeepOk() { // نغمة قصيرة واحدة عند الحفظ — غير نغمة «غير موجود» المزدوجة
+        try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; if (!_pmAudio) _pmAudio = new AC(); const c = _pmAudio; if (c.state === 'suspended' && c.resume) c.resume();
+            const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(c.destination); o.start(c.currentTime); o.stop(c.currentTime + 0.09); } catch (e) {}
+    }
+    function _pmClose() {
+        const m = document.getElementById('addProductModal'); if (m) m.style.display = 'none';
+        _pmMode = null; _pmId = null; _pmO = null; _pmSess = []; _pmLock(false);
+    }
+    function _pmRenderSess() {
+        const s = document.getElementById('pmSess'); if (!s) return;
+        if (!_pmSess.length || _pmMode !== 'add') { s.style.display = 'none'; s.innerHTML = ''; return; }
+        s.style.display = '';
+        s.innerHTML = '✓ أُضيف في هذه الجلسة: ' + _pmSess.slice(-6).reverse().map((x, i) => `<button type="button" class="pm-sc${i === 0 ? ' pm-new' : ''}" data-id="${escapeHtml(String(x.id))}">${escapeHtml(x.name)}</button>`).join('') + `<small>${_pmSess.length} · المسه لفتحه</small>`;
+    }
+    function _pmBcCheckEdit() {
+        const w = document.getElementById('barcodeWarning'); if (!w || _pmMode !== 'edit') return;
+        const bc = _pmRead('bc');
+        const others = bc && !_pmSame('bc', bc, _pmO.bc) ? products.filter(x => x.id !== _pmId && String(x.barcode || '').toUpperCase() === bc) : [];
+        const other = others[0];
+        if (!other) { w.innerHTML = ''; return; }
+        w.innerHTML = `⚠️ هذا الباركود مسجَّل لـ«${escapeHtml(other.name)}»${others.length > 1 ? ' و' + (others.length - 1) + ' غيره' : ''}. <button type="button" id="pmBcOpen" class="pm-lnk">افتح ذلك المنتج</button> · <button type="button" id="pmBcBack" class="pm-lnk">أرجِع القديم</button> · أو احفظ ليبقى مشتركاً عن قصد`;
+        document.getElementById('pmBcBack').onclick = () => { _pmShow('bc', _pmO.bc); w.innerHTML = ''; _pmRefresh(); };
+        document.getElementById('pmBcOpen').onclick = () => { if (_pmChanges().length && !confirm('ستُغلق نافذة التعديل دون حفظ تغييراتك. متابعة؟')) return; _pmClose(); showProductInfoModal(other); };
+    }
+    function _pmChanges() {
+        if (_pmMode !== 'edit' || !_pmO) return [];
+        const emp = currentUser === 'employee';
+        return Object.keys(_PM_F).filter(k => (!emp || _PM_EMP_OK.includes(k)) && !_pmSame(k, _pmRead(k), _pmO[k]));
+    }
+    function _pmFmt(k, v) { if (k === 'price' || k === 'wp' || k === 'cost') return (isNaN(v) ? '—' : formatPrice(v)); if (k === 'stock' || k === 'min') return formatNumber(v); if (k === 'type') return ({ unit:'قطعة', weight:'وزن', cash:'نقد' })[v] || v; return v === '' ? '—' : v; }
+    // كلّ تحديث للشاشة: الخطوات، المطلوب، المعاينة، الربح، التنبيهات، ما تغيّر
+    function _pmRefresh() {
+        if (!_pmOpen()) return;
+        const sel = _pmEl('type'), seg = document.getElementById('pmTypeSeg');
+        if (seg && sel) { seg.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === sel.value); if (b.dataset.v === 'cash') b.style.display = sel.value === 'cash' ? '' : 'none'; }); }
+        const v = {}; Object.keys(_PM_F).forEach(k => { v[k] = _pmRead(k); });
+        // الخطوات
+        document.querySelectorAll('#addProductModal .pm-f[data-k]').forEach(row => {
+            const k = row.dataset.k, n = row.querySelector('.pm-n'); if (!n) return;
+            const e = _pmEl(k), filled = e && String(e.value || '').trim() !== '' && !(_PM_NUM.includes(k) && isNaN(v[k]));
+            n.classList.toggle('ok', !!filled && _pmCur !== k); n.classList.toggle('cur', _pmCur === k);
+        });
+        // المطلوب
+        const req = [!!v.bc, !!v.name, !isNaN(v.price)], done = req.filter(Boolean).length;
+        const pb = document.getElementById('pmProgBar'), pt = document.getElementById('pmProgTxt');
+        if (pb) pb.style.width = Math.round(done / 3 * 100) + '%'; if (pt) pt.textContent = done + ' من 3' + (done === 3 ? ' ✓' : '');
+        // سالب ⇒ أحمر تحت الحقل
+        let bad = false;
+        _PM_NUM.forEach(k => { const e = _pmEl(k); if (!e || e.disabled) return; const neg = !isNaN(v[k]) && v[k] < 0; e.classList.toggle('pm-bad', neg); if (neg) { bad = true; _pmMsg(k, '⛔ لا يكون سالباً — لا يُحفظ حتّى يُصحَّح', 'pm-err'); } else { const row = e.closest('.pm-f'), m = row && row.querySelector('.pm-msg'); if (m && m.classList.contains('pm-err') && m.textContent.indexOf('سالب') >= 0) _pmMsg(k, ''); } });
+        // الجملة أعلى من التجزئة (تنبيه فقط)
+        if (!(v.wp < 0)) _pmMsg('wp', (v.wp > 0 && !isNaN(v.price) && v.wp > v.price) ? '⚠️ الجملة أعلى من التجزئة' : '', 'pm-wrn');
+        // الربح
+        const bar = document.getElementById('pmMgBar');
+        if (bar) { if (v.price > 0 && v.cost > 0) { const pct = (v.price - v.cost) / v.cost * 100; bar.style.width = Math.max(4, Math.min(100, Math.abs(pct) * 2.5)) + '%'; bar.style.background = pct <= 0 ? '#FF4B4B' : (pct < 5 ? '#FF9600' : '#58CC02'); } else bar.style.width = '0%'; }
+        // المعاينة
+        const pv = document.getElementById('pmPreview');
+        if (pv) {
+            const per = v.type === 'weight' ? ' / كلغ' : '', cur = getCurrencySymbol();
+            let pr = isNaN(v.price) ? '—' : formatPrice(v.price) + ' ' + cur + per;
+            if (_pmMode === 'edit' && _pmO && !_pmSame('price', v.price, _pmO.price) && !isNaN(_pmO.price)) pr = `<s>${formatPrice(_pmO.price)}</s> ← ${pr}`;
+            pv.innerHTML = `<div class="pm-pvt">👁️ ${_pmMode === 'edit' ? 'قبل ← بعد' : 'معاينة حيّة — كما سيظهر'}</div><div class="pm-card"><b>${escapeHtml(v.name || 'اسم المنتج')}</b><small>${escapeHtml(v.cat || 'بلا صنف')} · ${v.type === 'weight' ? '⚖️ بالوزن' : (v.type === 'cash' ? '💵 نقد' : '📦 بالقطعة')}</small><span>${pr}</span></div>`;
+        }
+        // التعديل: الحقول المتغيّرة صفراء + «كان …»
+        const chg = _pmChanges();
+        if (_pmMode === 'edit') {
+            Object.keys(_PM_F).forEach(k => { const e = _pmEl(k); if (!e) return; const on = chg.includes(k); if (k !== 'type') e.classList.toggle('pm-chg', on && !e.classList.contains('pm-bad'));
+                const row = e.closest('.pm-f'), was = row && row.querySelector('.pm-was'); if (was) was.textContent = (on && k !== 'cost') ? 'كان ' + _pmFmt(k, _pmO[k]) : (on ? 'تغيّر' : ''); });
+        } else document.querySelectorAll('#addProductModal .pm-was').forEach(x => { x.textContent = ''; });
+        const cc = document.getElementById('pmChg');
+        if (cc) { if (_pmMode === 'edit') { cc.style.display = ''; cc.textContent = currentUser === 'employee' ? '👤 موظّف' + (chg.length ? ' · غيّرت ' + chg.length : '') : (chg.length ? '✏️ غيّرت ' + chg.length + ': ' + chg.map(k => _PM_LBL[k]).join(' · ') : 'لا تغيير بعد'); } else cc.style.display = 'none'; }
+        const sb = document.getElementById('saveNewProductBtn');
+        if (sb) { const ok = _pmMode === 'edit' ? (!bad && chg.length > 0) : (done === 3 && !bad); sb.classList.toggle('pm-dim', !ok); sb.classList.toggle('pm-go', ok); }
+        const mb = document.getElementById('pmSaveMoreBtn'); if (mb) mb.classList.toggle('pm-dim', !(done === 3 && !bad));
+    }
+    // ✅ b60-43: نافذة التعديل حيّة — الحقول التي لم تلمسها تتبع السحابة؛ المخزون يُحفظ بالفرق
+    function _pmLiveRefresh() {
+        if (!_pmOpen() || _pmMode !== 'edit' || !_pmO) return;
+        const p = products.find(x => x.id === _pmId), note = document.getElementById('pmStockNote');
+        if (!p) { if (!_pmGone) { _pmGone = true; if (note) { note.style.display = ''; note.className = 'pm-live pm-gone'; note.innerHTML = '⚠️ حُذف هذا المنتج على جهاز آخر — لا يمكن حفظ التعديل'; } } return; }
+        const act = document.activeElement;
+        Object.keys(_PM_F).forEach(k => {
+            const e = _pmEl(k); if (!e) return;
+            const live = _pmProdVal(p, k); if (_pmSame(k, live, _pmO[k])) return;
+            if (e === act) return;                                          // لا نغيّر ما تحت المؤشّر
+            if (!_pmSame(k, _pmRead(k), _pmO[k])) { if (k !== 'stock') return; } // لمستها ⇒ تبقى قيمتك
+            else { _pmShow(k, (k === 'type' || !_PM_NUM.includes(k)) ? (k === 'bc' ? (p.barcode || '') : (p[_PM_P[k]] == null ? '' : p[_PM_P[k]])) : live); }
+            if (k !== 'stock' || _pmSame(k, _pmRead(k), live)) _pmO[k] = live;
+        });
+        if (note) {
+            const live = _pmProdVal(p, 'stock'), mine = _pmRead('stock');
+            if (!_pmSame('stock', live, _pmO.stock)) {           // لمست المخزون وتغيّر على جهاز آخر
+                const d = _qty(mine - _pmO.stock), res = _qty(Math.max(0, live + d));
+                note.style.display = ''; note.className = 'pm-live'; note.innerHTML = `🔄 تغيّر المخزون على جهاز آخر إلى ${formatNumber(live)} — حفظك يضيف فرقك (${d >= 0 ? '+' : ''}${formatNumber(d)}) فيصير ${formatNumber(res)}`;
+            } else if (!_pmSame('stock', live, _pmOpenStock)) {
+                note.style.display = ''; note.className = 'pm-live'; note.innerHTML = `🔄 كان ${formatNumber(_pmOpenStock)} عند الفتح — تغيّر على جهاز آخر. الرقم حيّ، والحفظ يضيف فرقك فقط`;
+            }
+        }
+        _pmRefresh();
+    }
+    function _pmCheckBasics(v) {
+        let ok = true;
+        if (!v.bc) { _pmMsg('bc', '⛔ الباركود مطلوب', 'pm-err'); ok = false; }
+        if (!v.name) { _pmMsg('name', '⛔ الاسم مطلوب', 'pm-err'); ok = false; }
+        if (isNaN(v.price)) { _pmMsg('price', '⛔ سعر البيع مطلوب', 'pm-err'); ok = false; }
+        if (_PM_NUM.some(k => { const e = _pmEl(k); return e && !e.disabled && !isNaN(v[k]) && v[k] < 0; })) ok = false;
+        if (!ok) { _pmToast('⛔ صحّح الحقول المعلَّمة بالأحمر'); _pmRefresh(); }
+        return ok;
+    }
+    function _pmSaveAdd(more) {
+        const v = {}; Object.keys(_PM_F).forEach(k => { v[k] = _pmRead(k); });
+        ['bc','name','price'].forEach(k => _pmMsg(k, ''));
+        if (!_pmCheckBasics(v)) return;
+        if (v.cost > 0 && v.cost > v.price) { if (!confirm(`⚠️ سعر الشراء (${v.cost}) أعلى من سعر البيع (${v.price}).\nستبيع بخسارة. هل أنت متأكد؟`)) return; }
+        const same = products.filter(p => String(p.barcode || '').toLowerCase() === v.bc.toLowerCase());
+        if (same.length > 0) { if (!confirm(`⚠️ الباركود "${v.bc}" موجود مسبقاً لـ ${same.length} منتج.\n\nهل تريد إضافة هذا المنتج بنفس الباركود؟ (مثلاً منتج بالوزن ومنتج بالقطعة)`)) return; }
+        const np = { id: generateProductId(), barcode: v.bc, name: v.name, price: v.price, wholesalePrice: v.wp || 0, productType: v.type, category: v.cat, unit: v.unit, notes: v.notes, costPrice: v.cost || 0, stock: _qty(v.stock || 0), minStock: v.min || 0, _modified: _serverNow() };
+        products.push(np);
+        saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock();
+        logActivity('➕', `تمت إضافة منتج: ${v.name}`);
+        if (more) {
+            _pmSess.push({ id: np.id, name: v.name });
+            ['bc','name','price','wp','cost','notes'].forEach(k => _pmShow(k, ''));
+            _pmShow('stock', '0'); _pmShow('min', '0');                      // النوع والصنف يبقيان للمنتج التالي
+            const w = document.getElementById('barcodeWarning'); if (w) w.innerHTML = '';
+            document.querySelectorAll('#addProductModal .pm-msg').forEach(m => { m.className = 'pm-msg'; m.innerHTML = ''; });
+            _pmFillCats(); _pmRenderSess(); try { updateProfitMarginDisplay(); } catch (e) {} _pmRefresh();
+            const bc = _pmEl('bc'); if (bc) { try { bc.focus(); } catch (e) {} }
+            _pmToast('✓ أُضيف: ' + v.name);
+        } else { _pmClose(); _pmToast('✅ تمت الإضافة: ' + v.name); }
+        _pmBeepOk();
+    }
+    function _pmSaveEdit() {
+        if (_pmMode !== 'edit') return;
+        const p = products.find(x => x.id === _pmId);
+        if (!p) { _pmToast('⚠️ هذا المنتج لم يعد موجوداً'); _pmClose(); return; }
+        const emp = currentUser === 'employee';
+        const v = {}; Object.keys(_PM_F).forEach(k => { v[k] = _pmRead(k); });
+        ['bc','name','price'].forEach(k => _pmMsg(k, ''));
+        if (!_pmCheckBasics(v)) return;
+        const chg = _pmChanges();
+        if (!chg.length) { _pmClose(); _pmToast('لا تغيير'); return; }
+        if (chg.includes('bc')) {
+            const others = products.filter(x => x.id !== p.id && String(x.barcode || '').toUpperCase() === v.bc);
+            if (others.length && !confirm(`⚠️ الباركود "${v.bc}" مسجَّل لـ «${others[0].name}»${others.length > 1 ? ' و' + (others.length - 1) + ' غيره' : ''}.\n\nهل تريده مشتركاً بين المنتجات عن قصد؟`)) return;
+        }
+        if ((chg.includes('price') || chg.includes('cost')) && v.cost > 0 && v.cost > v.price) { if (!confirm(`⚠️ سعر الشراء (${v.cost}) أعلى من سعر البيع (${v.price}).\nستبيع بخسارة. هل أنت متأكد؟`)) return; }
+        const parts = [];
+        chg.forEach(k => {
+            if (emp && !_PM_EMP_OK.includes(k)) return;
+            const prop = _PM_P[k];
+            if (k === 'stock') {
+                const before = parseFloat(p.stock) || 0, d = _qty(v.stock - _pmO.stock), after = _qty(Math.max(0, before + d));
+                p.stock = after; parts.push(`المخزون ${formatNumber(before)} ← ${formatNumber(after)} (${d >= 0 ? '+' : ''}${formatNumber(d)})`);
+                return;
+            }
+            const old = _pmProdVal(p, k);
+            if (k === 'bc') p.barcode = v.bc;
+            else if (_PM_NUM.includes(k)) p[prop] = v[k];
+            else p[prop] = v[k];
+            parts.push(k === 'cost' ? 'سعر الشراء تغيّر' : (k === 'notes' ? 'الملاحظات تغيّرت' : `${_PM_LBL[k]} ${_pmFmt(k, old)} ← ${_pmFmt(k, v[k])}`));
+        });
+        p._modified = _serverNow();
+        saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock();
+        logActivity('✏️', `تعديل منتج «${p.name}»: ${parts.join(' · ')}${emp ? ' — بواسطة الموظّف' : ''}`);
+        _pmClose(); _pmToast('✅ حُفظ التعديل'); _pmBeepOk();
+    }
+    (function _pmWire() {
+        const m = document.getElementById('addProductModal'); if (!m) return;
+        m.addEventListener('input', () => { if (_pmMode) _pmRefresh(); });
+        m.addEventListener('change', () => { if (_pmMode) _pmRefresh(); });
+        m.addEventListener('focusin', e => { const r = e.target.closest && e.target.closest('.pm-f'); _pmCur = r ? r.dataset.k || '' : ''; if (_pmMode) _pmRefresh(); });
+        m.addEventListener('click', e => {
+            const t = e.target;
+            const tb = t.closest && t.closest('#pmTypeSeg button');
+            if (tb) { if (document.getElementById('pmTypeSeg').classList.contains('pm-locked')) return; _pmEl('type').value = tb.dataset.v; _pmRefresh(); return; }
+            const cb = t.closest && t.closest('.pm-chip');
+            if (cb) { const c = _pmEl('cat'); if (c && !c.disabled) { c.value = cb.dataset.cat; _pmRefresh(); } return; }
+            const sc = t.closest && t.closest('.pm-sc');
+            if (sc) { const p = products.find(x => String(x.id) === sc.dataset.id); if (p) { _pmClose(); showEditProductModal(p); } return; }
+        });
+        // Enter ⇒ الحقل التالي؛ في آخر حقل ⇒ حفظ. (القارئ في حقل الباركود ينقل إلى الاسم ولا يحفظ)
+        const order = ['bc','name','cat','cost','price','wp','stock','min'];
+        m.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || !_pmMode) return;
+            const t = e.target; if (!t || t.tagName !== 'INPUT') return;
+            const row = t.closest('.pm-f'); const k = row && row.dataset.k; if (!k) return;
+            e.preventDefault();
+            let i = order.indexOf(k);
+            for (i = i + 1; i < order.length; i++) { const n = _pmEl(order[i]); if (n && !n.disabled && n.offsetParent !== null) { try { n.focus(); n.select && n.select(); } catch (x) {} return; } }
+            document.getElementById('saveNewProductBtn').click();
+        });
+        const x = document.getElementById('pmCloseX'); if (x) x.onclick = () => document.getElementById('cancelAddProductBtn').click();
+    })();
     document.getElementById('addProductManuallyBtn').onclick = () => {
         document.getElementById('newProductId').value=generateProductId();
         document.getElementById('newProductBarcode').value='';
         document.getElementById('newProductName').value='';
         document.getElementById('newProductPrice').value='';
         document.getElementById('newProductWholesalePrice').value='';
+        document.getElementById('newProductType').value='unit';   // ✅ b60-43: كان يبقى من آخر منتج فُتح
         document.getElementById('newProductCategory').value='';
         document.getElementById('newProductUnit').value='';
         document.getElementById('newProductNotes').value='';
@@ -9268,47 +9658,27 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         document.getElementById('barcodeWarning').innerHTML='';
         document.getElementById('productModalTitle').innerHTML='➕ إضافة منتج';
         updateProfitMarginDisplay();
+        document.getElementById('addProductModal').classList.remove('pm-edit');
         document.getElementById('addProductModal').style.display='flex';
         if (window._employeeHideCostFields) window._employeeHideCostFields();
         const bcInput = document.getElementById('newProductBarcode');
         const warning = document.getElementById('barcodeWarning');
         bcInput.oninput = () => {
             const val = bcInput.value.trim();
-            const existing = products.find(p => p.barcode === val);
-            if (existing) {
+            const existing = products.find(p => String(p.barcode || '').toUpperCase() === val.toUpperCase());
+            if (existing && val) {
                 warning.innerHTML = `⚠️ هذا الباركود موجود مسبقاً: <strong>${escapeHtml(existing.name)}</strong> | السعر: ${formatPrice(existing.price)} ${getCurrencySymbol()} | المخزون: ${existing.stock} <button id="editExistingProductBtn" style="background:#eab308;color:#1e293b;padding:3px 10px;border-radius:20px;font-size:11px;cursor:pointer;margin-right:5px;">✏️ تعديل هذا المنتج</button>`;
-                document.getElementById('editExistingProductBtn').onclick = () => { document.getElementById('addProductModal').style.display='none'; showEditProductModal(existing); };
+                document.getElementById('editExistingProductBtn').onclick = () => { _pmClose(); showEditProductModal(existing); };
             } else { warning.innerHTML = ''; }
         };
         document.getElementById('newProductPrice').oninput = updateProfitMarginDisplay;
         document.getElementById('newProductCost').oninput = updateProfitMarginDisplay;
-        document.getElementById('saveNewProductBtn').onclick = () => {
-            const bc=document.getElementById('newProductBarcode').value.trim().toUpperCase(), nm=document.getElementById('newProductName').value.trim(), pr=parseFloat(document.getElementById('newProductPrice').value),
-                  wp=parseFloat(document.getElementById('newProductWholesalePrice').value)||0,
-                  type=document.getElementById('newProductType').value, cat=document.getElementById('newProductCategory').value,
-                  unit=document.getElementById('newProductUnit').value, notes=document.getElementById('newProductNotes').value.trim(),
-                  cost=parseFloat(document.getElementById('newProductCost').value)||0, stock=parseFloat(document.getElementById('newProductStock').value)||0, minStock=parseFloat(document.getElementById('newProductMinStock').value)||0;
-            if(!bc||!nm||isNaN(pr)){alert('املأ الحقول'); return;}
-            // ✅ b50: حماية من الأرقام السالبة
-            const _negCheck = [['السعر',pr],['سعر الجملة',wp],['سعر الشراء',cost],['المخزون',stock],['حد المخزون',minStock]].find(x => x[1] < 0);
-            if (_negCheck) { alert(`⚠️ "${_negCheck[0]}" لا يمكن أن يكون سالباً`); return; }
-            // ✅ b50: تنبيه إن كان سعر الشراء أعلى من سعر البيع (لا منع — التاجر يقرر)
-            if (cost > 0 && cost > pr) {
-                if (!confirm(`⚠️ سعر الشراء (${cost}) أعلى من سعر البيع (${pr}).\nستبيع بخسارة. هل أنت متأكد؟`)) return;
-            }
-            // إذا كان الباركود موجوداً — نسأل المستخدم بدلاً من المنع
-            const existingWithSameBarcode = products.filter(p => (p.barcode || '').toLowerCase() === bc.toLowerCase());
-            if(existingWithSameBarcode.length > 0) {
-                const confirmAdd = confirm(`⚠️ الباركود "${bc}" موجود مسبقاً لـ ${existingWithSameBarcode.length} منتج.\n\nهل تريد إضافة هذا المنتج بنفس الباركود؟ (مثلاً منتج بالوزن ومنتج بالقطعة)`);
-                if(!confirmAdd) return;
-            }
-            products.push({ id: generateProductId(), barcode: bc, name: nm, price: pr, wholesalePrice: wp, productType: type, category: cat, unit, notes, costPrice: cost, stock, minStock, _modified: _serverNow() });
-            saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock();
-            logActivity('➕', `تمت إضافة منتج: ${nm}`);
-            document.getElementById('addProductModal').style.display='none'; alert('✅ تمت الإضافة');
-        };
+        document.getElementById('saveNewProductBtn').onclick = () => _pmSaveAdd(false);
+        document.getElementById('pmSaveMoreBtn').onclick = () => _pmSaveAdd(true);
+        _pmAfterOpen('add');
+        try { bcInput.focus(); } catch (e) {}
     };
-    document.getElementById('cancelAddProductBtn').onclick = () => { document.getElementById('addProductModal').style.display='none'; };
+    document.getElementById('cancelAddProductBtn').onclick = () => { _pmClose(); };
     document.getElementById('addCustomerBtn').onclick = addCustomer;
     document.getElementById('saveNewCustomerBtn').onclick = () => {
         const n = document.getElementById('newCustomerName').value.trim();
@@ -10127,6 +10497,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const w = document.getElementById('barcodeWarning');
         if (w) w.innerHTML = '<div style="background:#FFF4CC;border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#7A5B00">📄 نُسخت البيانات — غيّر الاسم والسعر، وامسح الباركود الجديد. المخزون يبدأ 0.</div>';
         try { updateProfitMarginDisplay(); } catch (e) {}
+        try { _pmRefresh(); } catch (e) {}
         const bc = document.getElementById('newProductBarcode'); if (bc) { try { bc.focus(); } catch (e) {} }
     }
     function showProductInfoModal(p) {
@@ -11986,6 +12357,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (inp) { inp.value = u.bc; if (typeof inp.oninput === 'function') inp.oninput(); }
         const nm = document.getElementById('newProductName');
         if (nm) { try { nm.focus(); } catch (e) {} }
+        try { _pmRefresh(); } catch (e) {}
     }
     function _renderUnknownScans() {
         if (!_unknownScans.length) return;
