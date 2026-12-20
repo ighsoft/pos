@@ -2297,9 +2297,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-51';
+        const APP_VERSION = 'v1.5-b60-52';
         const APP_RELEASE_DATE = '2026-12-20';
-        const APP_BUILD = 6051; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6052; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -4748,19 +4748,40 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     let _dxRollback = false, _dxFrozen = false;
     try { _dxRollback = /(^|[?&])rollback=1(&|$)/.test(location.search.slice(1)); } catch(e) {}
     let _dxTimer = null, _dxBusy = false, _dxUnsub = null, _dxReady = false;
-    function _dxLoad() { try { const s = localStorage.getItem(_DX_KEY); if (s) _dx = Object.assign(_dx, JSON.parse(s)); } catch(e) {} }
+    function _dxLoad() { try { const s = localStorage.getItem(_DX_KEY); if (s) _dx = Object.assign(_dx, JSON.parse(s)); } catch(e) {} _dxHashMigrate(); /* ✅ b60-52: قبل أيّ دمجٍ من السحابة */ }
     function _dxPersist() { try { localStorage.setItem(_DX_KEY, JSON.stringify(_dx)); } catch(e) {} }
-    function _dxHash(o) { const s = JSON.stringify(o); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
+    function _dxHashStr(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h + ':' + s.length; }
+    // ✅ b60-52: البصمة لا تتأثّر بترتيب الحقول — Firebase يُرجع الحقول بترتيبٍ آخر، فكان الزبون غير المتغيّر يبدو «متغيّراً» فيُرفع الكلّ
+    function _dxStable(v) { // مثل JSON.stringify لكن بمفاتيح مرتّبة (أسرع من replacer)
+        if (v === null || typeof v !== 'object') return JSON.stringify(v);
+        if (Array.isArray(v)) { let s = '['; for (let i = 0; i < v.length; i++) { const x = v[i]; s += (i ? ',' : '') + (x === undefined || typeof x === 'function' ? 'null' : _dxStable(x)); } return s + ']'; }
+        if (typeof v.toJSON === 'function') return _dxStable(v.toJSON());
+        const ks = Object.keys(v).sort(); let s = '{', f = true;
+        for (const k of ks) { const x = v[k]; if (x === undefined || typeof x === 'function') continue; s += (f ? '' : ',') + JSON.stringify(k) + ':' + _dxStable(x); f = false; }
+        return s + '}';
+    }
+    function _dxHash(o) { return _dxHashStr(_dxStable(o)); }
+    function _dxHashOld(o) { return _dxHashStr(JSON.stringify(o)); } // للترحيل فقط
+    // ✅ b60-52: ترحيلٌ مرّة واحدة — بصمةٌ قديمة تطابق الزبون كما هو ⇒ تُستبدل بالجديدة (فلا يُرفع الكلّ بعد التحديث)
+    function _dxHashMigrate() {
+        if (_dx.hv === 2) return;
+        try {
+            customers.forEach(c => { if (_dx.c[c.id] && _dx.c[c.id] === _dxHashOld(c)) _dx.c[c.id] = _dxHash(c); });
+            if (_dx.del && _dx.del === _dxHashOld([_deletedCustomers, _deletedProducts, _deletedSales])) _dx.del = _dxDelSig();
+        } catch(e) {}
+        _dx.hv = 2; _dxPersist();
+    }
     function _dxDelSig() { return _dxHash([_deletedCustomers, _deletedProducts, _deletedSales]); }
     // كلّ ما هو موجود الآن يُعدّ «مرفوعاً» (بعد صورة ناجحة أو عند أوّل تشغيل)
     function _dxCapture() {
         const m = { c: {}, s: {}, p: {}, o: {} };
         customers.forEach(c => { m.c[c.id] = _dxHash(c); });
         salesLog.forEach(x => { m.s[x.id] = 1; }); paymentLog.forEach(x => { m.p[x.id] = 1; }); _opLog.forEach(x => { m.o[x.id] = 1; });
-        m.del = _dxDelSig(); return m;
+        m.del = _dxDelSig(); m.hv = 2; return m; // ✅ b60-52
     }
     function _cNewer(a, b) { const av = a._v || 0, bv = b._v || 0; if (av !== bv) return av > bv; return (a._modified || 0) > (b._modified || 0); } // ✅ b60-51
     function _dxCollect() {
+        _dxHashMigrate(); // ✅ b60-52
         const d = {};
         const cs = customers.filter(c => _dx.c[c.id] !== _dxHash(c));
         if (cs.length) d.cz = _czEncCustomers(cs);
@@ -4839,6 +4860,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     // التوكن: لا نجبر التجديد في كلّ حفظ (المكتبة تجدّده وحدها قبل انتهائه)
     async function _ensureAuthLight() { if (_auth.currentUser) return true; return _ensureAuth(); }
     function _dxApply(dd) {
+        _dxHashMigrate(); // ✅ b60-52
         let touched = false;
         if (dd.del) {
             ['c', 'p', 's'].forEach(k => { const src = dd.del[k] || {}, dst = k === 'c' ? _deletedCustomers : (k === 'p' ? _deletedProducts : _deletedSales);
