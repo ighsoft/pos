@@ -2297,9 +2297,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-50';
+        const APP_VERSION = 'v1.5-b60-51';
         const APP_RELEASE_DATE = '2026-12-20';
-        const APP_BUILD = 6050; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6051; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -3937,23 +3937,44 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     function _chunkSigsPersist() {
         try { localStorage.setItem(_CHUNKSIG_KEY, JSON.stringify(_appliedChunkSigs)); } catch(e) {}
     }
-    let _chunkSeenAt = 0; try { _chunkSeenAt = +localStorage.getItem('pos_chunk_seen_at') || 0; } catch(e) {}
-    function _chunkSeen(at) { if (at && at > _chunkSeenAt) { _chunkSeenAt = at; try { localStorage.setItem('pos_chunk_seen_at', String(at)); } catch(e) {} } }
-    function _chunkSince() { return ((products || []).length && _chunkSeenAt) ? _chunkSeenAt - 10 * 60 * 1000 : 0; } // ✅ b60-50
+    // ✅ b60-51: ختم الخادم — يُستعمل وحده في «ما تغيّر منذ آخر مرّة» (لا ساعة أيّ جهاز)
+    function _satMs(v) { return v && typeof v.toMillis === 'function' ? v.toMillis() : 0; }
+    function _satNow() { return firebase.firestore.FieldValue.serverTimestamp(); }
+    const _SAT_MARGIN = 5 * 60 * 1000;
+    let _chunkSeenAt = 0; try { _chunkSeenAt = +localStorage.getItem('pos_chunk_seen_sat') || 0; } catch(e) {}
+    function _chunkSeen(sat) { const at = _satMs(sat); if (at && at > _chunkSeenAt) { _chunkSeenAt = at; try { localStorage.setItem('pos_chunk_seen_sat', String(at)); } catch(e) {} } }
+    function _chunkSince() { return ((products || []).length && _chunkSeenAt) ? _chunkSeenAt - _SAT_MARGIN : 0; }
     function _chunkCount() { return Math.max(1, Math.ceil((products || []).length / _PCHUNK)); }
     // ✅ b59-6: تقسيمٌ مستقرّ بمعرّف المنتج (نسخة مفروزة) — فتحوي الغرفة نفس المنتجات على كل
     //   جهاز، فلا تتضخّم عند اختلاف ترتيب المصفوفة. لا يمسّ مصفوفة products ولا العرض.
     function _sortedForChunk() { return [...(products || [])].sort((a, b) => { const x = String(a.id), y = String(b.id); return x < y ? -1 : (x > y ? 1 : 0); }); }
     function _chunkItems(i) { return _sortedForChunk().slice(i * _PCHUNK, (i + 1) * _PCHUNK); }
     // بصمة رخيصة: العدد + أحدث ختم + مجموع معرفات — أي تعديل/إضافة/إزاحة يغيّرها
+    // ✅ b60-51: _v يزيد 1 مع كلّ تعديلٍ لمحتوى المنتج (لا المخزون)؛ المقارنة (الإصدار ثمّ الختم)
+    let _pv = {}; try { _pv = JSON.parse(localStorage.getItem('pos_pv_v1') || '{}') || {}; } catch(e) { _pv = {}; }
+    function _pvPersist() { try { localStorage.setItem('pos_pv_v1', JSON.stringify(_pv)); } catch(e) {} }
+    function _pvHash(p) { const o = Object.assign({}, p); delete o.stock; delete o._modified; delete o._v; return _dxHash(o); }
+    function _pvDirty(p) { const k = String(p.id), e = _pv[k]; if (!e) { _pv[k] = [p._v || 0, _pvHash(p)]; return false; } return e[1] !== _pvHash(p); }
+    function _pvAccept(p) { _pv[String(p.id)] = [p._v || 0, _pvHash(p)]; }
+    function _pNewer(r, l) { // هل البعيد r أحدث من المحلّيّ l؟
+        const rv = r._v || 0, lv = (l._v || 0) + (_pvDirty(l) ? 1 : 0);
+        if (rv !== lv) return rv > lv;
+        return (r._modified || 0) > (l._modified || 0);
+    }
+    function _pvBumpAll() {
+        let ch = false;
+        (products || []).forEach(p => { if (_pvDirty(p)) { const k = String(p.id); p._v = Math.max(_pv[k][0] || 0, p._v || 0) + 1; _pv[k] = [p._v, _pvHash(p)]; ch = true; } });
+        if (ch) _pvPersist();
+    }
     function _chunkSig(items) {
-        let maxM = 0, idSum = 0;
+        let maxM = 0, idSum = 0, vSum = 0;
         for (const p of items) {
             if ((p._modified || 0) > maxM) maxM = p._modified || 0;
+            vSum += (p._v || 0); // ✅ b60-51
             const id = String(p.id || '');
             for (let k = 0; k < id.length; k++) idSum = (idSum + id.charCodeAt(k) * (k + 1)) % 1000000007;
         }
-        return items.length + '_' + maxM + '_' + idSum;
+        return items.length + '_' + maxM + '_' + idSum + '_' + vSum;
     }
     function _allChunkSigs() {
         const sigs = {}; const n = _chunkCount();
@@ -3967,8 +3988,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         (fromArr || []).forEach(rp => {
             if (_deletedProducts[String(rp.id)]) return;
             const i = idx[String(rp.id)];
-            if (i === undefined) { products.push(rp); idx[String(rp.id)] = products.length - 1; changed = true; }
-            else if ((rp._modified || 0) > (products[i]._modified || 0)) { products[i] = _stkInit ? Object.assign({}, rp, { stock: products[i].stock }) : rp; changed = true; } // ✅ b60-50: المخزون من غرفه
+            if (i === undefined) { products.push(rp); idx[String(rp.id)] = products.length - 1; _pvAccept(rp); changed = true; }
+            else if (_pNewer(rp, products[i])) { products[i] = _stkInit ? Object.assign({}, rp, { stock: products[i].stock }) : rp; _pvAccept(products[i]); changed = true; } // ✅ b60-51
         });
         return changed;
     }
@@ -3990,7 +4011,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         (remoteItems || []).forEach(rp => {
             const k = String(rp.id);
             if (_deletedProducts[k]) { delete map[k]; return; }
-            if (map[k]) { if ((rp._modified || 0) > (map[k]._modified || 0)) map[k] = rp; }   // نفس الشريحة: الأحدث يفوز
+            if (map[k]) { if (_pNewer(rp, map[k])) map[k] = rp; }   // ✅ b60-51: الأحدث بالإصدار ثمّ الختم
             else if (!localAll[k]) { map[k] = rp; }                                            // إضافة جديدة حقيقية: أبقِها
             // غير ذلك: منجرفٌ موجودٌ محلياً في غرفة أخرى ⇒ يُسقَط (لا يُضاف)
         });
@@ -3998,6 +4019,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     }
     async function _pushProductChunks(code, forceAll) {
         if (_newerLock) return { wrote: 0 }; // ✅ b60-19: الحارس — لا رفع
+        _pvBumpAll(); // ✅ b60-51: كلّ منتجٍ تغيّر محتواه يأخذ إصداراً أعلى قبل الرفع
         const sigs = _allChunkSigs(); const n = _chunkCount();
         const col = _db.collection('shops').doc(code).collection('pchunks');
         let wrote = 0;
@@ -4013,11 +4035,12 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     const remoteItems = (snap.exists && Array.isArray(snap.data().items)) ? snap.data().items : [];
                     const merged = forceAll ? localItems : _mergeChunkItems(localItems, remoteItems);
                     const sig = _chunkSig(merged);
-                    tx.set(ref, { i, sig, items: merged, at: _serverNow() });
+                    tx.set(ref, { i, sig, items: merged, at: _serverNow(), sat: _satNow() });
                     return merged;
                 });
                 // ادمج الناتج النهائي محلياً (قد يحوي تعديل الجهاز الآخر) وحدّث البصمة
                 if (!forceAll) _mergeProductsIn(finalItems);
+                _pvPersist();
                 _appliedChunkSigs[i] = _chunkSig(_chunkItems(i)); wrote++;
                 delete _chunkCooldown[i]; // نجح — أزل التهدئة
             } catch(e) {
@@ -4040,8 +4063,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             for (const i of onlyIdx) { const dd = await col.doc('c' + i).get(); if (dd.exists) docs.push(dd.data()); }
         } else {
             const since = _chunkSince(); // ✅ b60-50: عند الفتح — الغرف التي تغيّرت منذ آخر مرّة فقط
-            const snap = since ? await col.where('at', '>', since).get() : await col.get();
-            snap.forEach(dd => { docs.push(dd.data()); _chunkSeen(dd.data().at); });
+            const snap = since ? await col.where('sat', '>', new Date(since)).get() : await col.get();
+            snap.forEach(dd => { docs.push(dd.data()); _chunkSeen(dd.data().sat); });
         }
         docs.sort((a, b) => (a.i || 0) - (b.i || 0));
         let changed = false;
@@ -4373,10 +4396,11 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     // عند انقطاع النت يبقى آخر فرق معروف، وعند العودة يُحدّث ويُصحّح أي انزياح.
     // ✅ b54: قراءة offset من localStorage عند كل استدعاء، ليتزامن بين النوافذ على نفس الجهاز.
     // النوافذ تشترك في localStorage، فأي نافذة تعاير، الأخرى تستفيد فوراً.
-    let _serverOffset = parseInt(localStorage.getItem('pos_server_offset') || '0'); // ms
+    // ✅ b60-51: مفتاح جديد — الفرق القديم قد يكون محسوباً من وثيقة قديمة (خطأ بساعات) فيُهمَل
+    let _serverOffset = parseInt(localStorage.getItem('pos_server_offset2') || '0'); // ms
     function _serverNow() {
         // اقرأ آخر قيمة من التخزين (قد تكون نافذة أخرى عايرت للتو)
-        const stored = parseInt(localStorage.getItem('pos_server_offset') || '0');
+        const stored = parseInt(localStorage.getItem('pos_server_offset2') || '0');
         if (!isNaN(stored)) _serverOffset = stored;
         return Date.now() + _serverOffset;
     }
@@ -4386,10 +4410,29 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (s == null) return '';
         return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     }
+    // ✅ b60-51: معايرة حقيقيّة — نكتب ختم الخادم في وثيقة الجهاز ونقرؤه فوراً؛ الخطأ أقلّ من نصف زمن الذهاب والإياب
+    let _clockOkAt = 0;
+    async function _clockSync() {
+        const code = getShopCode();
+        if (!code || typeof _db === 'undefined' || !_isOnline) return false;
+        try {
+            const ref = _db.collection('shops').doc(code).collection('devices').doc(_DEVICE_ID);
+            const t0 = Date.now();
+            await _withTimeout(ref.set({ clk: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }), _NET_TIMEOUT_MS);
+            const t1 = Date.now();
+            const sn = await _withTimeout(ref.get({ source: 'server' }), _NET_TIMEOUT_MS);
+            const v = sn.exists ? sn.data().clk : null; const ms = v && v.toMillis ? v.toMillis() : 0;
+            if (!ms) return false;
+            _serverOffset = Math.round(ms - (t0 + t1) / 2);
+            try { localStorage.setItem('pos_server_offset2', String(_serverOffset)); } catch(e) {}
+            _clockOkAt = Date.now();
+            return true;
+        } catch(e) { return false; }
+    }
     function _updateServerOffset(serverMs) {
         if (!serverMs || isNaN(serverMs)) return;
         _serverOffset = serverMs - Date.now();
-        try { localStorage.setItem('pos_server_offset', String(_serverOffset)); } catch(e) {}
+        try { localStorage.setItem('pos_server_offset2', String(_serverOffset)); } catch(e) {}
     }
     const _SHOP_CODE_KEY    = 'pos_shop_code';
     const _OFFLINE_QUEUE_KEY = 'pos_offline_queue';
@@ -4415,7 +4458,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             } else {
                 const rp = mergedProducts[i];
                 // حقول المعلومات (سعر/اسم/فئة...) من صاحب الختم الأحدث
-                const info = ((lp._modified || 0) > (rp._modified || 0)) ? lp : rp;
+                const info = _pNewer(rp, lp) ? rp : lp; // ✅ b60-51
                 // ✅ b46: المخزون يتبع صاحب الختم الأحدث (لا Math.min الذي كان يُرجِع المخزون للصفر)
                 mergedProducts[i] = { ...info };
             }
@@ -4445,7 +4488,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     allTrans.sort((a, b) => new Date(b.date) - new Date(a.date));
                     const recalcDebt = allTrans.reduce((s, t) => s + _txEffect(t), 0); // ✅ b60-22: مصدرٌ واحد لأثر السطر (يشمل ret/void)
                     mergedCustomers[idx] = (function(){
-                        const base = ((lc._modified || 0) > (rc._modified || 0)) ? lc : rc; // ✅ b42: الأحdث يفوز
+                        const base = _cNewer(lc, rc) ? lc : rc; // ✅ b60-51: الإصدار ثمّ الختم
                         return { ...base, ...(_aTo ? { archTo: _aTo } : {}), transactions: allTrans, totalDebt: _money(recalcDebt) }; // ✅ b59-9 + b60-10 + b60-24: الدين = مجموع الدفتر بالضبط (السالب رصيدٌ لصالح الزبون)
                     })();
                 }
@@ -4495,7 +4538,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             if (i === undefined) { mergedProducts.push(lp); }
             else {
                 const rp = mergedProducts[i];
-                const info = ((lp._modified || 0) > (rp._modified || 0)) ? lp : rp; // ✅ b42
+                const info = _pNewer(rp, lp) ? rp : lp; // ✅ b60-51
                 mergedProducts[i] = { ...info }; // ✅ b46: المخزون يتبع الأحدث، لا Math.min
             }
         });
@@ -4517,7 +4560,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     allTrans.sort((a, b) => new Date(b.date) - new Date(a.date));
                     const recalcDebt = allTrans.reduce((s, t) => s + _txEffect(t), 0); // ✅ b60-22: مصدرٌ واحد لأثر السطر (يشمل ret/void)
                     mergedCustomers[idx] = (function(){
-                        const base = ((lc._modified || 0) > (rc._modified || 0)) ? lc : rc; // ✅ b42
+                        const base = _cNewer(lc, rc) ? lc : rc; // ✅ b60-51
                         return { ...base, ...(_aTo ? { archTo: _aTo } : {}), transactions: allTrans, totalDebt: _money(recalcDebt) }; // ✅ b59-9 + b60-10 + b60-24: الدين = مجموع الدفتر بالضبط (السالب رصيدٌ لصالح الزبون)
                     })();
                 }
@@ -4625,7 +4668,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     //  • عند الحفظ: يُرسَل فرق المخزون فقط بعمليّة increment الرسميّة؛ الخادم يجمع فروق الجهازين معاً
     //    (بيعان متزامنان لنفس المنتج ⇒ يُطرحان كلاهما — لا «الأحدث يفوز»).
     //  • المحلّيّ = آخر قيمة معروفة من السحابة + ما لم يُرسَل بعد.
-    const _STK_N = 64, _STK_KEY = 'pos_stk_known_v1';
+    const _STK_N = 64, _STK_KEY = 'pos_stk_known_v2'; // ✅ b60-51: v2 — أختام الخادم
     let _stk = {}, _stkInit = false, _stkSeenAt = 0, _stkUnsub = null, _stkBusy = false, _stkFirst = true;
     function _stkRoom(pid) { let h = 0; const s = String(pid); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 's' + (Math.abs(h) % _STK_N); }
     function _stkLoad() { try { const s = localStorage.getItem(_STK_KEY); if (s) { const o = JSON.parse(s); _stk = o.k || {}; _stkInit = !!o.i; _stkSeenAt = o.t || 0; } } catch(e) {} }
@@ -4646,7 +4689,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         try {
             const col = _db.collection('shops').doc(code).collection('stock');
             for (const r of rooms) {
-                const ds = byRoom[r], patch = { at: _serverNow() };
+                const ds = byRoom[r], patch = { at: _serverNow(), sat: _satNow() };
                 Object.keys(ds).forEach(k => { patch[k] = firebase.firestore.FieldValue.increment(ds[k]); });
                 await _withTimeout(col.doc(r).set(patch, { merge: true }), _NET_TIMEOUT_MS);
                 Object.keys(ds).forEach(k => { _stk[k] = _qty(_stk[k] + ds[k]); });
@@ -4657,7 +4700,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     function _stkApplyRoom(dd) {
         let changed = false; const idx = {}; products.forEach((p, i) => { idx[String(p.id)] = i; });
         Object.keys(dd).forEach(k => {
-            if (k === 'at') return; const r = _qty(+dd[k] || 0); const i = idx[k];
+            if (k === 'at' || k === 'sat') return; const r = _qty(+dd[k] || 0); const i = idx[k];
             if (i === undefined) { _stk[k] = r; return; }
             const p = products[i];
             const pending = _stk[k] === undefined ? 0 : _qty(_stkVal(p) - _stk[k]);
@@ -4665,7 +4708,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             if (nv !== _stkVal(p)) { p.stock = nv; changed = true; }
             _stk[k] = r;
         });
-        if (dd.at && dd.at > _stkSeenAt) _stkSeenAt = dd.at;
+        { const sm = _satMs(dd.sat); if (sm && sm > _stkSeenAt) _stkSeenAt = sm; } // ✅ b60-51
         return changed;
     }
     // أوّل تشغيل: منتجاتٌ ليست في أيّ غرفة ⇒ تُزرع بقيمتها المحلّيّة (معاملةٌ: لا تُزرع مرّتين من جهازين)
@@ -4676,7 +4719,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const ref = col.doc(r);
             await _db.runTransaction(async (tx) => {
                 const s = await tx.get(ref); const cur = s.exists ? (s.data() || {}) : {};
-                const patch = { at: _serverNow() };
+                const patch = { at: _serverNow(), sat: _satNow() };
                 missing[r].forEach(p => { const k = String(p.id); if (cur[k] === undefined) patch[k] = _stkVal(p); });
                 tx.set(ref, patch, { merge: true });
                 return Object.assign({}, cur, patch);
@@ -4689,7 +4732,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (!code || typeof _db === 'undefined') return;
         _stkFirst = true;
         let q = _db.collection('shops').doc(code).collection('stock');
-        if (_stkInit && _stkSeenAt) q = q.where('at', '>', _stkSeenAt - 10 * 60 * 1000); // ما تغيّر منذ آخر مرّة فقط
+        if (_stkInit && _stkSeenAt) q = q.where('sat', '>', new Date(_stkSeenAt - _SAT_MARGIN)); // ما تغيّر منذ آخر مرّة فقط (ختم الخادم)
         _stkUnsub = q.onSnapshot(async (qs) => {
             let changed = false;
             qs.docChanges().forEach(ch => { if (ch.type !== 'removed' && _stkApplyRoom(ch.doc.data() || {})) changed = true; });
@@ -4701,7 +4744,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 
     const _DX_SNAP_MS = 24 * 60 * 60 * 1000, _DX_SNAP_N = 2000, _DX_KEY = 'pos_dx_state_v1';
     let _dx = { c: {}, s: {}, p: {}, o: {}, del: '', n: 0, lastSnap: 0, base: 0, mine: [] };
-    const _DX_MIN_BUILD = 6050, _DX_KEEP_MS = 3 * 24 * 60 * 60 * 1000;
+    const _DX_MIN_BUILD = 6051, _DX_KEEP_MS = 3 * 24 * 60 * 60 * 1000;
     let _dxRollback = false, _dxFrozen = false;
     try { _dxRollback = /(^|[?&])rollback=1(&|$)/.test(location.search.slice(1)); } catch(e) {}
     let _dxTimer = null, _dxBusy = false, _dxUnsub = null, _dxReady = false;
@@ -4716,6 +4759,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         salesLog.forEach(x => { m.s[x.id] = 1; }); paymentLog.forEach(x => { m.p[x.id] = 1; }); _opLog.forEach(x => { m.o[x.id] = 1; });
         m.del = _dxDelSig(); return m;
     }
+    function _cNewer(a, b) { const av = a._v || 0, bv = b._v || 0; if (av !== bv) return av > bv; return (a._modified || 0) > (b._modified || 0); } // ✅ b60-51
     function _dxCollect() {
         const d = {};
         const cs = customers.filter(c => _dx.c[c.id] !== _dxHash(c));
@@ -4741,11 +4785,13 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             return;
         }
         _dxBusy = true;
+        // ✅ b60-51: زبونٌ تغيّر ⇒ إصدارٌ أعلى، لحظة الرفع فقط
+        if (c.cs.length) { c.cs.forEach(x => { x._v = (x._v || 0) + 1; }); c.d.cz = _czEncCustomers(c.cs); }
         try {
             await _withTimeout(_ensureAuthLight(), _NET_TIMEOUT_MS);
             const ref = _db.collection('shops').doc(code).collection('deltas').doc(_INSTANCE_ID + '_' + Date.now());
             const _ts = _serverNow();
-            await _withTimeout(ref.set(Object.assign({ ts: _ts, by: _INSTANCE_ID }, c.d)), _NET_TIMEOUT_MS);
+            await _withTimeout(ref.set(Object.assign({ ts: _ts, sat: _satNow(), by: _INSTANCE_ID }, c.d)), _NET_TIMEOUT_MS);
             (_dx.mine = _dx.mine || []).push([ref.id, _ts]); if (_dx.mine.length > 5000) _dx.mine = _dx.mine.slice(-5000);
             c.cs.forEach(x => { _dx.c[x.id] = _dxHash(x); }); c.s.forEach(x => { _dx.s[x.id] = 1; }); c.p.forEach(x => { _dx.p[x.id] = 1; }); c.o.forEach(x => { _dx.o[x.id] = 1; });
             if (c.d.del) _dx.del = _dxDelSig();
@@ -4831,15 +4877,19 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (!code || typeof _db === 'undefined') return;
         // كانت إعادة البناء من دفتر العمليّات تحدث عند أوّل حفظ ثقيل؛ الآن نُجريها هنا مرّة عند البدء (تُنظِّف الروابط الميتة)
         try { const r = _replayFull(_opLog, carts, floatingCards); floatingCards = r.floatingCards; carts = r.carts; linkedCustomers = r.linkedCustomers; } catch(e) {}
-        const since = Math.max(0, (_dx.base || 0) - 15 * 60 * 1000);
-        _dxUnsub = _db.collection('shops').doc(code).collection('deltas').where('ts', '>', since).onSnapshot(qs => {
-            let any = false;
+        const since = _dx.sseen ? _dx.sseen - _SAT_MARGIN : 0; // ✅ b60-51: آخر ختم خادم رأيناه
+        let _dq = _db.collection('shops').doc(code).collection('deltas'); if (since) _dq = _dq.where('sat', '>', new Date(since));
+        _dxUnsub = _dq.onSnapshot(qs => {
+            let any = false, seenMoved = false;
             if (!_dxReady) { _dxReady = true; if (_dxRollback) setTimeout(_dxDoRollback, 0); }
             qs.docChanges().forEach(ch => {
                 if (ch.type === 'removed') return;
-                const dd = ch.doc.data(); if (!dd || dd.by === _INSTANCE_ID) return;
+                const dd = ch.doc.data(); if (!dd) return;
+                { const sm = _satMs(dd.sat); if (sm && sm > (_dx.sseen || 0)) { _dx.sseen = sm; seenMoved = true; } }
+                if (dd.by === _INSTANCE_ID) return;
                 try { if (_dxApply(dd)) any = true; } catch(e) { console.warn('[b60-50] apply:', e); }
             });
+            if (seenMoved && !any) _dxPersist();
             if (any) {
                 _dxPersist();
                 try { _persistLocal(); } catch(e) {}
@@ -4849,7 +4899,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         }, () => {});
     }
 
-    function _cloudSaveDebounced() { _dxSchedule(); } // ✅ b60-50: الدفتر الصغير بدل الوثيقة كلّها
+    function _cloudSaveDebounced() { _dxSchedule(); }
+    setInterval(() => { try { _clockSync(); } catch(e) {} }, 10 * 60 * 1000); // ✅ b60-51: كلّ 10 دقائق (ساعة الجهاز قد تُغيَّر أثناء العمل)
+    window.addEventListener('online', () => { setTimeout(() => { try { _clockSync(); } catch(e) {} }, 1500); }); // ✅ b60-50: الدفتر الصغير بدل الوثيقة كلّها
 
 
     // ===== عدد الأجهزة المتصلة =====
@@ -5304,9 +5356,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             if (finalDoc.exists) {
                 const fd = finalDoc.data();
                 // ✅ b41: عايِر فرق توقيت السيرفر من الختم الخادمي إن وُجد
-                if (fd.serverTime && fd.serverTime.toMillis) {
-                    _updateServerOffset(fd.serverTime.toMillis());
-                }
+                // ✅ b60-51: لا معايرة من الوثيقة — المعايرة من _clockSync وحدها
                 // ادمج opLog المحلي مع ما في السحابة
                 _adoptOpBase(fd.opBase); // ✅ b56
                 const finalOpLog = _mergeOpLogs(_opLog, fd.opLog || []);
@@ -5389,14 +5439,14 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (_chunkListener) { try { _chunkListener(); } catch(e) {} _chunkListener = null; }
         if (!code || typeof _db === 'undefined') return;
         const _since = _chunkSince(); // ✅ b60-50
-        let _cq = _db.collection('shops').doc(code).collection('pchunks'); if (_since) _cq = _cq.where('at', '>', _since);
+        let _cq = _db.collection('shops').doc(code).collection('pchunks'); if (_since) _cq = _cq.where('sat', '>', new Date(_since));
         _chunkListener = _cq
             .onSnapshot((snap) => {
                 let changed = false;
                 snap.docChanges().forEach((ch) => {
                     if (ch.type === 'removed') return;
                     const dd = ch.doc.data();
-                    _chunkSeen(dd.at); // ✅ b60-50
+                    _chunkSeen(dd.sat); // ✅ b60-51
                     if (typeof dd.i !== 'number') return;
                     // تجاهل القطع التي رفعناها نحن للتو (نفس البصمة)
                     if (_appliedChunkSigs[dd.i] === dd.sig) return;
@@ -5419,6 +5469,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (_cloudListener) { _cloudListener(); _cloudListener = null; }
         if (!code || typeof _db === 'undefined') return;
 
+        try { _clockSync(); } catch(e) {} // ✅ b60-51
         _startChunkListener(code); // ✅ b56-2: راقب غرفة المنتجات مباشرة
         _dxStartListener(code); // ✅ b60-50
         _stkStart(code); // ✅ b60-50
@@ -5453,7 +5504,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             { const _nw = _docNeedsNewer(d); if (_nw) { _lockForNewer(_nw); return; } }
             if (!_czDecodeDoc(d)) return; // ✅ b60-19: القارئ
             // ✅ b41: عايِر فرق التوقيت من ختم السيرفر في كل تحديث
-            if (d.serverTime && d.serverTime.toMillis) { _updateServerOffset(d.serverTime.toMillis()); }
+            // ✅ b60-51: لا معايرة من وثيقةٍ قد يكون عمرها ساعات (كان يُفسد الوقت عند الفتح)
             const remoteTime    = d.savedAt ? new Date(d.savedAt).getTime() : 0;
             const remoteSavedBy = d.savedBy || '';
 
