@@ -2297,9 +2297,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-52';
-        const APP_RELEASE_DATE = '2026-12-20';
-        const APP_BUILD = 6052; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_VERSION = 'v1.5-b60-53';
+        const APP_RELEASE_DATE = '2026-12-21';
+        const APP_BUILD = 6053; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -5869,16 +5869,25 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const code = getShopCode();
         if (!code) { alert('لا يوجد محلٌّ متّصل — لا شيء لمسحه.'); return false; }
         if (typeof _db === 'undefined' || !_isOnline) { alert('⚠️ يجب أن تكون متّصلاً بالإنترنت لمسح بيانات السحابة.'); return false; }
+        _dxFrozen = true; clearTimeout(_dxTimer); // ✅ b60-53: لا ورقة تُكتب أثناء المسح
         try {
             const shopRef = _db.collection('shops').doc(code);
-            // (1) احذف كل وثائق المجموعات الفرعية من السحابة (واحدةً واحدة)
-            for (const sub of ['pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta']) { // ✅ b60-24: custmonths · b60-33: jard · b60-34: meta
+            // (1) احذف كل وثائق المجموعات الفرعية من السحابة (دفعات)
+            // ✅ b60-53: + deltas (كانت تُعيد الزبائن الممسوحين إلى أيّ جهازٍ جديد) + stock + receipts
+            for (const sub of ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts']) { // ✅ b60-24: custmonths · b60-33: jard · b60-34: meta
                 try {
-                    const snap = await shopRef.collection(sub).get();
-                    const refs = []; snap.forEach(dd => refs.push(dd.ref));
-                    for (const r of refs) { try { await r.delete(); } catch(e) {} }
+                    for (let guard = 0; guard < 500; guard++) {
+                        const snap = await shopRef.collection(sub).limit(400).get();
+                        if (snap.empty) break;
+                        const b = _db.batch(); snap.forEach(dd => b.delete(dd.ref)); await b.commit();
+                        if (snap.size < 400) break;
+                    }
                 } catch(e) { console.warn('[PAR POS] wipe ' + sub + ':', e); }
             }
+            // ✅ b60-53: صفّر حالة الأوراق والمخزون وإصدارات المنتجات (وإلّا ظنّ الجهاز أنّ القديم مرفوع)
+            _dx = { c: {}, s: {}, p: {}, o: {}, del: '', n: 0, lastSnap: 0, base: 0, mine: [], hv: 2 };
+            _stk = {}; _stkInit = false; _stkSeenAt = 0; _pv = {};
+            ['pos_dx_state_v1', 'pos_stk_known_v2', 'pos_pv_v1'].forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
             // (2) صفّر كل مصادر الاستعادة المحلية (فلا replay ولا شواهد تُحيي الموتى)
             _opLog = []; _opBase = { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} };
             _deletedCustomers = {}; _deletedProducts = {}; _deletedSales = {};
@@ -5895,11 +5904,18 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 products, customers, carts, floatingCards, salesLog: [], paymentLog: [],
                 linkedCustomers: {}, opLog: [], opBase: { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} },
                 deletedCustomers: {}, deletedProducts: {}, deletedSales: {},
-                archiveCutoff: '', archiveBoxes: 0, custArchiveBoxes: 0, savedAt: _serverNow()
+                archiveCutoff: '', archiveBoxes: 0, custArchiveBoxes: 0, savedAt: _serverNow(),
+                minBuild: _DX_MIN_BUILD // ✅ b60-53: الحارس يبقى بعد المسح (النسخ القديمة لا تكتب)
             };
             await shopRef.set(cleanPayload);
+            // ✅ b60-53: الوثيقة النظيفة = صورة ⇒ علّم كلّ شيء «مرفوعاً»، ثمّ ازرع المخزون من جديد
+            Object.assign(_dx, _dxCapture()); _dx.lastSnap = _serverNow(); _dx.base = _dx.lastSnap; _dxPersist();
+            _dxFrozen = false;
+            try { _stkStart(code); } catch(e) {}
+            try { _dxStartListener(code); } catch(e) {}
             return true;
         } catch(e) {
+            _dxFrozen = false;
             console.error('[PAR POS] wipe error:', e);
             alert('حدث خطأٌ أثناء المسح — قد لا يكون اكتمل. تأكّد من الاتصال وأعد المحاولة.');
             return false;
