@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
 <!--
-  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-1)
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-3)
+  • a2-3: الإفراغ يكتب وثيقة نظيفة + ختم إفراغ (wipeId, minBuild 6054) بدل الحذف — لا تعود البيانات من الأجهزة.
   • إنشاء المحلّ في اتّصالٍ ثانٍ: لا تخرج اللوحة من حساب المشرف أبداً (كان يفشل بصمت).
   • حذفٌ كامل لكلّ مجموعات المحلّ + حساب دخوله · إفراغ المحلّ التجريبيّ فقط.
   • فحص صحّة المحلّ (قراءة فقط) · نسخة سحابيّة كاملة مقسّمة + تنزيلها ملفّاً.
@@ -509,14 +510,60 @@ async function purgeShopData(code, say) {
     if ((await shop.get()).exists) left.push('الوثيقة الرئيسيّة');
     return { counts, left };
 }
+// ✅ a2-3: إفراغٌ بختم (مثل زرّ المسح في البرنامج b60-54) بدل حذف الوثيقة الرئيسيّة.
+//   الحذف كان يجعل أيّ جهازٍ يحمل البيانات القديمة يظنّ أنّه «أوّل حفظ» فيرفعها كلّها من جديد.
+//   الآن: وثيقة نظيفة (نفس افتراضيّ البرنامج) + wipeId + minBuild 6054 ⇒
+//   الأجهزة b60-54+ تمسح نفسها (مفتوحة أو مغلقة)، والأقدم تُقفل فلا ترفع شيئاً.
+const WIPE_MIN_BUILD = 6054;
+function cleanShopDoc(wid) {
+    const now = Date.now();
+    return {
+        products: [
+            { id: "P0000001", barcode: "111", name: "قهوة",    price: 5,   wholesalePrice: 4,   productType: "unit",   costPrice: 3,   stock: 50,  minStock: 10 },
+            { id: "P0000002", barcode: "222", name: "حليب",    price: 3.5, wholesalePrice: 3,   productType: "unit",   costPrice: 2.5, stock: 30,  minStock: 5  },
+            { id: "P0000003", barcode: "333", name: "سكر",     price: 2,   wholesalePrice: 1.7, productType: "weight", costPrice: 1.5, stock: 100, minStock: 20 },
+            { id: "P0000004", barcode: "444", name: "شاي",     price: 4,   wholesalePrice: 3.5, productType: "unit",   costPrice: 3,   stock: 25,  minStock: 5  },
+            { id: "P0000005", barcode: "555", name: "بسكويت", price: 6,   wholesalePrice: 5,   productType: "unit",   costPrice: 4,   stock: 40,  minStock: 10 }
+        ],
+        customers: [
+            { id: "CL0001", name: "أحمد",  phone: "0501234567", customerType: "retail",    transactions: [], totalDebt: 0 },
+            { id: "CL0002", name: "مريم",  phone: "0507654321", customerType: "retail",    transactions: [], totalDebt: 0 },
+            { id: "CL0003", name: "محمد",  phone: "0512345678", customerType: "wholesale", transactions: [], totalDebt: 0 }
+        ],
+        carts: [ { id: "cart1", name: "سلة رئيسية", items: [] }, { id: "cart2", name: "سلة عروض", items: [] } ],
+        floatingCards: [], salesLog: [], paymentLog: [],
+        linkedCustomers: {}, opLog: [], opBase: { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} },
+        deletedCustomers: {}, deletedProducts: {}, deletedSales: {},
+        archiveCutoff: '', archiveBoxes: 0, custArchiveBoxes: 0, savedAt: now,
+        minBuild: WIPE_MIN_BUILD, wipeId: wid, wipedAt: now
+    };
+}
+async function wipeShopStamped(code, say) {
+    const shop = _db.collection('shops').doc(code), counts = {};
+    // (1) امسح كلّ الغرف — الوثيقة الرئيسيّة تبقى حتّى يُكتب فوقها النظيف
+    for (const sub of SHOP_SUBS) counts[sub] = await deleteCol(shop.collection(sub), say, sub);
+    // (2) اكتب النظيف + الختم (استبدالٌ كامل بـ set)
+    say('⏳ كتابة الوثيقة النظيفة وختم الإفراغ…');
+    const wid = 'adm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await shop.set(cleanShopDoc(wid));
+    // (3) أوراقٌ قد يكون جهازٌ مفتوح كتبها أثناء المسح ⇒ تُمسح (وإلّا أحيت زبائن قدامى في جهازٍ جديد)
+    const late = await deleteCol(shop.collection('deltas'), say, 'deltas');
+    if (late) counts.deltas = (counts.deltas || 0) + late;
+    // (4) تحقّق
+    const left = [];
+    for (const sub of SHOP_SUBS) { if (sub === 'devices') continue; const s = await shop.collection(sub).limit(1).get(); if (!s.empty) left.push(sub); }
+    const d = await shop.get();
+    if (!d.exists || d.data().wipeId !== wid) left.push('ختم الإفراغ');
+    return { counts, left };
+}
 function countsText(c) { return Object.keys(c).filter(k => c[k]).map(k => k + ' ' + c[k]).join(' · ') || 'لا شيء'; }
 function askWipe(id) {
     const s = byId(id); if (!s) return;
     if (s.kind !== 'test') { toast('الإفراغ للمحلّات التجريبيّة فقط', true); return; }
-    askDanger(s, '🧹 إفراغ المحلّ التجريبيّ', 'تُمسح <b>كلّ بيانات</b> «' + esc(s.name) + '» من السحابة: الزبائن والمنتجات والمبيعات والأوراق والمخزون والأجهزة. تبقى الرخصة والشفرة كما هي.<br>⚠️ لا رجعة فيه. والأجهزة المفتوحة على هذا المحلّ قد تعيد رفع ما عندها — أغلقها وامسح ذاكرتها أوّلاً.',
+    askDanger(s, '🧹 إفراغ المحلّ التجريبيّ', 'تُمسح <b>كلّ بيانات</b> «' + esc(s.name) + '» من السحابة: الزبائن والمنتجات والمبيعات والأوراق والمخزون والأجهزة. تبقى الرخصة والشفرة كما هي، ويعود المحلّ إلى البيانات الافتراضيّة.<br>⚠️ لا رجعة فيه. الأجهزة على b60-54 أو أحدث تمسح نفسها تلقائيّاً، والأقدم تُطلب منها الترقية.',
         'إفراغ نهائيّ', async (s2, say) => {
             if (s2.kind !== 'test') throw new Error('ليس محلّاً تجريبيّاً');
-            const r = await purgeShopData(s2.code || s2.id, say);
+            const r = await wipeShopStamped(s2.code || s2.id, say); // ✅ a2-3: بختمٍ لا بحذف
             await _db.collection('licenses').doc(s2.id).update({ lastHealth: firebase.firestore.FieldValue.delete() });
             return (r.left.length ? '⚠️ بقي: ' + r.left.join('، ') : '✅ أُفرغ المحلّ') + ' — حُذف: ' + countsText(r.counts);
         });

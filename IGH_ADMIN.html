@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
+<!--
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-3)
+  • a2-3: الإفراغ يكتب وثيقة نظيفة + ختم إفراغ (wipeId, minBuild 6054) بدل الحذف — لا تعود البيانات من الأجهزة.
+  • إنشاء المحلّ في اتّصالٍ ثانٍ: لا تخرج اللوحة من حساب المشرف أبداً (كان يفشل بصمت).
+  • حذفٌ كامل لكلّ مجموعات المحلّ + حساب دخوله · إفراغ المحلّ التجريبيّ فقط.
+  • فحص صحّة المحلّ (قراءة فقط) · نسخة سحابيّة كاملة مقسّمة + تنزيلها ملفّاً.
+  • الشفرات مخفيّة افتراضيّاً، ولا تُطبع.
+-->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -19,340 +27,807 @@
     firebase.initializeApp(_firebaseConfig);
     const _db = firebase.firestore();
     const _auth = firebase.auth();
+    // ✅ a2-1: اتّصالٌ ثانٍ لإنشاء حسابات المحلّات وحذفها — لا يمسّ دخول المشرف
+    const _app2 = firebase.initializeApp(_firebaseConfig, 'shopAccounts');
+    const _auth2 = _app2.auth();
+    try { _auth2.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch(e) {}
 </script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; min-height: 100vh; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #0E171B; color: #F1F7FB; font-family: 'Segoe UI', Tahoma, sans-serif; direction: rtl; min-height: 100vh; }
+button, input, select { font-family: inherit; }
 
-/* شاشة كلمة المرور */
-#loginScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 9999; }
-.login-card { background: #1e293b; border-radius: 24px; padding: 40px; width: 340px; text-align: center; border: 1px solid #334155; }
-.login-logo { font-size: 32px; font-weight: bold; color: #3b82f6; margin-bottom: 8px; }
-.login-sub { font-size: 13px; color: #64748b; margin-bottom: 32px; }
-.login-input { width: 100%; padding: 12px 16px; border-radius: 20px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 18px; text-align: center; letter-spacing: 4px; margin-bottom: 12px; outline: none; }
-.login-input:focus { border-color: #3b82f6; }
-.login-btn { width: 100%; padding: 12px; border-radius: 20px; border: none; background: #3b82f6; color: white; font-size: 14px; cursor: pointer; font-weight: 500; }
-.login-btn:hover { background: #2563eb; }
-.login-error { color: #ef4444; font-size: 12px; margin-top: 8px; min-height: 18px; }
+/* الدخول */
+#loginScreen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #0E171B; z-index: 50; }
+.lcard { width: 380px; max-width: 94vw; background: #131F24; border: 2px solid #37464F; box-shadow: 0 6px 0 #37464F; border-radius: 28px; padding: 24px; text-align: center; }
+.lcard .lg { font-weight: 900; font-size: 28px; color: #58CC02; }
+.lcard .sub { color: #AFBEC6; font-weight: 800; margin: 4px 0 18px; }
+.inp { width: 100%; background: #0E171B; border: 2px solid #37464F; border-radius: 14px; padding: 10px 14px; color: #F1F7FB; font-size: 15px; font-weight: 700; outline: none; }
+.inp:focus { border-color: #1CB0F6; }
+.lcard .inp { margin-bottom: 10px; text-align: center; }
+.err { color: #FF7878; font-weight: 800; font-size: 13px; min-height: 18px; margin-top: 8px; }
 
-/* لوحة الإدارة */
-#adminPanel { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
-.admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #1e293b; }
-.admin-logo { font-size: 20px; font-weight: bold; color: #3b82f6; }
-.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
-.stat-card { background: #1e293b; border-radius: 16px; padding: 16px; text-align: center; border: 1px solid #334155; }
-.stat-num { font-size: 28px; font-weight: bold; color: #3b82f6; }
-.stat-label { font-size: 12px; color: #64748b; margin-top: 4px; }
-.section-title { font-size: 14px; font-weight: 500; color: #94a3b8; margin-bottom: 12px; }
+/* أزرار وعناصر */
+.btn { border-radius: 14px; border: 2px solid #37464F; box-shadow: 0 4px 0 #37464F; background: #131F24; color: #F1F7FB; font-weight: 800; font-size: 14px; padding: 7px 14px; cursor: pointer; }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #37464F; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.g { background: #58CC02; border-color: #58CC02; box-shadow: 0 4px 0 #46A302; color: #fff; }
+.btn.b { background: #1CB0F6; border-color: #1CB0F6; box-shadow: 0 4px 0 #1899D6; color: #fff; }
+.btn.s { padding: 4px 10px; font-size: 12.5px; border-radius: 11px; box-shadow: 0 3px 0 #37464F; }
+.btn.r { color: #FF7878; } .btn.o { color: #FFC800; } .btn.p { color: #CE82FF; }
+.btn.rf { background: #FF4B4B; border-color: #FF4B4B; box-shadow: 0 4px 0 #D33131; color: #fff; }
+.pill { background: #202F36; border: 2px solid #37464F; border-radius: 12px; padding: 4px 12px; font-size: 13px; font-weight: 800; color: #AFBEC6; white-space: nowrap; }
+.pill.ok { background: #1d3a12; border-color: #2f5d18; color: #79D634; }
 
-/* إنشاء رمز جديد */
-.new-shop-card { background: #1e293b; border-radius: 20px; padding: 20px; margin-bottom: 24px; border: 1px solid #334155; }
-.new-shop-form { display: flex; gap: 10px; flex-wrap: wrap; }
-.new-shop-form input { flex: 1; min-width: 180px; padding: 10px 16px; border-radius: 20px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 13px; outline: none; }
-.new-shop-form input:focus { border-color: #3b82f6; }
-.btn-primary { padding: 10px 20px; border-radius: 20px; border: none; background: #3b82f6; color: white; font-size: 13px; cursor: pointer; font-weight: 500; white-space: nowrap; }
-.btn-primary:hover { background: #2563eb; }
-.btn-danger { padding: 6px 12px; border-radius: 20px; border: none; background: #b91c1c; color: white; font-size: 11px; cursor: pointer; }
-.btn-warning { padding: 6px 12px; border-radius: 20px; border: none; background: #d97706; color: white; font-size: 11px; cursor: pointer; }
-.btn-success { padding: 6px 12px; border-radius: 20px; border: none; background: #15803d; color: white; font-size: 11px; cursor: pointer; }
+#adminPanel { display: none; padding: 12px 20px 20px; max-width: 1400px; margin: 0 auto; }
+.top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.logo { font-weight: 900; font-size: 24px; color: #58CC02; }
+.logo small { color: #AFBEC6; font-size: 15px; font-weight: 800; }
+.sp { flex: 1; }
+@media (max-width: 1320px) { .logo small { display: none; } .top .btn { padding: 7px 10px; } }
 
-/* جدول المحلات */
-.shops-table { background: #1e293b; border-radius: 20px; overflow: hidden; border: 1px solid #334155; }
-.shop-row { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr auto; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #0f172a; align-items: center; font-size: 13px; }
-.shop-row:last-child { border-bottom: none; }
-.shop-row.header { background: #0f172a; font-size: 11px; color: #64748b; font-weight: 500; padding: 10px 16px; }
-.shop-code { font-family: monospace; font-size: 13px; color: #60a5fa; letter-spacing: 1px; cursor: pointer; }
-.shop-code:hover { color: #93c5fd; }
-.shop-name { color: #e2e8f0; }
-.badge-active { background: #14532d; color: #4ade80; padding: 2px 10px; border-radius: 20px; font-size: 11px; }
-.badge-inactive { background: #450a0a; color: #f87171; padding: 2px 10px; border-radius: 20px; font-size: 11px; }
-.badge-never { background: #1e293b; color: #64748b; padding: 2px 10px; border-radius: 20px; font-size: 11px; border: 1px solid #334155; }
-.shop-actions { display: flex; gap: 6px; }
-.copy-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #16a34a; color: white; padding: 10px 24px; border-radius: 20px; font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
-.copy-toast.show { opacity: 1; }
-.logout-btn { background: #334155; border: none; color: #94a3b8; padding: 8px 16px; border-radius: 20px; font-size: 12px; cursor: pointer; }
-.duration-select { padding: 6px 12px; border-radius: 20px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 12px; outline: none; }
+.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+.st { background: #131F24; border: 2px solid #37464F; box-shadow: 0 4px 0 #37464F; border-radius: 18px; padding: 8px 14px; }
+.st b { display: block; font-size: 26px; font-weight: 900; }
+.st span { font-size: 12.5px; color: #AFBEC6; font-weight: 800; }
+.st.g b { color: #58CC02; } .st.y b { color: #FFC800; } .st.b b { color: #1CB0F6; } .st.p b { color: #CE82FF; } .st.r b { color: #FF7878; }
+
+.alerts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.al { flex: 1; min-width: 280px; display: flex; align-items: center; gap: 8px; border-radius: 14px; padding: 7px 12px; font-size: 13px; font-weight: 800; border: 2px solid; }
+.al.y { background: #2e2a10; border-color: #6b5a10; color: #FFD84D; }
+.al.r { background: #33171a; border-color: #6e2a30; color: #FF9A9A; }
+.al .btn { margin-inline-start: auto; }
+
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { border-radius: 20px; padding: 4px 14px; font-size: 13px; font-weight: 800; background: #202F36; border: 2px solid #37464F; color: #AFBEC6; cursor: pointer; }
+.chip.on { background: #1CB0F6; border-color: #1CB0F6; color: #fff; }
+.search { margin-inline-start: auto; width: 300px; max-width: 100%; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; margin-top: 12px; }
+.card { background: #131F24; border: 2px solid #37464F; box-shadow: 0 5px 0 #37464F; border-radius: 20px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.card.test { border-style: dashed; }
+.ch { display: flex; align-items: center; gap: 8px; }
+.nm { font-size: 17px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 900; border-radius: 8px; padding: 1px 8px; white-space: nowrap; }
+.tag.real { background: #1d3a12; color: #79D634; } .tag.tst { background: #2a1d3a; color: #CE82FF; } .tag.off { background: #33171a; color: #FF7878; }
+.dot { width: 10px; height: 10px; border-radius: 50%; margin-inline-start: auto; flex: none; }
+.dot.on { background: #58CC02; box-shadow: 0 0 8px #58CC02; } .dot.idle { background: #FFC800; } .dot.dead { background: #4b5a62; }
+.code { display: flex; align-items: center; gap: 6px; font-family: Consolas, monospace; font-size: 13px; color: #AFBEC6; background: #0E171B; border-radius: 10px; padding: 3px 8px; }
+.code .lk { font-family: 'Segoe UI'; margin-inline-start: auto; color: #6F838C; cursor: pointer; font-weight: 700; }
+.code .lk:hover { color: #1CB0F6; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 12.5px; font-weight: 700; color: #AFBEC6; }
+.rows b { color: #F1F7FB; font-weight: 800; }
+.hl { font-size: 12px; font-weight: 800; border-radius: 10px; padding: 3px 8px; }
+.hl.ok { background: #1d3a12; color: #79D634; } .hl.bad { background: #33171a; color: #FF9A9A; } .hl.none { background: #202F36; color: #8B9BA3; }
+.meter { height: 7px; background: #202F36; border-radius: 6px; overflow: hidden; margin-top: 3px; }
+.meter div { height: 100%; border-radius: 6px; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.empty { padding: 30px; text-align: center; color: #8B9BA3; font-weight: 800; }
+
+/* النوافذ */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+.modal.show { display: flex; }
+.mbox { width: 560px; max-width: 100%; max-height: 92vh; overflow: auto; background: #131F24; border: 2px solid #37464F; box-shadow: 0 6px 0 #37464F; border-radius: 24px; padding: 18px; }
+.mbox h3 { margin: 0 0 12px; font-size: 19px; font-weight: 900; }
+.mrow { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+.mrow label { font-weight: 800; color: #AFBEC6; font-size: 13px; min-width: 90px; }
+.mrow .inp, .mrow select { flex: 1; }
+select.inp { padding: 8px 10px; }
+.mfoot { display: flex; gap: 8px; justify-content: flex-start; margin-top: 14px; }
+.note { font-size: 12.5px; color: #8B9BA3; font-weight: 700; line-height: 1.7; }
+.warn { background: #33171a; border: 2px solid #6e2a30; color: #FF9A9A; border-radius: 14px; padding: 10px 12px; font-weight: 800; font-size: 13px; line-height: 1.7; }
+.rep { font-size: 13px; font-weight: 700; line-height: 1.9; }
+.rep .sec { margin-top: 10px; font-weight: 900; color: #F1F7FB; }
+.rep .ok { color: #79D634; } .rep .bad { color: #FF9A9A; } .rep .mut { color: #8B9BA3; }
+.rep table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.rep td { padding: 2px 6px; border-bottom: 1px solid #202F36; }
+.prog { font-weight: 800; color: #1CB0F6; font-size: 13px; min-height: 18px; }
+
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #58CC02; color: #fff; padding: 9px 22px; border-radius: 16px; font-weight: 800; font-size: 14px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 60; }
+.toast.show { opacity: 1; } .toast.bad { background: #FF4B4B; }
 </style>
 </head>
 <body>
 
-<!-- شاشة كلمة المرور -->
 <div id="loginScreen">
-    <div class="login-card">
-        <div class="login-logo">IGH-SOFT</div>
-        <div class="login-sub">لوحة إدارة المحلات</div>
-        <input type="email" id="adminEmail" class="login-input" placeholder="البريد الإلكتروني" autocomplete="off" style="letter-spacing:0;">
-        <input type="password" id="adminPassword" class="login-input" placeholder="••••••••" maxlength="30" autocomplete="off">
-        <button class="login-btn" onclick="checkPassword()">دخول ←</button>
-        <div class="login-error" id="loginError"></div>
+    <div class="lcard">
+        <div class="lg">🛠️ IGH-SOFT</div>
+        <div class="sub">لوحة إدارة PAR POS</div>
+        <input type="email" id="adminEmail" class="inp" placeholder="البريد الإلكتروني" autocomplete="off">
+        <input type="password" id="adminPassword" class="inp" placeholder="كلمة المرور" autocomplete="off">
+        <button class="btn g" style="width:100%" onclick="doLogin()">دخول</button>
+        <div class="err" id="loginError"></div>
     </div>
 </div>
 
-<!-- لوحة الإدارة -->
 <div id="adminPanel">
-    <div class="admin-header">
-        <div class="admin-logo">IGH-SOFT — لوحة الإدارة</div>
-        <button class="logout-btn" onclick="logout()">خروج</button>
+    <div class="top">
+        <div class="logo">🛠️ IGH-SOFT <small>لوحة الإدارة · PAR POS</small></div>
+        <span class="pill ok" id="netPill">☁️ متّصل</span>
+        <span class="pill" id="adminPill">🔐 المشرف</span>
+        <div class="sp"></div>
+        <button class="btn" onclick="loadShops()">🔄 تحديث</button>
+        <button class="btn g" onclick="openCreate()">＋ محلّ جديد</button>
+        <button class="btn r" onclick="logout()">خروج</button>
     </div>
 
-    <!-- إحصاءات -->
-    <div class="admin-stats">
-        <div class="stat-card">
-            <div class="stat-num" id="totalShops">0</div>
-            <div class="stat-label">إجمالي المحلات</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="activeShops">0</div>
-            <div class="stat-label">محلات نشطة</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="expiredShops">0</div>
-            <div class="stat-label">منتهية الصلاحية</div>
-        </div>
+    <div class="stats">
+        <div class="st g"><b id="stReal">0</b><span>محلّات حقيقيّة نشطة</span></div>
+        <div class="st p"><b id="stTest">0</b><span>محلّات تجريبيّة</span></div>
+        <div class="st y"><b id="stExp">0</b><span>رخصة تنتهي خلال 7 أيّام</span></div>
+        <div class="st b"><b id="stNow">0</b><span>نشطة في آخر 15 دقيقة</span></div>
+        <div class="st r"><b id="stGone">0</b><span>لم تتّصل منذ 3 أيّام</span></div>
     </div>
 
-    <!-- إنشاء رمز جديد -->
-    <div class="new-shop-card">
-        <div class="section-title">إنشاء محل جديد</div>
-        <div class="new-shop-form">
-            <input type="text" id="newShopName" placeholder="اسم التاجر أو المحل">
-            <select class="duration-select" id="newShopDuration">
-                <option value="30">شهر واحد</option>
-                <option value="90">3 أشهر</option>
-                <option value="180">6 أشهر</option>
-                <option value="365">سنة كاملة</option>
-                <option value="0">بدون انتهاء</option>
-            </select>
-            <button class="btn-primary" onclick="createShop()">+ إنشاء رمز</button>
-        </div>
+    <div class="alerts" id="alerts"></div>
+
+    <div class="bar">
+        <span class="chip on" data-f="all" onclick="setFilter('all')">الكلّ <span id="fAll">0</span></span>
+        <span class="chip" data-f="real" onclick="setFilter('real')">حقيقيّة <span id="fReal">0</span></span>
+        <span class="chip" data-f="test" onclick="setFilter('test')">تجريبيّة <span id="fTest">0</span></span>
+        <span class="chip" data-f="off" onclick="setFilter('off')">موقوفة / منتهية <span id="fOff">0</span></span>
+        <input class="inp search" id="search" placeholder="🔍 ابحث باسم المحلّ…" oninput="render()">
     </div>
 
-    <!-- جدول المحلات -->
-    <div class="section-title">المحلات المسجلة</div>
-    <div class="shops-table">
-        <div class="shop-row header">
-            <span>اسم المحل</span>
-            <span>الرمز</span>
-            <span>الصلاحية</span>
-            <span>آخر دخول</span>
-            <span>إجراءات</span>
-        </div>
-        <div id="shopsList"></div>
-    </div>
+    <div class="grid" id="grid"><div class="empty">⏳ جارٍ التحميل…</div></div>
 </div>
 
-<div class="copy-toast" id="copyToast">✅ تم نسخ الرمز</div>
+<!-- إنشاء محلّ -->
+<div class="modal" id="mCreate"><div class="mbox">
+    <h3>＋ محلّ جديد</h3>
+    <div class="mrow"><label>اسم المحلّ</label><input class="inp" id="cName" placeholder="اسم التاجر أو المحلّ"></div>
+    <div class="mrow"><label>النوع</label>
+        <select class="inp" id="cKind"><option value="real">حقيقيّ (تاجر)</option><option value="test">تجريبيّ (للاختبار)</option></select></div>
+    <div class="mrow"><label>المدّة</label>
+        <select class="inp" id="cDays"><option value="30">شهر واحد</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة كاملة</option><option value="0">بدون انتهاء</option></select></div>
+    <div class="prog" id="cProg"></div>
+    <div class="mfoot"><button class="btn g" id="cGo" onclick="createShop()">إنشاء</button><button class="btn" onclick="closeM('mCreate')">إلغاء</button></div>
+</div></div>
+
+<!-- تجديد -->
+<div class="modal" id="mRenew"><div class="mbox">
+    <h3>⏳ تجديد الرخصة · <span id="rName"></span></h3>
+    <div class="mrow"><label>المدّة من اليوم</label>
+        <select class="inp" id="rDays"><option value="30">شهر واحد</option><option value="90">3 أشهر</option><option value="180">6 أشهر</option><option value="365">سنة كاملة</option><option value="0">بدون انتهاء</option></select></div>
+    <div class="mfoot"><button class="btn g" onclick="doRenew()">تجديد</button><button class="btn" onclick="closeM('mRenew')">إلغاء</button></div>
+</div></div>
+
+<!-- تأكيد خطير -->
+<div class="modal" id="mDanger"><div class="mbox">
+    <h3 id="dTitle"></h3>
+    <div class="warn" id="dText"></div>
+    <div class="mrow" style="margin-top:12px"><label>اكتب اسم المحلّ</label><input class="inp" id="dType" autocomplete="off" oninput="dCheck()"></div>
+    <div class="note">الزرّ لا يعمل حتّى يطابق الاسم تماماً.</div>
+    <div class="prog" id="dProg"></div>
+    <div class="mfoot"><button class="btn rf" id="dGo" disabled onclick="dRun()">تنفيذ</button><button class="btn" id="dCancel" onclick="closeM('mDanger')">إلغاء</button></div>
+</div></div>
+
+<!-- تقرير الصحّة -->
+<div class="modal" id="mHealth"><div class="mbox" style="width:720px">
+    <h3>🩺 فحص الصحّة · <span id="hName"></span></h3>
+    <div class="prog" id="hProg"></div>
+    <div class="rep" id="hRep"></div>
+    <div class="mfoot"><button class="btn" onclick="closeM('mHealth')">إغلاق</button></div>
+</div></div>
+
+<!-- النسخ السحابيّة -->
+<div class="modal" id="mBackup"><div class="mbox" style="width:640px">
+    <h3>📦 النسخ السحابيّة · <span id="bName"></span></h3>
+    <div class="note">صورةٌ كاملة لبيانات المحلّ في السحابة (الوثيقة الرئيسيّة وكلّ غرفها) تُحفظ في مكانٍ منفصل. لا تُغيّر شيئاً في المحلّ. الاسترجاع غير متاح في هذه النسخة؛ يمكن تنزيل الصورة ملفّاً.</div>
+    <div class="mrow" style="margin-top:10px"><button class="btn g" id="bGo" onclick="doBackup()">📦 احفظ صورة الآن</button></div>
+    <div class="prog" id="bProg"></div>
+    <div class="rep" id="bList"></div>
+    <div class="mfoot"><button class="btn" onclick="closeM('mBackup')">إغلاق</button></div>
+</div></div>
+
+<!-- تأكيد بسيط -->
+<div class="modal" id="mAsk"><div class="mbox" style="width:440px">
+    <h3 id="aTitle"></h3>
+    <div class="note" id="aText" style="font-size:14px;color:#AFBEC6"></div>
+    <div class="mfoot"><button class="btn rf" id="aGo" onclick="askGo()"></button><button class="btn" onclick="closeM('mAsk')">إلغاء</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-    _auth.onAuthStateChanged((user) => {
-        if (user) {
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('adminPanel').style.display = 'block';
-            loadShops();
-        } else {
-            document.getElementById('loginScreen').style.display = 'flex';
-            document.getElementById('adminPanel').style.display = 'none';
-        }
+// ================= أدوات =================
+const SHOP_SUBS = ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts']; // كلّ غرف المحلّ المعروفة
+const DAY = 86400000;
+let _shops = [], _filter = 'all', _cur = null, _dAction = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg, bad) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.toggle('bad', !!bad); t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
+function openM(id) { document.getElementById(id).classList.add('show'); }
+function closeM(id) { document.getElementById(id).classList.remove('show'); }
+function ms(x) { if (!x) return 0; if (typeof x === 'number') return x; if (x.toMillis) return x.toMillis(); const t = Date.parse(String(x)); return isNaN(t) ? 0 : t; }
+function ago(t) {
+    if (!t) return 'أبداً';
+    const d = Date.now() - t; if (d < 0) return 'الآن';
+    const m = Math.floor(d / 60000); if (m < 1) return 'الآن'; if (m < 60) return 'قبل ' + m + ' دقيقة';
+    const h = Math.floor(m / 60); if (h < 24) return 'قبل ' + h + ' ساعة';
+    return 'قبل ' + Math.floor(h / 24) + ' يوم';
+}
+function daysLeft(iso) { return Math.ceil((new Date(iso) - new Date()) / DAY); }
+function kb(n) { return (n / 1024).toFixed(1) + ' KB'; }
+function bytesOf(o) { try { return new Blob([JSON.stringify(o)]).size; } catch(e) { return 0; } }
+function shopEmail(code) { return 'shop_' + code.toLowerCase() + '@igh-pos.app'; }
+function shopPwd(code) { return 'IGH_' + code + '_pos2026'; } // ⚠️ مشتقّة من الشفرة — تُعالَج في إصلاح الأمن
+function maskCode(c) { return String(c).slice(0, 4) + '•••• ••••'; }
+function errMsg(e) {
+    const c = e && (e.code || '');
+    if (c === 'permission-denied' || c === 'firestore/permission-denied') return 'رفضته قواعد الأمان في Firebase (permission-denied)';
+    if (c === 'unavailable') return 'لا اتّصال بالخادم';
+    return (e && (e.message || e.code)) || String(e);
+}
+
+// ================= الدخول =================
+_auth.onAuthStateChanged(user => {
+    document.getElementById('loginScreen').style.display = user ? 'none' : 'flex';
+    document.getElementById('adminPanel').style.display = user ? 'block' : 'none';
+    if (user) {
+        const em = user.email || ''; const i = em.indexOf('@');
+        document.getElementById('adminPill').textContent = '🔐 المشرف · ' + (i > 1 ? em[0] + '•••' + em.slice(i) : '•••');
+        loadShops();
+    }
+});
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('adminEmail').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('adminPassword').focus(); });
+    document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+window.addEventListener('online', () => { const p = document.getElementById('netPill'); p.className = 'pill ok'; p.textContent = '☁️ متّصل'; });
+window.addEventListener('offline', () => { const p = document.getElementById('netPill'); p.className = 'pill'; p.textContent = '📴 غير متّصل'; });
+
+async function doLogin() {
+    const email = document.getElementById('adminEmail').value.trim();
+    const pwdEl = document.getElementById('adminPassword');
+    const err = document.getElementById('loginError');
+    if (!email || !pwdEl.value) { err.textContent = '⚠️ أدخل البريد الإلكتروني وكلمة المرور'; return; }
+    err.textContent = '⏳ جارٍ الدخول…';
+    try { await _auth.signInWithEmailAndPassword(email, pwdEl.value); err.textContent = ''; }
+    catch(e) { err.textContent = '❌ البريد أو كلمة المرور غير صحيحة'; }
+    pwdEl.value = ''; // لا تُحفظ كلمة المرور في أيّ مكان
+}
+function logout() { _auth.signOut(); }
+
+// ================= تحميل المحلّات =================
+async function loadShops() {
+    if (!_auth.currentUser) return;
+    try {
+        const snap = await _db.collection('licenses').orderBy('createdAt', 'desc').get();
+        const list = []; snap.forEach(doc => list.push(Object.assign({ id: doc.id }, doc.data())));
+        // الأجهزة لكلّ محلّ (خفيفة): العدد وآخر ظهور
+        await Promise.all(list.map(async s => {
+            s._dev = 0; s._devSeen = 0;
+            try {
+                const ds = await _db.collection('shops').doc(s.code || s.id).collection('devices').get();
+                s._dev = ds.size; ds.forEach(d => { const t = ms(d.data().lastSeen); if (t > s._devSeen) s._devSeen = t; });
+            } catch(e) { s._devErr = errMsg(e); }
+            s._seen = Math.max(ms(s.lastSeen), s._devSeen);
+        }));
+        _shops = list;
+        render();
+    } catch(e) {
+        document.getElementById('grid').innerHTML = '<div class="empty" style="color:#FF9A9A">❌ تعذّر تحميل المحلّات — ' + esc(errMsg(e)) + '</div>';
+    }
+}
+function shopState(s) {
+    const expired = s.expiresAt && new Date(s.expiresAt) < new Date();
+    return { expired, active: s.active && !expired, test: s.kind === 'test' };
+}
+function setFilter(f) { _filter = f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === f)); render(); }
+
+function render() {
+    const now = Date.now();
+    let real = 0, test = 0, exp = 0, act = 0, gone = 0, off = 0;
+    const alerts = [];
+    _shops.forEach(s => {
+        const st = shopState(s);
+        if (st.test) test++; else if (st.active) real++;
+        if (!st.active) off++;
+        if (st.active && s.expiresAt && daysLeft(s.expiresAt) <= 7) { exp++; alerts.push('<div class="al y">⏳ رخصة «' + esc(s.name) + '» تنتهي بعد ' + daysLeft(s.expiresAt) + ' يوم <button class="btn s o" onclick="openRenew(\'' + esc(s.id) + '\')">تجديد</button></div>'); }
+        if (s._seen && now - s._seen < 15 * 60000) act++;
+        if (!st.test && st.active && s._seen && now - s._seen > 3 * DAY) { gone++; alerts.push('<div class="al r">📴 «' + esc(s.name) + '» لم يتّصل ' + ago(s._seen) + '</div>'); }
     });
+    document.getElementById('stReal').textContent = real;
+    document.getElementById('stTest').textContent = test;
+    document.getElementById('stExp').textContent = exp;
+    document.getElementById('stNow').textContent = act;
+    document.getElementById('stGone').textContent = gone;
+    document.getElementById('alerts').innerHTML = alerts.join('');
+    document.getElementById('fAll').textContent = _shops.length;
+    document.getElementById('fReal').textContent = _shops.filter(s => !shopState(s).test).length;
+    document.getElementById('fTest').textContent = test;
+    document.getElementById('fOff').textContent = off;
 
-    document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('adminEmail').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('adminPassword').focus(); });
-        document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+    const q = document.getElementById('search').value.trim();
+    const shown = _shops.filter(s => {
+        const st = shopState(s);
+        if (_filter === 'real' && st.test) return false;
+        if (_filter === 'test' && !st.test) return false;
+        if (_filter === 'off' && st.active) return false;
+        if (q && !String(s.name || '').includes(q)) return false;
+        return true;
     });
+    document.getElementById('grid').innerHTML = shown.length ? shown.map(card).join('') : '<div class="empty">لا توجد محلّات هنا</div>';
+}
 
-    let _adminEmail = '', _adminPwd = '';
+function card(s) {
+    const st = shopState(s), id = esc(s.id), now = Date.now();
+    const dot = !s._seen ? 'dead' : (now - s._seen < 15 * 60000 ? 'on' : (now - s._seen < 3 * DAY ? 'idle' : 'dead'));
+    const lic = !s.expiresAt ? '♾️ دائمة' : (st.expired ? '<span style="color:#FF7878">منتهية</span>' : (daysLeft(s.expiresAt) <= 7 ? '<span style="color:#FFC800">' + daysLeft(s.expiresAt) + ' يوم</span>' : daysLeft(s.expiresAt) + ' يوم'));
+    const h = s.lastHealth;
+    let health = '<span class="hl none">🩺 لم يُفحص بعد</span>', size = '';
+    if (h) {
+        health = h.issues ? '<span class="hl bad">🩺 ' + h.issues + ' ملاحظة · ' + ago(ms(h.at)) + '</span>' : '<span class="hl ok">🩺 سليم · ' + ago(ms(h.at)) + '</span>';
+        const pct = Math.min(100, Math.round((h.mainKB || 0) / 10));
+        const col = st.test ? '#CE82FF' : (pct > 80 ? '#FF4B4B' : (pct > 45 ? '#FFC800' : '#58CC02'));
+        size = '<div class="note">' + (h.customers || 0) + ' زبون · ' + (h.products || 0) + ' منتج · الوثيقة ' + (h.mainKB || 0) + ' KB · أوراق ' + (h.deltas || 0) +
+               '<div class="meter"><div style="width:' + pct + '%;background:' + col + '"></div></div></div>';
+    }
+    const tags = (st.test ? '<span class="tag tst">تجريبيّ</span>' : '<span class="tag real">حقيقيّ</span>') + (st.active ? '' : '<span class="tag off">' + (st.expired ? 'منتهية' : 'موقوف') + '</span>');
+    const acts = [];
+    acts.push('<button class="btn s b" onclick="openHealth(\'' + id + '\')">🩺 فحص</button>');
+    acts.push('<button class="btn s" onclick="openBackup(\'' + id + '\')">📦 نسخ</button>');
+    acts.push('<button class="btn s ' + (st.test ? '' : 'o') + '" onclick="openRenew(\'' + id + '\')">تجديد</button>');
+    acts.push(s.active ? '<button class="btn s r" onclick="toggleShop(\'' + id + '\', false)">إيقاف</button>' : '<button class="btn s g" onclick="toggleShop(\'' + id + '\', true)">تفعيل</button>');
+    if (st.test) acts.push('<button class="btn s o" onclick="askWipe(\'' + id + '\')">🧹 إفراغ</button>');
+    acts.push('<button class="btn s p" onclick="askKind(\'' + id + '\')">' + (st.test ? '↔ اجعله حقيقيّاً' : '↔ اجعله تجريبيّاً') + '</button>');
+    acts.push('<button class="btn s r" onclick="askDelete(\'' + id + '\')">🗑️ حذف</button>');
+    return '<div class="card' + (st.test ? ' test' : '') + '">' +
+        '<div class="ch"><span class="nm">' + esc(s.name) + '</span>' + tags + '<span class="dot ' + dot + '"></span></div>' +
+        '<div class="code"><span dir="ltr" id="code_' + id + '">' + esc(maskCode(s.code || s.id)) + '</span>' +
+            '<span class="lk" onclick="revealCode(\'' + id + '\')">👁 إظهار</span><span class="lk" onclick="copyCode(\'' + id + '\')">📋 نسخ</span></div>' +
+        '<div class="rows">' +
+            '<span>آخر نشاط: <b>' + ago(s._seen) + '</b></span>' +
+            '<span>الأجهزة: <b>' + (s._devErr ? '—' : s._dev) + '</b></span>' +
+            '<span>الرخصة: <b>' + lic + '</b></span>' +
+            '<span>منذ: <b>' + esc(String(s.createdAt || '').slice(0, 10)) + '</b></span>' +
+        '</div>' + health + size +
+        '<div class="acts">' + acts.join('') + '</div></div>';
+}
+function byId(id) { return _shops.find(s => s.id === id); }
+function revealCode(id) {
+    const s = byId(id), el = document.getElementById('code_' + id); if (!s || !el) return;
+    el.textContent = s.code || s.id; clearTimeout(el._h);
+    el._h = setTimeout(() => { el.textContent = maskCode(s.code || s.id); }, 8000); // تختفي بعد 8 ثوانٍ
+}
+function copyCode(id) { const s = byId(id); if (!s) return; navigator.clipboard.writeText(s.code || s.id).then(() => toast('✅ تمّ نسخ الشفرة'), () => toast('تعذّر النسخ', true)); }
 
-    async function checkPassword() {
-        const email = document.getElementById('adminEmail').value.trim();
-        const pwd = document.getElementById('adminPassword').value;
-        const errEl = document.getElementById('loginError');
-        if (!email || !pwd) { errEl.textContent = '⚠️ أدخل البريد الإلكتروني وكلمة المرور'; return; }
-        errEl.textContent = '⏳ جاري الدخول...';
-        try {
-            await _auth.signInWithEmailAndPassword(email, pwd);
-            // ✅ إصلاح #2: نحتفظ بالبريد فقط لإعادة الدخول بعد إنشاء محل
-            // كلمة المرور تبقى في الذاكرة فقط طوال الجلسة ثم تُمسح عند الخروج
-            _adminEmail = email;
-            _adminPwd = pwd;
-            document.getElementById('adminPassword').value = ''; // مسح الحقل فوراً
-        } catch(err) {
-            errEl.textContent = '❌ البريد أو كلمة المرور غير صحيحة';
-            document.getElementById('adminPassword').value = '';
+// ================= إنشاء محلّ =================
+function genCode() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = 'IGH-'; const r = new Uint32Array(8); crypto.getRandomValues(r); for (let i = 0; i < 8; i++) c += ch[r[i] % ch.length]; return c; }
+function openCreate() { document.getElementById('cName').value = ''; document.getElementById('cProg').textContent = ''; document.getElementById('cGo').disabled = false; openM('mCreate'); setTimeout(() => document.getElementById('cName').focus(), 50); }
+async function createShop() {
+    const name = document.getElementById('cName').value.trim();
+    const kind = document.getElementById('cKind').value;
+    const days = parseInt(document.getElementById('cDays').value, 10);
+    const prog = document.getElementById('cProg'), go = document.getElementById('cGo');
+    if (!name) { prog.textContent = '⚠️ أدخل اسم المحلّ'; return; }
+    if (!_auth.currentUser) { prog.textContent = '⚠️ انتهت جلسة المشرف — ادخل من جديد'; return; }
+    go.disabled = true;
+    let code = '', made = false;
+    try {
+        for (let t = 0; t < 3 && !made; t++) {
+            code = genCode();
+            const ex = await _db.collection('licenses').doc(code).get();
+            if (ex.exists) continue;
+            prog.textContent = '⏳ إنشاء حساب الدخول للمحلّ…';
+            try { await _auth2.createUserWithEmailAndPassword(shopEmail(code), shopPwd(code)); made = true; }
+            catch(e) { if (e.code !== 'auth/email-already-in-use') throw e; }
+            finally { try { await _auth2.signOut(); } catch(e) {} }
         }
-    }
-
-    function logout() {
-        // ✅ إصلاح #2: مسح البيانات الحساسة من الذاكرة عند الخروج
-        _adminEmail = '';
-        _adminPwd = '';
-        _auth.signOut();
-    }
-
-    function generateCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = 'IGH-';
-        for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
-        return code;
-    }
-
-    async function createShop() {
-        const name = document.getElementById('newShopName').value.trim();
-        const days = parseInt(document.getElementById('newShopDuration').value);
-        if (!name) { alert('أدخل اسم المحل'); return; }
-
-        const code = generateCode();
+        if (!made) throw new Error('تعذّر توليد شفرة فريدة');
+        prog.textContent = '⏳ كتابة الرخصة…';
         const now = new Date();
-        const expiresAt = days > 0 ? new Date(now.getTime() + days * 24 * 60 * 60 * 1000).toISOString() : null;
-
-        // ✅ إصلاح #1: كلمة المرور مشتقة من الرمز — لا تُحفظ في Firestore أبداً
-        // البرنامج الرئيسي يشتق نفس كلمة المرور بنفس الصيغة عند الحاجة
-        const shopEmail = `shop_${code.toLowerCase()}@igh-pos.app`;
-        const shopPassword = 'IGH_' + code + '_pos2026';
-
-        try {
-            await _auth.createUserWithEmailAndPassword(shopEmail, shopPassword);
-            // العودة لحساب المشرف
-            await _auth.signInWithEmailAndPassword(_adminEmail, _adminPwd);
-        } catch(authErr) {
-            if (authErr.code !== 'auth/email-already-in-use') {
-                console.warn('[IGH-ADMIN] Auth create warning:', authErr.code);
-            }
-            // تأكد من العودة للمشرف حتى لو فشل الإنشاء
-            try { await _auth.signInWithEmailAndPassword(_adminEmail, _adminPwd); } catch(e) {}
-        }
-
         await _db.collection('licenses').doc(code).set({
-            name,
-            code,
-            createdAt: now.toISOString(),
-            expiresAt,
-            active: true,
-            lastSeen: null,
-            email: shopEmail
-            // ✅ لا يوجد حقل password هنا — مشتق دائماً من الرمز
+            name, code, kind, createdAt: now.toISOString(),
+            expiresAt: days > 0 ? new Date(now.getTime() + days * DAY).toISOString() : null,
+            active: true, lastSeen: null, email: shopEmail(code)
         });
-
-        document.getElementById('newShopName').value = '';
-        loadShops();
-        copyCode(code);
-        alert(`✅ تم إنشاء رمز للمحل "${name}"\n\nالرمز: ${code}\n\nتم نسخه تلقائياً — أرسله للتاجر.`);
+        closeM('mCreate');
+        await loadShops();
+        try { await navigator.clipboard.writeText(code); toast('✅ أُنشئ «' + name + '» — الشفرة منسوخة، أرسلها للتاجر'); }
+        catch(e) { toast('✅ أُنشئ «' + name + '» — اضغط «👁 إظهار» لرؤية الشفرة'); }
+    } catch(e) {
+        prog.textContent = '❌ لم يُنشأ المحلّ: ' + errMsg(e) + (made ? ' (حساب الدخول أُنشئ، والرخصة لم تُكتب)' : '');
+        go.disabled = false;
     }
+}
 
-    async function loadShops() {
-        // التحقق من تسجيل الدخول أولاً
-        const user = _auth.currentUser;
-        if (!user) { alert('يجب تسجيل الدخول أولاً'); return; }
+// ================= تجديد · إيقاف · النوع =================
+function openRenew(id) { _cur = byId(id); if (!_cur) return; document.getElementById('rName').textContent = _cur.name; openM('mRenew'); }
+async function doRenew() {
+    const days = parseInt(document.getElementById('rDays').value, 10);
+    try {
+        await _db.collection('licenses').doc(_cur.id).update({ expiresAt: days > 0 ? new Date(Date.now() + days * DAY).toISOString() : null, active: true });
+        closeM('mRenew'); toast('✅ جُدِّدت رخصة «' + _cur.name + '»'); loadShops();
+    } catch(e) { toast('❌ ' + errMsg(e), true); }
+}
+// ✅ a2-2: تأكيدٌ داخل اللوحة (المتصفّح المدمج يرفض confirm الأصليّة تلقائيّاً)
+let _askFn = null;
+function ask(title, text, okLabel, fn) {
+    _askFn = fn;
+    document.getElementById('aTitle').textContent = title;
+    document.getElementById('aText').textContent = text;
+    document.getElementById('aGo').textContent = okLabel;
+    openM('mAsk');
+}
+async function askGo() { closeM('mAsk'); const f = _askFn; _askFn = null; if (f) await f(); }
+async function toggleShop(id, on, sure) {
+    const s = byId(id); if (!s) return;
+    if (!on && !sure) { ask('⏸ إيقاف المحلّ', 'إيقاف «' + s.name + '»؟ لن يستطيع التاجر تفعيل البرنامج حتّى تعيد التفعيل.', 'إيقاف', () => toggleShop(id, false, true)); return; }
+    try { await _db.collection('licenses').doc(id).update({ active: on }); toast(on ? '✅ فُعِّل' : '⏸ أُوقف'); loadShops(); }
+    catch(e) { toast('❌ ' + errMsg(e), true); }
+}
 
-        try {
-            const snapshot = await _db.collection('licenses').orderBy('createdAt', 'desc').get();
-            const shops = [];
-            snapshot.forEach(doc => shops.push({ id: doc.id, ...doc.data() }));
+// ================= تأكيد خطير (اكتب الاسم) =================
+function askDanger(s, title, html, label, fn) {
+    _cur = s; _dAction = fn;
+    document.getElementById('dTitle').textContent = title;
+    document.getElementById('dText').innerHTML = html;
+    document.getElementById('dType').value = '';
+    document.getElementById('dProg').textContent = '';
+    const go = document.getElementById('dGo'); go.textContent = label; go.disabled = true;
+    document.getElementById('dCancel').disabled = false;
+    openM('mDanger'); setTimeout(() => document.getElementById('dType').focus(), 50);
+}
+function dCheck() { document.getElementById('dGo').disabled = !(_cur && document.getElementById('dType').value.trim() === String(_cur.name).trim()); }
+async function dRun() {
+    if (!_cur || document.getElementById('dType').value.trim() !== String(_cur.name).trim()) return;
+    document.getElementById('dGo').disabled = true; document.getElementById('dCancel').disabled = true;
+    const prog = document.getElementById('dProg');
+    try { const msg = await _dAction(_cur, t => { prog.textContent = t; }); prog.textContent = msg; toast('✅ تمّ'); loadShops(); }
+    catch(e) { prog.textContent = '❌ توقّف: ' + errMsg(e); }
+    document.getElementById('dCancel').disabled = false; document.getElementById('dCancel').textContent = 'إغلاق';
+}
+function askKind(id) {
+    const s = byId(id); if (!s) return;
+    const toTest = s.kind !== 'test';
+    askDanger(s, toTest ? '↔ جعل المحلّ تجريبيّاً' : '↔ جعل المحلّ حقيقيّاً',
+        toTest ? 'المحلّ التجريبيّ يمكن <b>إفراغه</b> من اللوحة (مسح كلّ بياناته). لا تفعل هذا لمحلّ تاجرٍ حقيقيّ.' : 'سيُعامَل كمحلّ تاجر: يُخفى منه زرّ الإفراغ.',
+        'تأكيد', async (s2) => { await _db.collection('licenses').doc(s2.id).update({ kind: toTest ? 'test' : 'real' }); return '✅ صار المحلّ ' + (toTest ? 'تجريبيّاً' : 'حقيقيّاً'); });
+}
 
-            const now = new Date();
-            let active = 0, expired = 0;
-            let html = '';
+// ================= حذف بيانات المحلّ =================
+async function deleteCol(ref, say, label) {
+    let n = 0;
+    for (;;) {
+        const snap = await ref.limit(400).get();
+        if (snap.empty) break;
+        const b = _db.batch(); snap.forEach(d => b.delete(d.ref)); await b.commit();
+        n += snap.size; say('⏳ حذف ' + label + ': ' + n);
+        if (snap.size < 400) break;
+    }
+    return n;
+}
+async function purgeShopData(code, say) {
+    const shop = _db.collection('shops').doc(code), counts = {};
+    for (const sub of SHOP_SUBS) counts[sub] = await deleteCol(shop.collection(sub), say, sub);
+    await shop.delete();
+    // تحقّق: لا شيء باقٍ
+    const left = [];
+    for (const sub of SHOP_SUBS) { const s = await shop.collection(sub).limit(1).get(); if (!s.empty) left.push(sub); }
+    if ((await shop.get()).exists) left.push('الوثيقة الرئيسيّة');
+    return { counts, left };
+}
+// ✅ a2-3: إفراغٌ بختم (مثل زرّ المسح في البرنامج b60-54) بدل حذف الوثيقة الرئيسيّة.
+//   الحذف كان يجعل أيّ جهازٍ يحمل البيانات القديمة يظنّ أنّه «أوّل حفظ» فيرفعها كلّها من جديد.
+//   الآن: وثيقة نظيفة (نفس افتراضيّ البرنامج) + wipeId + minBuild 6054 ⇒
+//   الأجهزة b60-54+ تمسح نفسها (مفتوحة أو مغلقة)، والأقدم تُقفل فلا ترفع شيئاً.
+const WIPE_MIN_BUILD = 6054;
+function cleanShopDoc(wid) {
+    const now = Date.now();
+    return {
+        products: [
+            { id: "P0000001", barcode: "111", name: "قهوة",    price: 5,   wholesalePrice: 4,   productType: "unit",   costPrice: 3,   stock: 50,  minStock: 10 },
+            { id: "P0000002", barcode: "222", name: "حليب",    price: 3.5, wholesalePrice: 3,   productType: "unit",   costPrice: 2.5, stock: 30,  minStock: 5  },
+            { id: "P0000003", barcode: "333", name: "سكر",     price: 2,   wholesalePrice: 1.7, productType: "weight", costPrice: 1.5, stock: 100, minStock: 20 },
+            { id: "P0000004", barcode: "444", name: "شاي",     price: 4,   wholesalePrice: 3.5, productType: "unit",   costPrice: 3,   stock: 25,  minStock: 5  },
+            { id: "P0000005", barcode: "555", name: "بسكويت", price: 6,   wholesalePrice: 5,   productType: "unit",   costPrice: 4,   stock: 40,  minStock: 10 }
+        ],
+        customers: [
+            { id: "CL0001", name: "أحمد",  phone: "0501234567", customerType: "retail",    transactions: [], totalDebt: 0 },
+            { id: "CL0002", name: "مريم",  phone: "0507654321", customerType: "retail",    transactions: [], totalDebt: 0 },
+            { id: "CL0003", name: "محمد",  phone: "0512345678", customerType: "wholesale", transactions: [], totalDebt: 0 }
+        ],
+        carts: [ { id: "cart1", name: "سلة رئيسية", items: [] }, { id: "cart2", name: "سلة عروض", items: [] } ],
+        floatingCards: [], salesLog: [], paymentLog: [],
+        linkedCustomers: {}, opLog: [], opBase: { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} },
+        deletedCustomers: {}, deletedProducts: {}, deletedSales: {},
+        archiveCutoff: '', archiveBoxes: 0, custArchiveBoxes: 0, savedAt: now,
+        minBuild: WIPE_MIN_BUILD, wipeId: wid, wipedAt: now
+    };
+}
+async function wipeShopStamped(code, say) {
+    const shop = _db.collection('shops').doc(code), counts = {};
+    // (1) امسح كلّ الغرف — الوثيقة الرئيسيّة تبقى حتّى يُكتب فوقها النظيف
+    for (const sub of SHOP_SUBS) counts[sub] = await deleteCol(shop.collection(sub), say, sub);
+    // (2) اكتب النظيف + الختم (استبدالٌ كامل بـ set)
+    say('⏳ كتابة الوثيقة النظيفة وختم الإفراغ…');
+    const wid = 'adm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await shop.set(cleanShopDoc(wid));
+    // (3) أوراقٌ قد يكون جهازٌ مفتوح كتبها أثناء المسح ⇒ تُمسح (وإلّا أحيت زبائن قدامى في جهازٍ جديد)
+    const late = await deleteCol(shop.collection('deltas'), say, 'deltas');
+    if (late) counts.deltas = (counts.deltas || 0) + late;
+    // (4) تحقّق
+    const left = [];
+    for (const sub of SHOP_SUBS) { if (sub === 'devices') continue; const s = await shop.collection(sub).limit(1).get(); if (!s.empty) left.push(sub); }
+    const d = await shop.get();
+    if (!d.exists || d.data().wipeId !== wid) left.push('ختم الإفراغ');
+    return { counts, left };
+}
+function countsText(c) { return Object.keys(c).filter(k => c[k]).map(k => k + ' ' + c[k]).join(' · ') || 'لا شيء'; }
+function askWipe(id) {
+    const s = byId(id); if (!s) return;
+    if (s.kind !== 'test') { toast('الإفراغ للمحلّات التجريبيّة فقط', true); return; }
+    askDanger(s, '🧹 إفراغ المحلّ التجريبيّ', 'تُمسح <b>كلّ بيانات</b> «' + esc(s.name) + '» من السحابة: الزبائن والمنتجات والمبيعات والأوراق والمخزون والأجهزة. تبقى الرخصة والشفرة كما هي، ويعود المحلّ إلى البيانات الافتراضيّة.<br>⚠️ لا رجعة فيه. الأجهزة على b60-54 أو أحدث تمسح نفسها تلقائيّاً، والأقدم تُطلب منها الترقية.',
+        'إفراغ نهائيّ', async (s2, say) => {
+            if (s2.kind !== 'test') throw new Error('ليس محلّاً تجريبيّاً');
+            const r = await wipeShopStamped(s2.code || s2.id, say); // ✅ a2-3: بختمٍ لا بحذف
+            await _db.collection('licenses').doc(s2.id).update({ lastHealth: firebase.firestore.FieldValue.delete() });
+            return (r.left.length ? '⚠️ بقي: ' + r.left.join('، ') : '✅ أُفرغ المحلّ') + ' — حُذف: ' + countsText(r.counts);
+        });
+}
+function askDelete(id) {
+    const s = byId(id); if (!s) return;
+    askDanger(s, '🗑️ حذف المحلّ نهائيّاً', 'يُحذف «' + esc(s.name) + '» <b>بالكامل</b>: كلّ بياناته في السحابة، ورخصته، وحساب دخوله. لن تعمل شفرته بعد ذلك على أيّ جهاز.<br>⚠️ لا رجعة فيه. ' + (s.kind === 'test' ? '' : '<b>هذا محلّ حقيقيّ.</b> احفظ نسخة سحابيّة أوّلاً.'),
+        'حذف نهائيّ', async (s2, say) => {
+            const code = s2.code || s2.id;
+            const r = await purgeShopData(code, say);
+            say('⏳ حذف حساب الدخول…');
+            let acc = '✅ حُذف حساب الدخول';
+            try { await _auth2.signInWithEmailAndPassword(shopEmail(code), shopPwd(code)); await _auth2.currentUser.delete(); }
+            catch(e) { acc = (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') ? 'حساب الدخول غير موجود' : '⚠️ بقي حساب الدخول (' + errMsg(e) + ')'; }
+            finally { try { await _auth2.signOut(); } catch(e) {} }
+            await _db.collection('licenses').doc(s2.id).delete();
+            return (r.left.length ? '⚠️ بقي: ' + r.left.join('، ') + ' · ' : '') + 'حُذف: ' + countsText(r.counts) + ' · الرخصة ✅ · ' + acc;
+        });
+}
 
-            shops.forEach(s => {
-                const isExpired = s.expiresAt && new Date(s.expiresAt) < now;
-                const isActive = s.active && !isExpired;
-                if (isActive) active++; else expired++;
+// ================= فكّ الشكل المختصر للزبائن (نسخة من PAR POS b60-52) =================
+function _czDateDec(s) { return (typeof s === 'string' && /^\d{12}$/.test(s)) ? `20${s.slice(0,2)}-${s.slice(2,4)}-${s.slice(4,6)} ${s.slice(6,8)}:${s.slice(8,10)}:${s.slice(10,12)}` : s; }
+function _czCreditDesc(p, w, q, wh) { return `${p}${w ? ` (${w}kg)` : (q > 1 ? ` ×${q}` : '')}${wh ? ' [جملة]' : ''}`; }
+function _czUnesc(s) { return s.replace(/\\(\\|p|n)/g, (m, c) => c === 'p' ? '|' : (c === 'n' ? '\n' : '\\')); }
+function _czOptSd(s) { return s === '' ? undefined : (s === '~' ? null : _czUnesc(s)); }
+function _czOptNd(s) { return s === '' ? undefined : (s === '~' ? null : _czNum(s)); }
+function _czNum(s) { const n = Number(s); if (s === '' || isNaN(n)) throw new Error('رقم غير صالح'); return n; }
+function _czSet(o, k, v) { if (v !== undefined) o[k] = v; }
+function _czDecTx(s) {
+    if (typeof s !== 'string' || s.length < 2) throw new Error('سطر غير صالح');
+    if (s.startsWith('X|')) { const o = JSON.parse(s.slice(2)); if (!o || typeof o !== 'object') throw new Error('X غير صالح'); return o; }
+    const lines = s.split('\n'), f = lines[0].split('|');
+    switch (f[0]) {
+        case 'C': { if (f.length !== 10) throw new Error('C ناقص');
+            const p = _czUnesc(f[3]), w = _czOptNd(f[6]), q = _czNum(f[7]), a = _czNum(f[8]);
+            const t = { id: _czUnesc(f[1]), date: _czDateDec(_czUnesc(f[2])), type: 'credit', description: _czCreditDesc(p, w, q, f[9] === '1'), amount: a, productName: p, price: a, barcode: _czUnesc(f[4]) };
+            _czSet(t, 'productId', _czOptSd(f[5])); _czSet(t, 'weight', w); t.qty = q; return t; }
+        case 'P': { if (f.length !== 5) throw new Error('P ناقص');
+            return { id: _czUnesc(f[1]), date: _czDateDec(_czUnesc(f[2])), type: 'debit', description: 'دفعة نقدية', amount: _czNum(f[3]), currency: _czUnesc(f[4]) }; }
+        case 'S': { if (f.length !== 10) throw new Error('S ناقص');
+            const cn = _czUnesc(f[3]), tot = _czNum(f[4]), am = _czOptNd(f[5]);
+            const t = { id: _czUnesc(f[1]), date: _czDateDec(_czUnesc(f[2])), type: 'cart', description: 'سلة كاملة: ' + cn, amount: am === undefined ? tot : am, cartName: cn, totalAmount: tot };
+            _czSet(t, '_modified', _czOptNd(f[6])); _czSet(t, 'itemCount', _czOptNd(f[7])); if (f[8] === '1') t.archived = true;
+            if (f[9] === '1') t.items = lines.slice(1).map(l => { const g = l.split('|'); if (g.length !== 7) throw new Error('سلعة ناقصة');
+                const it = { name: _czUnesc(g[0]), barcode: _czUnesc(g[1]) }; _czSet(it, 'productId', _czOptSd(g[2])); it.price = _czNum(g[3]); it.qty = _czNum(g[4]); it.total = _czNum(g[5]); _czSet(it, 'weight', _czOptNd(g[6])); return it; });
+            else if (lines.length > 1) throw new Error('سطور زائدة');
+            return t; }
+        case 'A': { if (f.length !== 13) throw new Error('A ناقص');
+            const t = { id: _czUnesc(f[1]), date: _czDateDec(_czUnesc(f[2])), type: 'arch', amount: _czNum(f[3]), buy: _czNum(f[4]), pay: _czNum(f[5]), rt: _czNum(f[6]), nb: _czNum(f[7]), np: _czNum(f[8]), n: _czNum(f[9]) };
+            _czSet(t, '_modified', _czOptNd(f[10])); const lb = _czOptSd(f[11]); _czSet(t, 'lb', typeof lb === 'string' ? _czDateDec(lb) : lb);
+            t.pays = f[12] === '' ? [] : f[12].split(',').map(x => { const i = x.lastIndexOf(':'); if (i < 1) throw new Error('دفعة ناقصة'); return [_czDateDec(x.slice(0, i)), _czNum(x.slice(i + 1))]; });
+            return t; }
+        default: throw new Error('نوع سطر مجهول: ' + f[0]);
+    }
+}
+function _czDecCustomers(cz) {
+    if (!cz || cz.v !== 2 || !Array.isArray(cz.list)) throw new Error('شكل زبائن مجهول');
+    return cz.list.map(o => { const c = {}; Object.keys(o).forEach(k => { if (k !== 'tz') c[k] = o[k]; }); if (!Array.isArray(o.tz)) throw new Error('زبون بلا tz'); c.transactions = o.tz.map(_czDecTx); return c; });
+}
+function _txEffect(t) {
+    if (!t) return 0;
+    switch (t.type) {
+        case 'credit': return (t.amount || t.totalAmount || 0);
+        case 'cart':   return (t.totalAmount || 0);
+        case 'debit':  return -(t.amount || 0);
+        case 'ret':    return -(t.amount || 0);
+        case 'void':   return (t.amount || 0);
+        case 'arch':   return (t.amount || 0);
+        default:       return 0;
+    }
+}
+function _cNewer(a, b) { const av = a._v || 0, bv = b._v || 0; if (av !== bv) return av > bv; return (a._modified || 0) > (b._modified || 0); }
+const r2 = x => Math.round(x * 100) / 100;
 
-                const expiry = s.expiresAt
-                    ? (isExpired ? '❌ منتهية' : '✅ ' + daysLeft(s.expiresAt) + ' يوم')
-                    : '♾️ دائم';
+// ================= فحص الصحّة (قراءة فقط) =================
+function openHealth(id) {
+    const s = byId(id); if (!s) return; _cur = s;
+    document.getElementById('hName').textContent = s.name;
+    document.getElementById('hRep').innerHTML = '';
+    openM('mHealth'); runHealth(s);
+}
+async function runHealth(s) {
+    const code = s.code || s.id, prog = document.getElementById('hProg'), rep = document.getElementById('hRep');
+    const shop = _db.collection('shops').doc(code);
+    const issues = [];
+    try {
+        prog.textContent = '⏳ قراءة الوثيقة الرئيسيّة…';
+        const mainSnap = await shop.get();
+        if (!mainSnap.exists) { prog.textContent = ''; rep.innerHTML = '<span class="mut">لا توجد بيانات لهذا المحلّ في السحابة بعد (لم يُفتح أو أُفرغ).</span>'; return; }
+        const d = mainSnap.data(), mainB = bytesOf(d);
+        let base = [];
+        try { base = d.cz !== undefined ? _czDecCustomers(d.cz) : (d.customers || []); }
+        catch(e) { issues.push('تعذّر فكّ زبائن الوثيقة الرئيسيّة: ' + e.message); }
+        const deleted = Object.assign({}, d.deletedCustomers || {});
+        const bad = new Map(); // معرّف ⇒ أوّل خلل دين وُجد
+        const checkVer = (c, src) => {
+            const sum = r2((c.transactions || []).reduce((a, t) => a + _txEffect(t), 0));
+            if (Math.abs(sum - r2(c.totalDebt || 0)) > 0.01 && !bad.has(String(c.id))) bad.set(String(c.id), { src, stored: r2(c.totalDebt || 0), sum });
+        };
+        const map = new Map();
+        base.forEach(c => { checkVer(c, 'الوثيقة'); map.set(String(c.id), c); });
 
-                const lastSeen = s.lastSeen
-                    ? timeSince(s.lastSeen)
-                    : '<span class="badge-never">لم يُستخدم</span>';
-
-                const statusBadge = isActive
-                    ? '<span class="badge-active">نشط</span>'
-                    : '<span class="badge-inactive">موقوف</span>';
-
-                html += `<div class="shop-row">
-                    <span class="shop-name">${s.name} ${statusBadge}</span>
-                    <span class="shop-code" onclick="copyCode('${s.code}')" title="اضغط للنسخ">${s.code}</span>
-                    <span>${expiry}</span>
-                    <span>${lastSeen}</span>
-                    <div class="shop-actions">
-                        ${isActive
-                            ? `<button class="btn-danger" onclick="toggleShop('${s.code}', false)">إيقاف</button>`
-                            : `<button class="btn-success" onclick="toggleShop('${s.code}', true)">تفعيل</button>`
-                        }
-                        <button class="btn-warning" onclick="renewShop('${s.code}')">تجديد</button>
-                        <button style="padding:6px 12px;border-radius:20px;border:none;background:#450a0a;color:#f87171;font-size:11px;cursor:pointer;" onclick="deleteShop('${s.code}', '${s.name}')">🗑️</button>
-                    </div>
-                </div>`;
+        prog.textContent = '⏳ قراءة الأوراق…';
+        const dl = await shop.collection('deltas').get();
+        const rows = []; let dB = 0;
+        dl.forEach(x => { const v = x.data(); dB += bytesOf(v); rows.push(v); });
+        rows.sort((a, b) => ms(a.sat || a.ts) - ms(b.sat || b.ts));
+        const mainAt = ms(d.savedAt);
+        let after = 0; const opsAll = [];
+        rows.forEach(v => {
+            if (ms(v.sat || v.ts) > mainAt) after++;
+            if (v.del && v.del.c) Object.keys(v.del.c).forEach(k => { if (!deleted[k] || v.del.c[k] > deleted[k]) deleted[k] = v.del.c[k]; });
+            if (Array.isArray(v.ops)) v.ops.forEach(o => opsAll.push(o));
+            if (v.cz === undefined) return;
+            let list = [];
+            try { list = _czDecCustomers(v.cz); } catch(e) { issues.push('ورقة لا تُفكّ: ' + e.message); return; }
+            list.forEach(r => {
+                checkVer(r, 'ورقة');
+                const id = String(r.id), l = map.get(id);
+                if (!l) { map.set(id, r); return; }
+                const seen = new Set(), tx = [];
+                (l.transactions || []).concat(r.transactions || []).forEach(t => { const k = String(t.id); if (seen.has(k)) return; seen.add(k); tx.push(t); });
+                const b = _cNewer(r, l) ? r : l;
+                map.set(id, Object.assign({}, b, { transactions: tx, totalDebt: r2(tx.reduce((a, t) => a + _txEffect(t), 0)) }));
             });
+        });
+        const custs = [...map.values()].filter(c => !deleted[String(c.id)]);
+        const lines = custs.reduce((a, c) => a + (c.transactions || []).length, 0);
+        const totalDebt = r2(custs.reduce((a, c) => a + (c.totalDebt || 0), 0));
+        const dupIds = custs.filter(c => { const ids = (c.transactions || []).map(t => String(t.id)); return new Set(ids).size !== ids.length; }).map(c => c.id);
 
-            document.getElementById('shopsList').innerHTML = html || '<div style="padding:20px;text-align:center;color:#64748b;">لا توجد محلات بعد</div>';
-            document.getElementById('totalShops').textContent = shops.length;
-            document.getElementById('activeShops').textContent = active;
-            document.getElementById('expiredShops').textContent = expired;
+        prog.textContent = '⏳ قراءة المنتجات والمخزون…';
+        const pc = await shop.collection('pchunks').get();
+        let nProd = 0, pB = 0; const chunkStock = {};
+        pc.forEach(x => { const v = x.data(); pB += bytesOf(v); (v.items || v.products || []).forEach(p => { if (p && p.id) { nProd++; chunkStock[p.id] = p.stock; } }); });
+        if (!pc.size && Array.isArray(d.products)) d.products.forEach(p => { nProd++; chunkStock[p.id] = p.stock; });
+        const stk = await shop.collection('stock').get();
+        let sB = 0; const roomStock = {};
+        stk.forEach(x => { const v = x.data(); sB += bytesOf(v); Object.keys(v).forEach(k => { if (typeof v[k] === 'number') roomStock[k] = v[k]; }); });
+        const useRooms = stk.size > 0, stockSrc = useRooms ? roomStock : chunkStock;
+        const neg = Object.keys(stockSrc).filter(k => typeof stockSrc[k] === 'number' && stockSrc[k] < 0).map(k => k + ' (' + stockSrc[k] + ')');
 
-        } catch(err) {
-            console.error(err);
-            document.getElementById('shopsList').innerHTML = '<div style="padding:20px;text-align:center;color:#f87171;">❌ خطأ في تحميل البيانات — ' + err.message + '</div>';
-        }
-    }
+        // روابط السلال
+        const carts = new Set();
+        (d.carts || []).forEach(c => c && carts.add(String(c.id)));
+        ((d.opBase && d.opBase.carts) || []).forEach(c => c && carts.add(String(c.id)));
+        (d.opLog || []).concat(opsAll).forEach(o => { if (o && o.op === 'cart_add' && o.data) carts.add(String(o.data.id)); });
+        (d.opLog || []).concat(opsAll).forEach(o => { if (o && o.op === 'cart_remove' && o.data) carts.delete(String(o.data.id || o.data.cartId)); });
+        const links = Object.assign({}, (d.opBase && d.opBase.linkedCustomers) || {}, d.linkedCustomers || {});
+        const custIds = new Set(custs.map(c => String(c.id)));
+        const badLinks = Object.keys(links).filter(cid => !carts.has(String(cid)) || !custIds.has(String(links[cid]))).map(cid => links[cid]);
 
-    async function toggleShop(code, status) {
-        await _db.collection('licenses').doc(code).update({ active: status });
-        loadShops();
-    }
+        prog.textContent = '⏳ قراءة الأجهزة…';
+        const dev = await shop.collection('devices').get();
+        const devs = []; dev.forEach(x => { const v = x.data(); devs.push({ seen: ms(v.lastSeen), clk: ms(v.clk) }); });
+        devs.sort((a, b) => b.seen - a.seen);
 
-    async function renewShop(code) {
-        const days = parseInt(prompt('كم يوماً تريد التجديد؟', '30'));
-        if (!days || isNaN(days)) return;
-        const newExpiry = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
-        await _db.collection('licenses').doc(code).update({ expiresAt: newExpiry, active: true });
-        loadShops();
-        alert(`✅ تم تجديد الرمز لـ ${days} يوماً`);
-    }
+        bad.forEach((v, id) => issues.push('دين ' + esc(id) + ' (' + v.src + '): المسجّل ' + v.stored + ' ≠ مجموع الأسطر ' + v.sum));
+        dupIds.forEach(id => issues.push('سطر مكرّر عند ' + esc(id)));
+        neg.forEach(x => issues.push('مخزون سالب: ' + esc(x)));
+        badLinks.forEach(id => issues.push('ربط بسلّة غير موجودة: ' + esc(id)));
 
-    async function deleteShop(code, name) {
-        if (!confirm(`⚠️ تحذير نهائي\n\nهل أنت متأكد من حذف محل "${name}" نهائياً؟\n\nسيتم حذف:\n• رخصة المحل\n• كل بيانات المحل (منتجات، زبائن، مبيعات)\n\nهذا الإجراء لا يمكن التراجع عنه.`)) return;
-        if (!confirm(`تأكيد أخير — هل تريد فعلاً حذف "${name}"؟`)) return;
-
+        const mainKB = Math.round(mainB / 1024);
+        const out = [];
+        out.push('<div class="sec">الخلاصة</div>');
+        out.push(issues.length ? '<div class="bad">⚠️ ' + issues.length + ' ملاحظة</div>' : '<div class="ok">✅ لا خلل في الديون ولا المخزون ولا الروابط</div>');
+        out.push('<div class="sec">البيانات</div><table>' +
+            '<tr><td>الزبائن</td><td><b>' + custs.length + '</b> · أسطر ' + lines + ' · مجموع الديون ' + totalDebt + '</td></tr>' +
+            '<tr><td>المنتجات</td><td><b>' + nProd + '</b> · غرف ' + pc.size + ' (' + kb(pB) + ')</td></tr>' +
+            '<tr><td>المخزون</td><td>' + (useRooms ? 'بالعمليّة · غرف ' + stk.size + ' (' + kb(sB) + ')' : 'داخل غرف المنتجات (الطراز القديم)') + '</td></tr>' +
+            '<tr><td>الوثيقة الرئيسيّة</td><td>' + kb(mainB) + ' · آخر صورة ' + ago(mainAt) + ' · الحارس ' + (d.minBuild || '—') + '</td></tr>' +
+            '<tr><td>الأوراق</td><td>' + rows.length + ' (' + kb(dB) + ') · بعد آخر صورة: ' + after + '</td></tr>' +
+            '<tr><td>طراز المزامنة</td><td>' + ((d.minBuild || 0) >= 6050 ? 'جديد (أوراق) — b60-50 فما فوق' : 'قديم — b60-49 فما دون') + '</td></tr>' +
+            '</table>');
+        if (issues.length) out.push('<div class="sec">الملاحظات</div>' + issues.slice(0, 60).map(x => '<div class="bad">• ' + x + '</div>').join('') + (issues.length > 60 ? '<div class="mut">… و' + (issues.length - 60) + ' أخرى</div>' : ''));
+        out.push('<div class="sec">الأجهزة (' + devs.length + ')</div>' + (devs.length ? '<table>' + devs.map((v, i) => '<tr><td>جهاز ' + (i + 1) + '</td><td>آخر ظهور ' + ago(v.seen) + '</td><td>' + (v.clk ? 'ضبط الوقت ' + ago(v.clk) : '<span class="mut">بلا ضبط وقت (نسخة قديمة)</span>') + '</td></tr>').join('') + '</table>' : '<span class="mut">لا أجهزة</span>'));
+        out.push('<div class="note" style="margin-top:8px">آخر ظهور بساعة الجهاز نفسه (تقريبيّ). الفحص قراءةٌ فقط ولا يغيّر شيئاً في المحلّ.</div>');
+        prog.textContent = '';
+        rep.innerHTML = out.join('');
         try {
-            // ✅ إصلاح #3: حذف devices subcollection أولاً لتنظيف كامل
-            const devSnap = await _db.collection('shops').doc(code).collection('devices').get();
-            const devDeletes = devSnap.docs.map(d => d.ref.delete());
-            await Promise.all(devDeletes);
+            await _db.collection('licenses').doc(s.id).update({ lastHealth: { at: new Date().toISOString(), issues: issues.length, customers: custs.length, products: nProd, mainKB, deltas: rows.length } });
+            s.lastHealth = { at: new Date().toISOString(), issues: issues.length, customers: custs.length, products: nProd, mainKB, deltas: rows.length }; render();
+        } catch(e) {}
+    } catch(e) { prog.textContent = '❌ توقّف الفحص: ' + errMsg(e); }
+}
 
-            // حذف بيانات المحل والرخصة
-            await _db.collection('shops').doc(code).delete();
-            await _db.collection('licenses').doc(code).delete();
-            loadShops();
-            alert(`✅ تم حذف محل "${name}" بالكامل`);
-        } catch(err) {
-            alert('❌ خطأ في الحذف: ' + err.message);
-            console.error(err);
+// ================= النسخ السحابيّة =================
+function ser(v) { // يحوّل أختام Firebase إلى أرقام قابلة للحفظ والتنزيل
+    if (v && typeof v.toMillis === 'function') return { __ts: v.toMillis() };
+    if (Array.isArray(v)) return v.map(ser);
+    if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[k] = ser(v[k]); }); return o; }
+    return v;
+}
+const PART_CHARS = 300000; // ≤ 1 MB لكلّ وثيقة حتّى مع الحروف العربيّة
+function openBackup(id) {
+    const s = byId(id); if (!s) return; _cur = s;
+    document.getElementById('bName').textContent = s.name;
+    document.getElementById('bProg').textContent = '';
+    document.getElementById('bGo').disabled = false;
+    openM('mBackup'); listBackups(s);
+}
+function bRef(code) { return _db.collection('backups').doc(code).collection('snaps'); }
+async function listBackups(s) {
+    const el = document.getElementById('bList');
+    el.innerHTML = '<span class="mut">⏳ جارٍ التحميل…</span>';
+    try {
+        const snap = await bRef(s.code || s.id).orderBy('at', 'desc').limit(20).get();
+        if (snap.empty) { el.innerHTML = '<span class="mut">لا توجد نسخ بعد.</span>'; return; }
+        el.innerHTML = '<table>' + snap.docs.map(x => { const v = x.data();
+            return '<tr><td>' + esc(String(v.at || '').replace('T', ' ').slice(0, 19)) + '</td><td>' + (v.complete ? '✅' : '⚠️ ناقصة') + '</td><td>' + kb(v.bytes || 0) + '</td><td>' + (v.docs || 0) + ' وثيقة</td>' +
+                   '<td><button class="btn s" onclick="downloadBackup(\'' + esc(x.id) + '\')">⬇️ تنزيل</button></td></tr>'; }).join('') + '</table>';
+    } catch(e) { el.innerHTML = '<span class="bad">❌ ' + esc(errMsg(e)) + '</span>'; }
+}
+async function doBackup() {
+    const s = _cur, code = s.code || s.id, prog = document.getElementById('bProg'), go = document.getElementById('bGo');
+    go.disabled = true;
+    try {
+        const shop = _db.collection('shops').doc(code);
+        prog.textContent = '⏳ قراءة الوثيقة الرئيسيّة…';
+        const main = await shop.get();
+        const data = { v: 1, at: new Date().toISOString(), main: main.exists ? ser(main.data()) : null, subs: {} };
+        let docs = main.exists ? 1 : 0;
+        for (const sub of SHOP_SUBS) {
+            prog.textContent = '⏳ قراءة ' + sub + '…';
+            const sn = await shop.collection(sub).get();
+            data.subs[sub] = {}; sn.forEach(x => { data.subs[sub][x.id] = ser(x.data()); docs++; });
         }
-    }
-
-    function copyCode(code) {
-        navigator.clipboard.writeText(code).catch(() => {});
-        const toast = document.getElementById('copyToast');
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2000);
-    }
-
-    function daysLeft(isoDate) {
-        const diff = new Date(isoDate) - new Date();
-        return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-    }
-
-    function timeSince(isoDate) {
-        const diff = Date.now() - new Date(isoDate).getTime();
-        const mins = Math.floor(diff / 60000);
-        const hours = Math.floor(mins / 60);
-        const days = Math.floor(hours / 24);
-        if (days > 0) return `منذ ${days} يوم`;
-        if (hours > 0) return `منذ ${hours} ساعة`;
-        if (mins > 0) return `منذ ${mins} دقيقة`;
-        return 'الآن';
-    }
+        const text = JSON.stringify(data), parts = Math.ceil(text.length / PART_CHARS) || 1;
+        const id = data.at.replace(/[:.]/g, '-'), ref = bRef(code).doc(id);
+        prog.textContent = '⏳ حفظ النسخة (' + parts + ' أجزاء)…';
+        await ref.set({ at: data.at, parts, bytes: new Blob([text]).size, docs, complete: false, by: (_auth.currentUser && _auth.currentUser.uid) || '' });
+        for (let i = 0; i < parts; i++) {
+            prog.textContent = '⏳ حفظ الجزء ' + (i + 1) + ' من ' + parts + '…';
+            await ref.collection('parts').doc(String(i).padStart(3, '0')).set({ i, t: text.slice(i * PART_CHARS, (i + 1) * PART_CHARS) });
+        }
+        // تحقّق: أعِد القراءة وقارن
+        prog.textContent = '⏳ التحقّق من النسخة…';
+        const back = await readBackupText(code, id);
+        if (back !== text) throw new Error('النسخة المحفوظة لا تطابق الأصل');
+        await ref.update({ complete: true });
+        prog.textContent = '✅ حُفظت النسخة وتحقّقتُ منها: ' + docs + ' وثيقة · ' + kb(new Blob([text]).size);
+        listBackups(s);
+    } catch(e) { prog.textContent = '❌ لم تكتمل النسخة: ' + errMsg(e); }
+    go.disabled = false;
+}
+async function readBackupText(code, id) {
+    const ps = await bRef(code).doc(id).collection('parts').orderBy('i').get();
+    let t = ''; ps.forEach(x => { t += x.data().t; }); return t;
+}
+async function downloadBackup(id) {
+    const s = _cur, prog = document.getElementById('bProg');
+    try {
+        prog.textContent = '⏳ تجهيز الملفّ…';
+        const text = await readBackupText(s.code || s.id, id);
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const safe = String(s.name).replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        a.download = 'PARPOS_' + safe + '_' + id.slice(0, 16) + '.json'; // بلا شفرة المحلّ في الاسم
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        prog.textContent = '';
+    } catch(e) { prog.textContent = '❌ ' + errMsg(e); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.show').forEach(m => { if (m.id !== 'mDanger' || !document.getElementById('dCancel').disabled) m.classList.remove('show'); }); });
 </script>
 </body>
 </html>
