@@ -2291,15 +2291,59 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         .jd-tb .bc { font-size:10.5px; color:#7A8792; } .jd-tb .d { font-weight:800; } .jd-tb .d.n { color:#C62828; } .jd-tb .d.p { color:#2B7F00; } .jd-tb .d.z { color:#7A8792; }
         .jd-tb .tag { border-radius:40px; padding:0 8px; font-size:11.5px; font-weight:800; } .tag.f { background:#FFF3E0; color:#C46A00; } .tag.n { background:#FFE1E1; color:#C62828; } .tag.o { background:#EEF2F5; color:#4B5563; }
         .jd-legend { padding:2px 16px 8px; font-size:12px; color:#7A8792; }
+        /* ✅ b60-56: عدّ الصندوق — فوق صندوق الدفع السريع، بلا تعتيم، على هذا الجهاز فقط */
+        #quickCashBox { position:relative; }
+        #ccBtn { position:absolute; left:10px; top:40px; background:#fff !important; color:#E58600 !important; border:none; border-radius:12px; padding:1px 10px !important; font-weight:900; font-size:13px; line-height:24px; box-shadow:0 3px 0 #E58600; font-family:inherit; z-index:2; }
+        #ccBtn.on { font-size:14px; animation:ccPulse 1.6s ease-in-out infinite; }
+        @keyframes ccPulse { 0%,100% { box-shadow:0 3px 0 #E58600, 0 0 0 0 rgba(255,255,255,.75); } 50% { box-shadow:0 3px 0 #E58600, 0 0 0 7px rgba(255,255,255,0); } }
+        #cashCountBox { position:fixed; z-index:10005; display:none; }
+        .cc-box { width:100%; max-height:100%; overflow:auto; background:#fff; border-radius:22px; border:2px solid #FFCF8A; box-shadow:0 6px 0 #9AA6B0, 0 10px 40px rgba(0,0,0,.28); font-family:'Baloo Bhaijaan 2','Segoe UI',sans-serif; color:#3C4650; direction:rtl; }
+        .cc-hd { display:flex; align-items:center; gap:8px; color:#fff; font-weight:800; font-size:17px; padding:6px 12px; position:sticky; top:0; z-index:1; }
+        .cc-chip { background:#fff3; border-radius:40px; padding:0 10px; font-size:13px; }
+        #cashCountBox .cc-x { margin-inline-start:auto; background:#fff3 !important; color:#fff !important; border:none; border-radius:50%; width:30px; height:30px; padding:0 !important; font-size:14px; box-shadow:none !important; }
+        .cc-bd { padding:4px 10px 8px; }
+        .cc-pause { display:flex; align-items:center; gap:8px; background:#FFF3E0; border:2px solid #FFCF8A; border-radius:14px; padding:2px 8px; color:#9A5B00; font-weight:800; font-size:13px; margin:0 0 4px; }
+        .cc-pause small { font-weight:700; color:#B07A2A; margin-inline-start:auto; font-size:12px; }
+        .cc-den { width:100%; border-collapse:collapse; font-size:14px; }
+        .cc-den td { padding:0 4px; height:25px; border-top:1px solid #EEF2F5; }
+        .cc-den .v { width:56px; text-align:center; } .cc-den .v span { display:inline-block; min-width:46px; border-radius:8px; color:#fff; font-weight:800; font-size:13.5px; line-height:20px; direction:ltr; }
+        .cc-den .x { color:#9AA6B0; width:14px; }
+        .cc-den input { width:70px; font:inherit; font-size:15px; font-weight:800; text-align:center; border:2px solid #FFC800; border-radius:10px; padding:0; background:#fff; color:#3C4650; user-select:text; }
+        .cc-den input:focus { outline:none; border-color:#1CB0F6; box-shadow:0 0 0 3px #BDE6FC; }
+        .cc-den .a { text-align:left; direction:ltr; font-weight:700; color:#4B5563; }
+        .cc-den .tot td { border-top:3px solid #3C4650; font-size:17px; font-weight:800; color:#1576B5; padding-top:3px; }
+        .cc-den .tot .ry { font-size:12px; color:#7A8792; font-weight:700; }
+        .ccn200{background:#1C8FB5}.ccn100{background:#B8742A}.ccn50{background:#3FA34D}.ccn20{background:#8A5BB8}.ccnc{background:#B39A4A}.ccns{background:#9AA6B0}
+        .cc-note { display:flex; align-items:center; gap:6px; border:2px solid #CBD2D7; border-radius:12px; padding:1px 8px; margin-top:4px; }
+        .cc-note input { flex:1; min-width:0; border:0; outline:0; font:inherit; font-size:14px; background:transparent; color:#3C4650; user-select:text; }
+        #cashCountBox .cc-qk { background:#F4F6F8 !important; color:#4B5563 !important; border:none; border-radius:20px; padding:0 7px !important; font-size:11.5px; font-weight:700; box-shadow:none !important; font-family:inherit; }
+        .cc-two { display:flex; gap:6px; }
+        #cashCountBox .cc-ok { flex:2; font:inherit; font-size:16px; font-weight:800; color:#fff !important; background:#58CC02 !important; border:0; border-radius:16px; padding:3px; box-shadow:0 4px 0 #46a302 !important; margin-top:6px; }
+        #cashCountBox .cc-ok.red { background:#FF4B4B !important; box-shadow:0 4px 0 #c23434 !important; }
+        #cashCountBox .cc-no { flex:1; font:inherit; font-size:14px; font-weight:800; color:#4B5563 !important; background:#fff !important; border:2px solid #E5E9EC; border-radius:16px; padding:2px; margin-top:6px; box-shadow:none !important; }
+        .cc-ask { margin-top:6px; background:#FFF3E0; border:2px solid #FFCF8A; border-radius:14px; padding:3px 6px; color:#9A5B00; font-weight:800; font-size:13px; display:flex; align-items:center; gap:5px; } .cc-ask > span { flex:1; } #cashCountBox .cc-ask .cc-no, #cashCountBox .cc-ask .cc-ok { flex:0 0 auto; margin-top:0; padding:1px 10px; font-size:13.5px; }
+        .cc-msg { margin-top:6px; text-align:center; font-size:13.5px; font-weight:800; color:#2B7F00; background:#E5F8D4; border-radius:12px; padding:3px; }
+        .cc-ft { background:#F4F6F8; border-top:2px solid #E5E9EC; padding:4px 12px; font-size:12.5px; color:#4B5563; display:flex; justify-content:space-between; cursor:pointer; font-weight:700; }
+        .cc-it { border:2px solid #E5E9EC; border-radius:14px; padding:3px 10px; margin:5px 0; display:grid; grid-template-columns:1fr auto; cursor:pointer; }
+        .cc-it .t { font-size:12.5px; color:#7A8792; font-weight:700; } .cc-it .am { font-size:17px; font-weight:800; direction:ltr; grid-row:span 2; align-self:center; color:#1576B5; }
+        .cc-it .nt { font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .cc-it.open { border-color:#1CB0F6; background:#F2FAFF; cursor:default; }
+        .cc-it .dn { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px; margin-top:3px; }
+        .cc-it .dn i { font-style:normal; font-size:12px; font-weight:800; background:#fff; border:1.5px solid #CFE9F8; border-radius:8px; padding:0 6px; color:#1576B5; direction:ltr; }
+        .cc-it .ac { grid-column:1/-1; display:flex; gap:6px; margin-top:4px; }
+        #cashCountBox .cc-it .ac button { font:inherit; font-size:12.5px; border:2px solid #E5E9EC; border-radius:10px; padding:0 8px !important; background:#fff !important; color:#4B5563 !important; box-shadow:none !important; }
+        #cashCountBox .cc-it .ac button.r { color:#C62828 !important; }
+        .cc-empty { text-align:center; color:#7A8792; margin:18px 0; font-size:14px; }
+        .cc-lock { text-align:center; font-size:12px; color:#7A8792; margin-top:4px; }
         /* حالاتٌ لا يجوز أن يخفيها الجلد — تُعاد صراحةً (درس b60-25) */
         body:not(.dark-mode) .customer-card.drag-over-highlight { border-color:#16a34a; background:#dcfce7; }
         body:not(.dark-mode) .cart-card.dz-hot, body:not(.dark-mode) .customer-card.dz-hot { background:var(--dzt) !important; }
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-55';
+        const APP_VERSION = 'v1.5-b60-56';
         const APP_RELEASE_DATE = '2026-12-21';
-        const APP_BUILD = 6055; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6056; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -2388,7 +2432,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         </div>
         <div class="quick-cash-wrapper">
             <div id="quickCashBox" class="quick-cash-box">
-                <div class="quick-cash-header"><h4>💰 صندوق الدفع السريع</h4><div style="display:flex;gap:4px;"><button id="chartsBtn" class="return-btn" style="background:#7c3aed;">📊 إحصائيات</button><button id="cashInfoBtn" class="return-btn" style="background:#3b82f6;">📊</button></div></div>
+                <div class="quick-cash-header"><h4>💰 صندوق الدفع السريع</h4><div style="display:flex;gap:4px;"><button id="chartsBtn" class="return-btn" style="background:#7c3aed;">📊 إحصائيات</button><button id="cashInfoBtn" class="return-btn" style="background:#3b82f6;">📊</button></div></div><button id="ccBtn" title="عدّ الصندوق">💵 عدّ</button>
                 <div class="quick-cash-stats" id="quickCashCount">0</div>
                 <div class="quick-cash-sub">إجمالي العمليات اليوم</div>
                 <div class="quick-cash-payments" id="quickCashPaymentsList"><div style="color:rgba(255,255,255,0.7);">— آخر العمليات —</div></div>
@@ -2695,6 +2739,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 
 
 <div id="rcvModal" class="rc-ov" style="display:none;"></div><!-- ✅ b60-41: وصل الاستلام -->
+<div id="cashCountBox"></div><!-- ✅ b60-56: عدّ الصندوق -->
 <div id="jardModal" class="jard-ov" style="display:none;"></div><div id="jardPage" class="jard-ov" style="display:none;"></div><div id="jardDlg" class="jard-ov jard-top" style="display:none;"></div><!-- ✅ b60-33: الجرد (لا تُغلق بالنقر خارجها) -->
 <div id="stockReportModal" class="modal stock-fullcover">
   <div class="stock-win">
@@ -12943,6 +12988,187 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     setTimeout(() => { try { _rcResume(); _rcResumeReverse(); } catch(e) {} }, 1500);
 
     _jdLoad();
+
+    // ===== ✅ b60-56: عدّ الصندوق — على هذا الجهاز فقط (لا سحابة، لا مزامنة، لا جرد) =====
+    //   مسوّدةٌ تُحفظ مع كلّ رقم (عدٌّ معلَّق يُكمَل بعد خدمة زبون) + آخر 50 عدّاً بوقتها وتفصيلها وملاحظتها.
+    //   النافذة فوق صندوق الدفع السريع بلا تعتيم؛ تختفي وحدها عند لمس خارجها أو مسح باركود (والعدّ محفوظ).
+    const _CC_DEN = [200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.2, 0.1];
+    const _CC_DRAFT_KEY = 'pos_cash_draft_v1', _CC_HIST_KEY = 'pos_cash_hist_v1', _CC_MAX = 50;
+    let _ccView = 'count', _ccOpenId = null, _ccShowPause = false;
+    function _ccLoad(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e) { return d; } }
+    function _ccStore(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e) { return false; } }
+    function _ccDraft() { const d = _ccLoad(_CC_DRAFT_KEY, null); return (d && typeof d === 'object' && d.den && typeof d.den === 'object') ? d : { den: {}, note: '', at: 0 }; }
+    function _ccHist() { const h = _ccLoad(_CC_HIST_KEY, []); return Array.isArray(h) ? h : []; }
+    function _ccTotal(den) { let t = 0; _CC_DEN.forEach(v => { const n = Math.max(0, Math.floor(+den[v] || 0)); t = _money(t + _money(n * v)); }); return t; }
+    function _ccFilled(d) { return _CC_DEN.filter(v => (+d.den[v] || 0) > 0).length; }
+    function _ccHasDraft(d) { d = d || _ccDraft(); return _ccFilled(d) > 0 || !!(d.note || '').trim(); }
+    function _ccNow() { try { return _serverNow(); } catch(e) { return Date.now(); } } // توقيت السيرفر الموحّد
+    function _ccHM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+    function _ccDayLbl(ms) {
+        const d = new Date(ms), n = new Date(_ccNow()), k = x => x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate();
+        if (k(d) === k(n)) return 'اليوم'; const y = new Date(n); y.setDate(n.getDate() - 1); if (k(d) === k(y)) return 'أمس';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function _ccMoney(n) { return _money(n || 0).toFixed(2); }
+    function _ccVLbl(v) { return v < 1 ? v.toFixed(2) : String(v); }
+    function _ccCls(v) { return v === 200 ? 'ccn200' : v === 100 ? 'ccn100' : v === 50 ? 'ccn50' : v === 20 ? 'ccn20' : (v === 2 || v === 1) ? 'ccns' : 'ccnc'; }
+    function _ccBadge() {
+        const b = document.getElementById('ccBtn'); if (!b) return;
+        const d = _ccDraft();
+        if (_ccHasDraft(d)) { b.textContent = '⏸ ' + _ccMoney(_ccTotal(d.den)); b.classList.add('on'); b.title = 'عدٌّ معلَّق — اضغط لإكماله'; }
+        else { b.textContent = '💵 عدّ'; b.classList.remove('on'); b.title = 'عدّ الصندوق'; }
+    }
+    function _ccIsOpen() { const m = document.getElementById('cashCountBox'); return !!m && m.style.display === 'block'; }
+    function _ccPlace() {
+        const m = document.getElementById('cashCountBox'), q = document.getElementById('quickCashBox'); if (!m) return;
+        const W = window.innerWidth, H = window.innerHeight, r = q ? q.getBoundingClientRect() : null;
+        if (r && r.width > 0 && r.top > 220) { // فوق الصندوق، محاذياً لحافّته اليمنى
+            const w = Math.min(360, Math.max(320, r.width + 14), W - 16);
+            m.style.width = w + 'px'; m.style.left = Math.max(8, Math.min(r.right + 7 - w, W - w - 8)) + 'px';
+            m.style.top = ''; m.style.bottom = Math.max(8, H - r.top + 8) + 'px'; m.style.maxHeight = Math.max(200, r.top - 16) + 'px';
+        } else { // الصندوق غير ظاهر (شاشة صغيرة) ⇒ في الوسط
+            const w = Math.min(360, W - 16); m.style.width = w + 'px'; m.style.left = ((W - w) / 2) + 'px'; m.style.bottom = ''; m.style.top = '8px'; m.style.maxHeight = (H - 16) + 'px';
+        }
+        const bx = m.querySelector('.cc-box'); if (bx) bx.style.maxHeight = m.style.maxHeight;
+    }
+    function _ccHide() { const m = document.getElementById('cashCountBox'); if (m) m.style.display = 'none'; _ccOpenId = null; _ccBadge(); }
+    function cashCountOpen() {
+        const m = document.getElementById('cashCountBox'); if (!m) return;
+        if (_ccIsOpen()) { _ccHide(); return; }
+        _ccView = 'count'; _ccShowPause = _ccHasDraft(); _ccRender();
+        m.style.display = 'block'; _ccPlace();
+        const ins = [...m.querySelectorAll('.cc-dn')], first = ins.find(x => !x.value) || document.getElementById('ccNote');
+        setTimeout(() => { try { first && first.focus(); } catch(e) {} }, 40);
+    }
+    function _ccRender() {
+        const m = document.getElementById('cashCountBox'); if (!m) return;
+        if (_ccView === 'hist') { _ccRenderHist(m); return; }
+        const d = _ccDraft(), t = _ccTotal(d.den), hc = _ccHist().length;
+        const rows = _CC_DEN.map((v, i) => { const n = +d.den[v] || 0;
+            return `<tr><td class="v"><span class="${_ccCls(v)}">${_ccVLbl(v)}</span></td><td class="x">×</td><td><input class="cc-dn" data-v="${v}" data-i="${i}" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${n > 0 ? n : ''}" placeholder="0"></td><td class="x">=</td><td class="a" id="ccA${i}">${n > 0 ? _ccMoney(n * v) : ''}</td></tr>`; }).join('');
+        m.innerHTML = `<div class="cc-box"><div class="cc-hd" style="background:#FF9600"><span>💵 عدّ الصندوق</span><span class="cc-chip">🕒 ${_ccHM(d.at || _ccNow())}</span><button class="cc-x" id="ccClose" title="إغلاق — العدّ يبقى محفوظاً">✕</button></div>
+            <div class="cc-bd">
+                ${_ccShowPause ? `<div class="cc-pause">⏸ عدّ معلَّق منذ ${_ccHM(d.at || _ccNow())} — أكمِل<small>${_ccFilled(d)} من ${_CC_DEN.length}</small></div>` : ''}
+                <table class="cc-den">${rows}<tr class="tot"><td colspan="3">المجموع <span class="ry" id="ccRy">· ${Math.round(t * (EXCHANGE_RATE || 20))} ريال</span></td><td colspan="2" class="a" id="ccTot">${_ccMoney(t)}</td></tr></table>
+                <div class="cc-note">📝<input id="ccNote" maxlength="80" placeholder="ملاحظة…" value="${escapeHtml(d.note || '')}"><button class="cc-qk" data-n="بداية اليوم">بداية اليوم</button><button class="cc-qk" data-n="إغلاق">إغلاق</button><button class="cc-qk" data-n="تسليم">تسليم</button></div>
+                <div id="ccAsk"></div>
+                <div class="cc-two" id="ccTwo"><button class="cc-no" id="ccZero">↺ تصفير</button><button class="cc-ok" id="ccSave">💾 حفظ العدّ</button></div>
+            </div>
+            <div class="cc-ft" id="ccHistBtn"><span>🗂️ العدّات السابقة (${hc})</span><span>◀ عرض</span></div></div>`;
+        _ccPlace();
+        const ins = [...m.querySelectorAll('.cc-dn')], note = document.getElementById('ccNote');
+        const persist = () => {
+            const cur = _ccDraft(), den = {};
+            ins.forEach(x => { const n = Math.max(0, Math.floor(+x.value || 0)); if (n) den[x.dataset.v] = n; });
+            const nd = { den, note: note.value.slice(0, 80), at: cur.at || _ccNow() };
+            if (!_ccHasDraft(nd)) { try { localStorage.removeItem(_CC_DRAFT_KEY); } catch(e) {} } else _ccStore(_CC_DRAFT_KEY, nd);
+            const tt = _ccTotal(den);
+            ins.forEach(x => { const n = +den[x.dataset.v] || 0, c = document.getElementById('ccA' + x.dataset.i); if (c) c.textContent = n ? _ccMoney(n * (+x.dataset.v)) : ''; });
+            document.getElementById('ccTot').textContent = _ccMoney(tt);
+            document.getElementById('ccRy').textContent = '· ' + Math.round(tt * (EXCHANGE_RATE || 20)) + ' ريال';
+            _ccBadge(); const ps = document.querySelector('#cashCountBox .cc-pause small'); if (ps) ps.textContent = _CC_DEN.filter(v => den[v]).length + ' من ' + _CC_DEN.length;
+        };
+        ins.forEach((x, i) => {
+            x.addEventListener('input', () => { const c = x.value.replace(/[^0-9]/g, ''); if (c !== x.value) x.value = c; persist(); });
+            x.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = ins[i + 1] || note; nx.focus(); try { nx.select(); } catch(er) {} } });
+            x.addEventListener('focus', () => { try { x.select(); } catch(e) {} });
+        });
+        note.addEventListener('input', persist);
+        note.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('ccSave').click(); } });
+        m.querySelectorAll('.cc-qk').forEach(b => b.onclick = () => { note.value = b.dataset.n; persist(); });
+        document.getElementById('ccClose').onclick = _ccHide;
+        document.getElementById('ccHistBtn').onclick = () => { _ccView = 'hist'; _ccOpenId = null; _ccRender(); };
+        document.getElementById('ccZero').onclick = () => {
+            if (!_ccHasDraft()) return;
+            _ccAsk('تصفير العدّ الحاليّ؟', '↺ تصفير', true, () => { try { localStorage.removeItem(_CC_DRAFT_KEY); } catch(e) {} _ccShowPause = false; _ccRender(); _ccBadge(); const f = document.querySelector('#cashCountBox .cc-dn'); if (f) f.focus(); });
+        };
+        document.getElementById('ccSave').onclick = () => {
+            persist(); const cd = _ccDraft();
+            if (!_ccFilled(cd)) { _ccMsg('⚠️ لم تُدخل أيّ عدد بعد', true); const f = ins[0]; if (f) f.focus(); return; }
+            const rec = { id: 'K' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: _ccNow(), total: _ccTotal(cd.den), den: cd.den, note: (cd.note || '').trim(), by: currentUser || '' };
+            const h = _ccHist(); h.unshift(rec);
+            if (!_ccStore(_CC_HIST_KEY, h.slice(0, _CC_MAX))) { _ccMsg('⚠️ تعذّر الحفظ على الجهاز — العدّ ما زال في النافذة', true); return; }
+            try { localStorage.removeItem(_CC_DRAFT_KEY); } catch(e) {}
+            try { logActivity('💵', `عدّ الصندوق: ${_ccMoney(rec.total)} DH${rec.note ? ' · ' + rec.note : ''}`); } catch(e) {}
+            _ccShowPause = false; _ccRender(); _ccBadge();
+            _ccMsg(`✅ حُفظ العدّ: ${_ccMoney(rec.total)} DH`);
+        };
+    }
+    function _ccMsg(t, bad) { const a = document.getElementById('ccAsk'); if (!a) return; a.innerHTML = `<div class="cc-msg" style="${bad ? 'background:#FFE1E1;color:#C62828' : ''}">${escapeHtml(t)}</div>`; setTimeout(() => { if (a.isConnected && a.textContent === t) a.innerHTML = ''; }, 2500); }
+    function _ccAsk(text, okLbl, red, fn, host) { // تأكيدٌ داخل النافذة (المتصفّح المدمج يرفض confirm الأصليّة)
+        const a = host || document.getElementById('ccAsk'); if (!a) return; const two = host ? null : document.getElementById('ccTwo'); if (two) two.style.display = 'none'; const back = () => { a.innerHTML = ''; if (two) two.style.display = ''; };
+        a.innerHTML = `<div class="cc-ask"><span>${escapeHtml(text)}</span><button class="cc-no">إلغاء</button><button class="cc-ok${red ? ' red' : ''}">${escapeHtml(okLbl)}</button></div>`;
+        a.querySelector('.cc-no').onclick = () => { back(); };
+        a.querySelector('.cc-ok').onclick = () => { back(); fn(); };
+    }
+    function _ccRenderHist(m) {
+        const h = _ccHist();
+        const items = h.map(r => { const open = r.id === _ccOpenId;
+            return `<div class="cc-it${open ? ' open' : ''}" data-id="${escapeHtml(String(r.id))}"><div class="t">${_ccDayLbl(r.at)} · ${_ccHM(r.at)}</div><div class="am">${_ccMoney(r.total)}</div><div class="nt">${r.note ? escapeHtml(r.note) : '— بلا ملاحظة —'}</div>
+                ${open ? `<div class="dn">${_CC_DEN.filter(v => (+(r.den || {})[v] || 0) > 0).map(v => `<i>${_ccVLbl(v)}×${+r.den[v]}</i>`).join('')}</div>
+                <div class="ac"><button data-a="load">↩️ تحميله في العدّاد</button><button data-a="del" class="r">🗑️ حذف</button></div><div class="cc-hask"></div>` : ''}</div>`; }).join('');
+        m.innerHTML = `<div class="cc-box" style="border-color:#A6D8F7"><div class="cc-hd" style="background:#1CB0F6"><span>🗂️ العدّات السابقة</span><span class="cc-chip">${h.length}</span><button class="cc-x" id="ccBack" title="رجوع إلى العدّ">✕</button></div>
+            <div class="cc-bd">${items || '<p class="cc-empty">لا توجد عدّات محفوظة بعد</p>'}<div class="cc-lock">🔒 آخر ${_CC_MAX} عدّاً · على هذا الجهاز فقط · لا تُرفع إلى السحابة</div></div></div>`;
+        _ccPlace();
+        document.getElementById('ccBack').onclick = () => { _ccView = 'count'; _ccShowPause = _ccHasDraft(); _ccRender(); };
+        m.querySelectorAll('.cc-it').forEach(el => el.onclick = e => {
+            const id = el.dataset.id, act = e.target.closest('button') ? e.target.closest('button').dataset.a : null;
+            if (e.target.closest('.cc-hask')) return;
+            const r = _ccHist().find(x => String(x.id) === id); if (!r) return;
+            if (act === 'del') { _ccAsk('حذف هذا العدّ؟', '🗑️ حذف', true, () => { _ccStore(_CC_HIST_KEY, _ccHist().filter(x => String(x.id) !== id)); _ccOpenId = null; _ccRender(); }, el.querySelector('.cc-hask')); return; }
+            if (act === 'load') {
+                const go = () => { _ccStore(_CC_DRAFT_KEY, { den: Object.assign({}, r.den), note: r.note || '', at: _ccNow() }); _ccView = 'count'; _ccShowPause = true; _ccRender(); _ccBadge(); };
+                if (_ccHasDraft()) _ccAsk('استبدال العدّ المعلَّق؟', '↩️ استبدال', false, go, el.querySelector('.cc-hask')); else go();
+                return;
+            }
+            _ccOpenId = _ccOpenId === id ? null : id; _ccRender();
+        });
+    }
+    (function _ccInit() {
+        const b = document.getElementById('ccBtn'); if (!b) return;
+        b.addEventListener('click', e => { e.stopPropagation(); cashCountOpen(); });
+        _ccBadge();
+        window.addEventListener('resize', () => { if (_ccIsOpen()) _ccPlace(); });
+        // لمسةٌ خارج النافذة (سلّة، منتج، زبون…) ⇒ تختفي — والعدّ محفوظ
+        document.addEventListener('pointerdown', e => {
+            if (!_ccIsOpen()) return;
+            const m = document.getElementById('cashCountBox');
+            if (m.contains(e.target) || e.target.closest('#ccBtn')) return;
+            _ccHide();
+        }, true);
+        // مسح باركود: خارج النافذة ⇒ تختفي ويذهب المسح للبيع كالعادة؛ داخل خانة عدّ ⇒ دفعة القارئ تُعاد للبيع ولا تُكتب في العدّ
+        //   خانة العدد لا تحتاج أكثر من 5 أرقام ⇒ 6 حروفٍ فأكثر تُكتب في خانة عددٍ = باركود (أيّاً كانت سرعة القارئ).
+        //   نعدّ الحروف المُدخلة (beforeinput) لا المفاتيح: يعمل مع القارئ ومع لوحة المفاتيح.
+        let buf = '', el = null, v0 = '', idle = null;
+        const scanDone = () => {
+            clearTimeout(idle); idle = null;
+            const ae = el, code = buf.trim().toUpperCase(); buf = ''; el = null;
+            if (ae) { ae.value = v0; ae.dispatchEvent(new Event('input')); try { ae.blur(); } catch(er) {} }
+            _ccHide();
+            if (code) addProductByBarcode(code);
+        };
+        document.addEventListener('focusin', e => { if (e.target && e.target.classList && e.target.classList.contains('cc-dn')) { clearTimeout(idle); buf = ''; el = e.target; v0 = e.target.value; } }, true);
+        document.addEventListener('beforeinput', e => {
+            const t = e.target; if (!t || !t.classList || !t.classList.contains('cc-dn') || !_ccIsOpen()) return;
+            if (el !== t) { buf = ''; el = t; v0 = t.value; }
+            if (String(e.inputType || '').startsWith('delete')) { buf = ''; setTimeout(() => { if (el === t) v0 = t.value; }, 0); return; }
+            if (!String(e.inputType || '').startsWith('insert') || !e.data) return;
+            buf += e.data;
+            if (buf.length >= 6) { // باركود: لا يُكتب في العدّ — نعيد الخانة كما كانت وننتظر نهايته (Enter أو توقّف القارئ)
+                e.preventDefault();
+                if (t.value !== v0) { t.value = v0; t.dispatchEvent(new Event('input')); }
+                clearTimeout(idle); idle = setTimeout(() => { if (buf.length >= 6) scanDone(); }, 400);
+            }
+        }, true);
+        document.addEventListener('keydown', e => {
+            if (!_ccIsOpen()) return;
+            const m = document.getElementById('cashCountBox'), ae = document.activeElement;
+            if (!ae || !m.contains(ae) || ae.tagName !== 'INPUT') { if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) _ccHide(); return; }
+            if (!ae.classList.contains('cc-dn') || e.key !== 'Enter') return; // خانة الملاحظة: كتابة عاديّة
+            if (el === ae && buf.length >= 6) { e.preventDefault(); e.stopImmediatePropagation(); scanDone(); return; }
+            buf = ''; // Enter عاديّ ⇒ الفئة التالية
+        }, true);
+    })();
 
     // ===== مسح الباركود المباشر — التركيز التلقائي على حقل الباركود =====
     const _barcodeInput = document.getElementById('barcodeInput');
