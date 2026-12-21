@@ -2297,9 +2297,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-54';
+        const APP_VERSION = 'v1.5-b60-55';
         const APP_RELEASE_DATE = '2026-12-21';
-        const APP_BUILD = 6054; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6055; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -4826,13 +4826,34 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             _queueSnapshot(); setTimeout(_dxSchedule, 15000);
         } finally { _dxBusy = false; }
     }
+    // ✅ b60-55: زبونٌ وصل من الوثيقة الرئيسيّة (لا من ورقة) ولم يُعدَّل هنا ⇒ «مرفوع» — وإلّا أُعيد رفعه (صدى)
+    let _dxSnapMarks = null; // علامات الصورة الجارية (مرجع «النظيف» أثناءها)
+    function _dxPreMerge() {
+        const ref = _dxSnapMarks ? _dxSnapMarks.c : _dx.c, m = {};
+        customers.forEach(c => { m[c.id] = ref[c.id] === _dxHash(c); });
+        return m;
+    }
+    function _dxMergedMarks(pre) { // بصمات ما كان نظيفاً أو جديداً، بحالته المدموجة (الموجودة في السحابة)
+        const m = {}; customers.forEach(c => { if (pre[c.id] !== false) m[c.id] = _dxHash(c); }); return m;
+    }
+    function _dxPostMerge(pre) { Object.assign(_dx.c, _dxMergedMarks(pre)); _dxPersist(); }
+    let _dxSaveMarks = null; // ✅ b60-55: تُطبَّق بعد نجاح الحفظ فقط (عمليّةٌ أثناء الحفظ تبقى «متغيّرة»)
     async function _dxSnapshot() {
         // العلامات تُلتقط قبل الصورة: كلّ ما فيها داخلٌ في الصورة حتماً؛ وما يتغيّر أثناءها يبقى للدفتر التالي
         const marks = _dxCapture(), before = localStorage.getItem('pos_last_save');
-        await _cloudSave();
+        const prevC = Object.assign({}, _dx.c), prevDel = _dx.del; // ✅ b60-55
+        _dxSnapMarks = marks;
+        try { await _cloudSave(); } finally { _dxSnapMarks = null; }
         try { await _stkPush(getShopCode()); } catch(e) {} // ✅ b60-50
         if (localStorage.getItem('pos_last_save') !== before) {
-            Object.assign(_dx, marks); _dx.lastSnap = _serverNow(); _dx.base = _dx.lastSnap; _dx.n = 0; _dxPersist();
+            // ✅ b60-55: دمجٌ لا استبدال — علامةٌ تغيّرت أثناء الصورة (ورقةٌ وصلت، أو دمجٌ من السحابة) تبقى كما هي
+            const c = {}; Object.keys(marks.c).forEach(id => { c[id] = marks.c[id]; });
+            Object.keys(_dx.c).forEach(id => { if (_dx.c[id] !== prevC[id] || c[id] === undefined) c[id] = _dx.c[id]; });
+            _dx.c = c;
+            ['s', 'p', 'o'].forEach(k => { _dx[k] = Object.assign({}, marks[k], _dx[k]); });
+            if (_dx.del === prevDel) _dx.del = marks.del;
+            _dx.hv = 2;
+            _dx.lastSnap = _serverNow(); _dx.base = _dx.lastSnap; _dx.n = 0; _dxPersist();
             _dxCleanup(getShopCode());
             return true;
         }
@@ -5262,7 +5283,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         }
         if (_netDown && fromProbe !== true) { _queueSnapshot(); _netDownLabel(); return; } // ✅ b60-17
 
-        _isSavingToCloud = true;
+        _isSavingToCloud = true; _dxSaveMarks = null; // ✅ b60-55
         if (fromProbe !== true) _cloudBusy('جارٍ الحفظ'); // ✅ b60-15 (الفحص الصامت بلا نقاط — b60-17)
         try {
             await _withTimeout(_ensureAuth(), _NET_TIMEOUT_MS); // ✅ b60-16
@@ -5295,7 +5316,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     payload.opLog = _mergeOpLogs(_opLog, remote.opLog || []);
                     payload.opBase = _opBase; // ✅ b56: ارفع الصورة السائدة
                     _opLog = payload.opLog;
+                    const _pre = _dxPreMerge(); // ✅ b60-55
                     _applyData(payload);
+                    _dxSaveMarks = _dxMergedMarks(_pre); // ✅ b60-55: آخر محاولةٍ هي التي تُكتب
                     // أعد بناء البيانات المؤقتة من الصورة + الدفتر
                     const _rep = _replayFull(_opLog, carts, floatingCards);
                     floatingCards = _rep.floatingCards; carts = _rep.carts; linkedCustomers = _rep.linkedCustomers;
@@ -5374,6 +5397,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 
             const savedAtMs = new Date().getTime();
             localStorage.setItem('pos_last_save', String(savedAtMs));
+            if (_dxSaveMarks) { Object.assign(_dx.c, _dxSaveMarks); _dxSaveMarks = null; _dxPersist(); } // ✅ b60-55
 
             // ✅ اقرأ النتيجة النهائية بعد الـ transaction لمعايرة التوقيت ودمج opLog فقط
             const finalDoc = await _withTimeout(ref.get(), _NET_TIMEOUT_MS); // ✅ b60-16
@@ -5597,7 +5621,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             _opLog = mergedOpLog;
             try { localStorage.setItem(_OPLOG_KEY, JSON.stringify(_opLog)); } catch(e) {}
             // طبّق البيانات الدائمة
+            const _dxPre = _dxPreMerge(); // ✅ b60-55
             _applyData(merged);
+            _dxPostMerge(_dxPre); // ✅ b60-55: ما جاء من السحابة لا يُعاد رفعه
             // طبّق الصورة + الدفتر المدموج على البيانات المؤقتة
             const replayed = _replayFull(mergedOpLog, merged.carts || carts, merged.floatingCards || floatingCards);
             floatingCards   = replayed.floatingCards;
@@ -5674,7 +5700,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 const local = { products, customers, carts, floatingCards, salesLog, paymentLog, linkedCustomers, opLog: _opLog };
                 mergedLoad = _mergeData(local, d);
             }
+            const _dxPre = _dxPreMerge(); // ✅ b60-55
             _applyData(mergedLoad);
+            _dxPostMerge(_dxPre); // ✅ b60-55
             // ✅ b56: اجلب غرفة الرف وادمجها (الأحدث ختماً لكل منتج يفوز)
             if (_metaMode) {
                 try { await _fetchProductChunks(code, null); } catch(ce) { console.warn('[PAR POS] chunk load:', ce); }
