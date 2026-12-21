@@ -2297,9 +2297,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-53';
+        const APP_VERSION = 'v1.5-b60-54';
         const APP_RELEASE_DATE = '2026-12-21';
-        const APP_BUILD = 6053; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6054; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -5284,6 +5284,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 } else {
                     const remote = doc.data();
                     { const _nw = _docNeedsNewer(remote); if (_nw) throw new Error('NEWER_APP_REQUIRED: ' + _nw); } // ✅ b60-19: الحارس
+                    if (_wipeIsNew(remote)) throw new Error('SHOP_WIPED: ' + remote.wipeId); // ✅ b60-54: مُسح المحلّ من جهازٍ آخر — لا ترفع القديم
                     try { if (remote.cz !== undefined) { remote.customers = _czDecCustomers(remote.cz); delete remote.cz; } }
                     catch(ce) { throw new Error('NEWER_APP_REQUIRED: تعذّر فكّ الشكل المختصر: ' + (ce && ce.message ? ce.message : ce)); } // ✅ b60-19: القارئ
                     // ✅ b43 (إصلاح محو الزبون): ادمج دائماً — لا تكتب حالتك فوق السحابة.
@@ -5333,6 +5334,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 payload.archiveBoxes  = _archiveBoxes  || 0;
                 payload.custArchiveBoxes = _custArchiveBoxes || 0; // ✅ b59-3
                 if (doc.exists && typeof doc.data().minBuild === 'number') payload.minBuild = doc.data().minBuild; // ✅ b60-19: احفظ شرط البناء كما هو
+                if (doc.exists && doc.data().wipeId) { payload.wipeId = doc.data().wipeId; payload.wipedAt = doc.data().wipedAt || 0; } // ✅ b60-54: ختم المسح يبقى
                 // ✅ b60-20: الكاتب — الزبائن تُرفع بالشكل المختصر. أقلّ نسخة تقرؤه: b60-19 (6019).
                 payload.minBuild = Math.max(typeof payload.minBuild === 'number' ? payload.minBuild : 0, _CZ_MIN_READER);
                 if ((payload.customers || []).some(c => (c.transactions || []).some(_isNewTxType))) payload.minBuild = Math.max(payload.minBuild, _MIN_BUILD_NEWTX); // ✅ b60-22: الأقدم لا تحسب الأنواع الجديدة
@@ -5414,6 +5416,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         } catch(err) {
             // ✅ b50: رسائل أوضح حسب نوع الخطأ
             const errMsg = String(err.message || err);
+            if (errMsg.indexOf('SHOP_WIPED: ') !== -1) { _adoptWipe(errMsg.replace(/^.*SHOP_WIPED:\s*/, '')); return; } // ✅ b60-54
             if (errMsg.indexOf('NEWER_APP_REQUIRED') !== -1) { _lockForNewer(errMsg.replace(/^.*NEWER_APP_REQUIRED:\s*/, '')); _queueSnapshot(); return; } // ✅ b60-19: الحارس — لا إنذار حفظ ولا كنس
             const _outage = errMsg.indexOf('timeout:') === 0 || errMsg.includes('network') || errMsg.includes('offline') || errMsg.includes('unavailable'); // ✅ b60-17
             if (_outage) {
@@ -5524,6 +5527,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const d = doc.data();
             if (_newerLock) return; // ✅ b60-19: الحارس — لا دمج
             { const _nw = _docNeedsNewer(d); if (_nw) { _lockForNewer(_nw); return; } }
+            if (_wipeIsNew(d)) { _adoptWipe(d.wipeId); return; } // ✅ b60-54: مُسح من جهازٍ آخر ⇒ لا دمج
             if (!_czDecodeDoc(d)) return; // ✅ b60-19: القارئ
             // ✅ b41: عايِر فرق التوقيت من ختم السيرفر في كل تحديث
             // ✅ b60-51: لا معايرة من وثيقةٍ قد يكون عمرها ساعات (كان يُفسد الوقت عند الفتح)
@@ -5649,6 +5653,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const d = doc.data();
             if (_newerLock) return false; // ✅ b60-19: الحارس
             { const _nw = _docNeedsNewer(d); if (_nw) { _lockForNewer(_nw); return false; } }
+            if (_wipeIsNew(d)) { _adoptWipe(d.wipeId); return false; } // ✅ b60-54
             if (!_czDecodeDoc(d)) return false; // ✅ b60-19: القارئ
             // دمج مع فحص 24 ساعة
             const remoteTimeLoad = d.savedAt ? new Date(d.savedAt).getTime() : 0;
@@ -5861,6 +5866,49 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         floatingCards = []; salesLog = []; paymentLog = []; saveAllData();
     }
 
+    // ✅ b60-54: ختم المسح — كلّ مسحٍ يكتب wipeId في الوثيقة. جهازٌ يحمل بيانات ما قبل المسح
+    //   (مفتوحٌ أثناءه، أو مغلقٌ ثمّ فُتح) يرى ختماً لا يعرفه ⇒ يمسح ذاكرته ويأخذ النظيف بدل الدمج.
+    //   جهازٌ لم يُزامن قطّ (بلا pos_last_save) ⇒ يحفظ الختم فقط ولا يُمسح.
+    const _WIPE_SEEN_KEY = 'pos_wipe_seen_v1', _WIPE_MIN_BUILD = 6054;
+    let _wipeAdopting = false;
+    function _wipeIsNew(d) {
+        if (!d || !d.wipeId) return false;
+        let seen = ''; try { seen = localStorage.getItem(_WIPE_SEEN_KEY) || ''; } catch(e) {}
+        if (seen === d.wipeId) return false;
+        let synced = false; try { synced = !!localStorage.getItem('pos_last_save'); } catch(e) {}
+        if (!synced) { try { localStorage.setItem(_WIPE_SEEN_KEY, d.wipeId); } catch(e) {} return false; }
+        return true;
+    }
+    function _wipeLocalState() {
+        // ✅ b60-53: صفّر حالة الأوراق والمخزون وإصدارات المنتجات (وإلّا ظنّ الجهاز أنّ القديم مرفوع)
+        _dx = { c: {}, s: {}, p: {}, o: {}, del: '', n: 0, lastSnap: 0, base: 0, mine: [], hv: 2 };
+        _stk = {}; _stkInit = false; _stkSeenAt = 0; _pv = {};
+        ['pos_dx_state_v1', 'pos_stk_known_v2', 'pos_pv_v1'].forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
+        // صفّر كل مصادر الاستعادة المحلية (فلا replay ولا شواهد تُحيي الموتى)
+        _opLog = []; _opBase = { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} };
+        _deletedCustomers = {}; _deletedProducts = {}; _deletedSales = {};
+        _archiveCutoff = ''; _archiveBoxes = 0; _custArchiveBoxes = 0;
+        _appliedChunkSigs = {}; _chunkCooldown = {}; _offlineQueue = [];
+        _archPend = {}; _archJust = null; // ✅ b60-24
+        _saveFailStreak = 0; _failSweepGuard = 0;
+        ['pos_opbase_v1','pos_oplog_v1','pos_chunk_sigs_v1','pos_archive_cutoff_v1','pos_archive_boxes_v1','pos_custarchive_boxes_v1','pos_deleted_customers_v1','pos_deleted_products_v1','pos_deleted_sales_v1','pos_offline_queue','pos_last_save','pos_arch_pending_v1']
+            .forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
+        // ضع الافتراضيّ النظيف محلياً (resetToDefault يملأ الافتراضيّ ويحفظ محلياً)
+        resetToDefault();
+    }
+    // ✅ b60-54: جهازٌ آخر مسح المحلّ ⇒ أوقف كلّ رفعٍ ومستمع، نظّف، احفظ الختم، أعد التحميل (فيأخذ النظيف)
+    function _adoptWipe(id) {
+        if (_wipeAdopting || !id) return; _wipeAdopting = true;
+        _dxFrozen = true; try { clearTimeout(_dxTimer); } catch(e) {}
+        [_cloudListener, _dxUnsub, _stkUnsub, _chunkListener].forEach(u => { try { if (u) u(); } catch(e) {} });
+        _cloudListener = null; _dxUnsub = null; _stkUnsub = null; _chunkListener = null;
+        try { _wipeLocalState(); } catch(e) { console.error('[PAR POS] adopt wipe:', e); }
+        try { localStorage.setItem(_WIPE_SEEN_KEY, id); } catch(e) {}
+        try { logActivity('🧹', 'مُسح المحلّ من جهازٍ آخر — نُظِّف هذا الجهاز'); } catch(e) {}
+        console.warn('[PAR POS] 🧹 b60-54: مُسح المحلّ من جهازٍ آخر — تنظيف وإعادة تحميل');
+        setTimeout(() => { try { alert('🧹 مُسح هذا المحلّ من جهازٍ آخر.\n\nنُظِّف هذا الجهاز ليطابقه، وسيُعاد تحميل البرنامج الآن.'); } catch(e) {} location.reload(); }, 200);
+    }
+
     // ✅ b59-7: مسحٌ مدمّر كامل لبدء محلٍّ جديد نظيف — من الزرّ فقط، بعد تأكيد مزدوج.
     //   منفصلٌ تماماً عن resetToDefault (التي يستدعيها التحميل) — لا يمسّه التحميل أبداً.
     //   يمسح: السحابة (وثيقة المحل + كل المجموعات الفرعية) + كل الحالة المحلية المُستعيدة
@@ -5884,30 +5932,20 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     }
                 } catch(e) { console.warn('[PAR POS] wipe ' + sub + ':', e); }
             }
-            // ✅ b60-53: صفّر حالة الأوراق والمخزون وإصدارات المنتجات (وإلّا ظنّ الجهاز أنّ القديم مرفوع)
-            _dx = { c: {}, s: {}, p: {}, o: {}, del: '', n: 0, lastSnap: 0, base: 0, mine: [], hv: 2 };
-            _stk = {}; _stkInit = false; _stkSeenAt = 0; _pv = {};
-            ['pos_dx_state_v1', 'pos_stk_known_v2', 'pos_pv_v1'].forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
-            // (2) صفّر كل مصادر الاستعادة المحلية (فلا replay ولا شواهد تُحيي الموتى)
-            _opLog = []; _opBase = { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} };
-            _deletedCustomers = {}; _deletedProducts = {}; _deletedSales = {};
-            _archiveCutoff = ''; _archiveBoxes = 0; _custArchiveBoxes = 0;
-            _appliedChunkSigs = {}; _chunkCooldown = {}; _offlineQueue = [];
-            _archPend = {}; _archJust = null; // ✅ b60-24
-            _saveFailStreak = 0; _failSweepGuard = 0;
-            ['pos_opbase_v1','pos_oplog_v1','pos_chunk_sigs_v1','pos_archive_cutoff_v1','pos_archive_boxes_v1','pos_custarchive_boxes_v1','pos_deleted_customers_v1','pos_deleted_products_v1','pos_deleted_sales_v1','pos_offline_queue','pos_last_save','pos_arch_pending_v1']
-                .forEach(k => { try { localStorage.removeItem(k); } catch(e) {} });
-            // (3) ضع الافتراضيّ النظيف محلياً (resetToDefault يملأ الافتراضيّ ويحفظ محلياً)
-            resetToDefault();
+            // (2)+(3) صفّر الحالة المحلّيّة وضع الافتراضيّ — ✅ b60-54: دالّة مشتركة مع التبنّي في الأجهزة الأخرى
+            _wipeLocalState();
+            const _wid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
             // (4) اكتب الوثيقة النظيفة في السحابة بـ set — استبدالٌ كامل، لا دمج
             const cleanPayload = {
                 products, customers, carts, floatingCards, salesLog: [], paymentLog: [],
                 linkedCustomers: {}, opLog: [], opBase: { ts: 0, carts: [], floatingCards: [], linkedCustomers: {} },
                 deletedCustomers: {}, deletedProducts: {}, deletedSales: {},
                 archiveCutoff: '', archiveBoxes: 0, custArchiveBoxes: 0, savedAt: _serverNow(),
-                minBuild: _DX_MIN_BUILD // ✅ b60-53: الحارس يبقى بعد المسح (النسخ القديمة لا تكتب)
+                minBuild: _WIPE_MIN_BUILD, // ✅ b60-53 → b60-54: بعد المسح لا تكتب إلّا نسخةٌ تعرف ختم المسح
+                wipeId: _wid, wipedAt: _serverNow() // ✅ b60-54: ختم المسح — الأجهزة الأخرى تتنظّف وحدها
             };
             await shopRef.set(cleanPayload);
+            try { localStorage.setItem(_WIPE_SEEN_KEY, _wid); } catch(e) {}
             // ✅ b60-53: الوثيقة النظيفة = صورة ⇒ علّم كلّ شيء «مرفوعاً»، ثمّ ازرع المخزون من جديد
             Object.assign(_dx, _dxCapture()); _dx.lastSnap = _serverNow(); _dx.base = _dx.lastSnap; _dxPersist();
             _dxFrozen = false;
