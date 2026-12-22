@@ -1,6 +1,6 @@
 {
-  "name": "IGH-SOFT | PAR POS",
-  "short_name": "PAR POS",
+  "name": "IGH-SOFT | IGH POS",
+  "short_name": "IGH POS",
   "description": "نظام نقاط البيع - IGH-SOFT",
   "start_url": "/pos/",
   "scope": "/pos/",
