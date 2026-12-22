@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-58 "الوصل الذكيّ + IGH POS" (طباعة فقط — لا يمسّ البيانات)
+    ✅ الوصل: مفصّل / اقتصاديّ / تلقائيّ (النقديّ اقتصاديّ، والدَّين مفصّل). الترتيب: المنتج · العدد · السعر · المجموع.
+    ✅ أسود صافٍ وعريض، خطوط متّصلة، بلا رموز. الاسم الطويل في سطرين (خيار لكلّ نوع). سطر «قطع · منتجات».
+    ✅ وصل الدَّين: رصيدك قبل الفاتورة + الفاتورة = عليك الآن (من دفتر الزبون، عند تاريخ الفاتورة).
+    ✅ كشف الحساب: اسم المحلّ، بلا هاتف الزبون، أقدم دَين + آخر دفعة، محتوى السلال اختياريّ، «بقي»/✓ للتاجر فقط.
+    ✅ الاسم IGH POS + أيقونة الحرف I (manifest_test.json + icon-i-*.png — لا يمسّ أيقونة التاجر).
+  ============================================================
   PAR POS — الإصدار: b60-33 "الجرد"
     ✅ الجرد في وثيقة مستقلّة shops/{code}/jard/current — لا يمسّ المخزون حتى «✅ اعتماد».
        البدء من نافذة المخزن (المالك) مع عدّ الصندوق بالفئات؛ العدّ من الشريط البرتقاليّ (المالك والموظّف).
@@ -770,7 +777,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet"> <!-- ✅ b60-25: الخط المستدير لنافذة الزبائن (من الإنترنت؛ بدونه يظهر الخط الحالي) -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>IGH-SOFT | PAR POS</title>
+    <title>IGH-SOFT | IGH POS</title>
     <style>
         * { box-sizing: border-box; user-select: none; touch-action: manipulation; }
         body { margin: 0; padding: 10px; background: #e2e8f0; font-family: 'Segoe UI', sans-serif; direction: rtl; }
@@ -2414,10 +2421,10 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-57';
+        const APP_VERSION = 'v1.5-b60-58';
         const APP_RELEASE_DATE = '2026-12-22';
-        const APP_BUILD = 6057; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
-        document.title = 'IGH-SOFT | PAR POS ' + APP_VERSION;
+        const APP_BUILD = 6058; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
             document.querySelectorAll('[data-app-date]').forEach(function (e) { e.textContent = APP_RELEASE_DATE; });
@@ -2441,11 +2448,11 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const _auth = firebase.auth();
     </script>
     <!-- PWA -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest_test.json"><link rel="icon" href="icon-i-192.png"><link rel="apple-touch-icon" href="icon-i-192.png">
     <meta name="theme-color" content="#1e293b">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="PAR POS">
+    <meta name="apple-mobile-web-app-title" content="IGH POS">
 </head>
 <body>
 
@@ -2479,7 +2486,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 <div id="splashScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#1e293b;z-index:99999;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;">
   <div style="font-size:48px;font-weight:bold;color:white;letter-spacing:4px;">IGH-SOFT</div>
   <div style="font-size:16px;color:#94a3b8;">نظام نقاط البيع للبقالة</div>
-  <div style="font-size:13px;color:#475569;">PAR POS <span data-app-version></span></div>
+  <div style="font-size:13px;color:#475569;">IGH POS <span data-app-version></span></div>
   <div style="margin-top:20px;width:200px;height:4px;background:#334155;border-radius:4px;overflow:hidden;">
     <div id="splashProgress" style="height:100%;width:0%;background:#3b82f6;border-radius:4px;"></div>
   </div>
@@ -2533,7 +2540,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     </div>
 
     <div class="column col-right" style="display:flex; flex-direction:column;">
-        <div class="column-header"><span>📦 PAR POS</span><div style="display:flex;gap:6px;align-items:center;"><span id="devicesIndicator" style="font-size:11px;color:#94a3b8;display:none;background:rgba(255,255,255,0.1);border-radius:20px;padding:2px 8px 2px 6px;display:inline-flex;align-items:center;gap:4px;" title="عدد الأجهزة المتصلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="devicesCount" style="font-weight:bold;color:#e2e8f0;">1</span></span><span id="cloudStatusIndicator" style="font-size:10px;color:#94a3b8;"></span><button id="lockBtn" style="background:#ef4444;padding:4px 10px;font-size:11px;display:none;" onclick="lockSystem()">🔒</button><button id="generalSettingsBtn" title="⚙️ إعدادات" style="background:#6d28d9; padding:4px 10px; font-size:13px;">⚙️</button></div></div>
+        <div class="column-header"><span>📦 IGH POS</span><div style="display:flex;gap:6px;align-items:center;"><span id="devicesIndicator" style="font-size:11px;color:#94a3b8;display:none;background:rgba(255,255,255,0.1);border-radius:20px;padding:2px 8px 2px 6px;display:inline-flex;align-items:center;gap:4px;" title="عدد الأجهزة المتصلة"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#94a3b8;flex-shrink:0"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span id="devicesCount" style="font-weight:bold;color:#e2e8f0;">1</span></span><span id="cloudStatusIndicator" style="font-size:10px;color:#94a3b8;"></span><button id="lockBtn" style="background:#ef4444;padding:4px 10px;font-size:11px;display:none;" onclick="lockSystem()">🔒</button><button id="generalSettingsBtn" title="⚙️ إعدادات" style="background:#6d28d9; padding:4px 10px; font-size:13px;">⚙️</button></div></div>
         <div style="padding: 12px; display: flex; flex-direction: column; flex: 1; min-height: 0; box-sizing: border-box;">
             <!-- ✅ b55-3: المنتجات في الأعلى -->
             <div class="column-header" style="background:#334155; display:flex; justify-content:space-between; align-items:center;">
@@ -2634,17 +2641,28 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         
         <div class="settings-section">
             <h4>🖨️ تنسيق الإيصال</h4>
-            <div class="form-row checkbox"><label><input type="checkbox" id="showBarcode" checked> إظهار الباركود في الإيصال</label></div>
+            <div class="form-row"><label>نوع الوصل</label><select id="receiptStyle"><option value="auto">🤖 تلقائيّ — النقديّ اقتصاديّ، والدَّين مفصّل</option><option value="detailed">🧾 مفصّل دائماً</option><option value="eco">✂️ اقتصاديّ دائماً (أقصر ورق)</option></select></div>
+            <div class="form-row checkbox"><label><input type="checkbox" id="wrapDetailed" checked> الاسم الطويل في سطرين — الوصل المفصّل</label></div>
+            <div class="form-row checkbox"><label><input type="checkbox" id="wrapEco"> الاسم الطويل في سطرين — الوصل الاقتصاديّ</label></div>
+            <div class="form-row checkbox"><label><input type="checkbox" id="rxBarcode"> إظهار الباركود تحت المنتج (المفصّل فقط)</label></div>
+            <div class="form-row checkbox" style="display:none"><label><input type="checkbox" id="showBarcode" checked> إظهار الباركود في الإيصال</label></div>
             <div class="form-row checkbox"><label><input type="checkbox" id="showInvoiceNumber" checked> إظهار رقم الفاتورة</label></div>
             <div class="form-row checkbox"><label><input type="checkbox" id="showDateTime" checked> إظهار تاريخ ووقت الشراء</label></div>
             <div class="form-row checkbox"><label><input type="checkbox" id="showAmountInWords"> إظهار المبلغ بالحروف</label></div>
             <div class="form-row"><label>عدد النسخ</label><select id="copiesCount"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
             <div class="form-row"><label>حجم الورق</label><select id="paperSize"><option value="58mm">58mm</option><option value="80mm">80mm</option><option value="A4">A4</option></select></div>
         </div>
+
+        <div class="settings-section">
+            <h4>📋 كشف حساب الزبون</h4>
+            <div class="form-row checkbox"><label><input type="checkbox" id="stCartItems"> إظهار محتوى السلال (منتجات كلّ سلّة)</label></div>
+            <div class="form-row checkbox"><label><input type="checkbox" id="stPayTags"> علامات التسديد «بقي» و✓ (نسخة التاجر)</label></div>
+        </div>
         
         <div class="modal-buttons">
             <button id="saveSettingsBtn" class="btn-success">💾 حفظ الإعدادات</button>
-            <button id="previewReceiptBtn" class="btn-info">🖨️ معاينة الإيصال</button>
+            <button id="previewReceiptBtn" class="btn-info">🖨️ نموذج نقديّ</button>
+            <button id="previewDebtReceiptBtn" class="btn-info">🖨️ نموذج دَين</button>
             <button id="resetSettingsBtn" class="btn-warning">🔄 استعادة الافتراضي</button>
             <button id="closeSettingsBtn" class="cancel-delete">❌ إلغاء</button>
         </div>
@@ -3054,7 +3072,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     <div style="background:#1e293b; border-radius:20px; padding:30px 20px; margin-bottom:20px;">
       <div style="font-size:32px; font-weight:bold; color:white; letter-spacing:2px;">IGH-SOFT</div>
       <div style="font-size:13px; color:#94a3b8; margin-top:6px;">نظام نقاط البيع للبقالة</div>
-      <div style="font-size:11px; color:#475569; margin-top:4px;">PAR POS</div>
+      <div style="font-size:11px; color:#475569; margin-top:4px;">IGH POS</div>
     </div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px; text-align:right;">
       <div style="background:#f8fafc; border-radius:16px; padding:10px;">
@@ -3152,8 +3170,12 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         showCostPrice: false,
         showAmountInWords: false,
         copiesCount: 1,
-        paperSize: "80mm"
+        paperSize: "80mm",
+        // ✅ b60-58: نوع الوصل + الاسم في سطرين + كشف الحساب
+        receiptStyle: "auto", wrapDetailed: true, wrapEco: false, rxBarcode: false,
+        stCartItems: false, stPayTags: false
     };
+    const _RX_BOOL = ["wrapDetailed", "wrapEco", "rxBarcode", "stCartItems", "stPayTags"];
     
     function loadReceiptSettings() {
         const saved = localStorage.getItem('pos_receipt_settings');
@@ -3179,6 +3201,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         document.getElementById('showAmountInWords').checked = receiptSettings.showAmountInWords;
         document.getElementById('copiesCount').value = receiptSettings.copiesCount;
         document.getElementById('paperSize').value = receiptSettings.paperSize;
+        document.getElementById("receiptStyle").value = receiptSettings.receiptStyle || "auto";
+        _RX_BOOL.forEach(k => { const el = document.getElementById(k); if (el) el.checked = !!receiptSettings[k]; });
     }
     
     function saveReceiptSettings() {
@@ -3200,6 +3224,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             copiesCount: parseInt(document.getElementById('copiesCount').value),
             paperSize: document.getElementById('paperSize').value
         };
+        receiptSettings.receiptStyle = document.getElementById("receiptStyle").value || "auto";
+        _RX_BOOL.forEach(k => { const el = document.getElementById(k); if (el) receiptSettings[k] = !!el.checked; });
         localStorage.setItem('pos_receipt_settings', JSON.stringify(receiptSettings));
         alert('✅ تم حفظ إعدادات الإيصال');
     }
@@ -3221,7 +3247,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             showCostPrice: false,
             showAmountInWords: false,
             copiesCount: 1,
-            paperSize: "80mm"
+            paperSize: "80mm",
+            receiptStyle: "auto", wrapDetailed: true, wrapEco: false, rxBarcode: false,
+            stCartItems: false, stPayTags: false
         };
         localStorage.setItem('pos_receipt_settings', JSON.stringify(receiptSettings));
         loadReceiptSettings();
@@ -3285,6 +3313,73 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     // ✅ b57-11: بوّابة الطباعة الموحّدة — كل المطبوعات تمرّ من هنا.
     //    تعالج البهتان (أسود صافٍ، لا رمادي/ألوان — الحرارية لا تعرفها)
     //    والهدر (@page بعرض الورق وطول المحتوى auto وهوامش صفر).
+    // ✅ b60-58: الوصل وكشف الحساب الجديدان — أسود صافٍ وعريض بنفس الأحجام، خطوط متّصلة، بلا رموز تعبيريّة.
+    //    أصنافٌ جديدة (rx-*) فقط: بقيّة المطبوعات (المخزون، الإحصائيات…) لا تُمسّ.
+    function _rxCSS(paper) {
+        const s = paper === '58mm';
+        const fs = (a, b) => s ? b : a;
+        return `
+        .rx { font-family: Tahoma, 'Segoe UI', Arial, sans-serif; font-weight: 700; line-height: 1.4; font-size: ${fs('11.5px','10px')}; }
+        .rx * { font-weight: 700; }
+        .rx b, .rx .rx-b, .rx th { font-weight: 900; }
+        .rx-c { text-align: center; }
+        .rx-st { font-size: ${fs('16px','13.5px')}; font-weight: 900 !important; text-align: center; }
+        .rx-sm { font-size: ${fs('10.5px','9.5px')}; }
+        .rx-hr { border-top: 2px solid #000; margin: 4px 0; }
+        .rx-hr2 { border-top: 3px solid #000; margin: 4px 0; }
+        .rx-row { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+        .rx-ttl { font-size: ${fs('13px','11.5px')}; font-weight: 900 !important; }
+        .rx-pay { border: 2px solid #000; border-radius: 3px; padding: 0 4px; font-weight: 900 !important; white-space: nowrap; }
+        table.rx-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: ${fs('11.5px','10px')}; }
+        table.rx-tbl col.x-n { width: ${fs('52%','44%')}; } table.rx-tbl col.x-q { width: ${fs('16%','18%')}; }
+        table.rx-tbl col.x-p { width: ${fs('15%','18%')}; } table.rx-tbl col.x-t { width: ${fs('17%','20%')}; }
+        table.rx-tbl th { border-bottom: 2px solid #000; padding: 2px 1px; font-size: ${fs('10.5px','9.5px')}; text-align: center; }
+        table.rx-tbl td { padding: 2px 1px; text-align: center; vertical-align: top; overflow: hidden; }
+        table.rx-tbl .n { text-align: right; }
+        table.rx-tbl td.t { font-weight: 900; }
+        .rx-nm { display: block; overflow: hidden; word-break: break-word; }
+        .rx-w1 .rx-nm { white-space: nowrap; text-overflow: ellipsis; }
+        .rx-w2 .rx-nm { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-height: 2.8em; }
+        .rx-bc { font-size: ${fs('9.5px','8.5px')}; direction: ltr; text-align: right; }
+        .rx-tot { display: flex; justify-content: space-between; font-size: ${fs('15px','13px')}; font-weight: 900 !important; margin-top: 3px; }
+        .rx .rx-inv, .rx .rx-inv * { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .rx-inv { padding: 2px 6px; }
+        .rx-box { border: 2px solid #000; border-radius: 5px; padding: 2px 6px; margin-top: 4px; }
+        .rx-big { font-size: ${fs('14px','12.5px')}; font-weight: 900 !important; border-top: 2px solid #000; margin-top: 2px; padding-top: 2px; }
+        .rx-ft { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: ${fs('9.5px','8.5px')}; font-weight: 900 !important; direction: ltr; margin-top: 4px; }
+        .rx-ft svg { width: 16px; height: 16px; } .rx-d .rx-ft svg { width: 24px; height: 24px; }
+        .rx-e .rx-tot { font-size: ${fs('16px','13.5px')}; }
+        .rx-it { border-bottom: 1px solid #000; padding: 2px 0; }
+        .rx-it:last-child { border-bottom: 0; }
+        .rx-l1 { display: flex; justify-content: space-between; gap: 4px; }
+        .rx-l2 { display: flex; justify-content: space-between; gap: 4px; font-size: ${fs('10px','9px')}; }
+        .rx-tag { border: 1.5px solid #000; border-radius: 3px; padding: 0 3px; font-weight: 900 !important; }
+        .rx-cart { font-size: ${fs('10px','9px')}; padding-right: 8px; }
+        .rx-cart div { display: flex; justify-content: space-between; gap: 4px; }
+        .rx-num { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }`;
+    }
+    // شعار IGH POS أبيض/أسود صغير للمطبوعات (مظلّة + حرف I)
+    const _RX_LOGO = '<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#000"/><path d="M64 132h384v58H64z" fill="#fff"/><rect x="186" y="262" width="140" height="40" rx="10" fill="#fff"/><rect x="226" y="262" width="60" height="180" fill="#fff"/><rect x="186" y="402" width="140" height="40" rx="10" fill="#fff"/></svg>';
+    function _rxCount(n, one, few, many) { n = Math.round(n * 1000) / 1000; const two = { 'قطعة': 'قطعتان', 'منتج': 'منتجان' }[one]; return `${_qty(n)} ${n === 1 ? one : (n === 2 && two ? two : (n >= 2 && n <= 10 ? few : many))}`; }
+    // ملخّص القطع: «9 قطع + 1 بالوزن · 5 منتجات»
+    function _rxPieces(items) {
+        let pc = 0, kg = 0; (items || []).forEach(i => { if (i.weight) kg++; else pc += (Number(i.qty) || 0); });
+        const parts = [];
+        if (pc > 0) parts.push(_rxCount(pc, 'قطعة', 'قطع', 'قطعة'));
+        if (kg > 0) parts.push(`${kg} بالوزن`);
+        return parts.join(' + ') + ' · ' + _rxCount((items || []).length, 'منتج', 'منتجات', 'منتجاً');
+    }
+    // رصيد الزبون قبل الفاتورة وبعدها — من دفتره نفسه، وعند تاريخ الفاتورة (إعادة الطباعة لا تأخذ رصيد اليوم)
+    function _rxDebt(custId, txId, total) {
+        const c = (typeof customers !== 'undefined' ? customers : []).find(x => String(x.id) === String(custId));
+        if (!c) return null;
+        const all = (c.transactions || []).slice().sort(_ledCmp);
+        let before = 0, found = false;
+        for (const t of all) { if (txId != null && String(t.id) === String(txId)) { found = true; break; } before += _txEffect(t); }
+        before = _money(before);
+        return { before, after: _money(before + total) };
+    }
+    function _rxBal(v) { v = _money(v); return v < -0.005 ? 'له ' + formatPrice(-v) : formatPrice(v); }
     function _printPaperCSS(paper) {
         const w = paper === '58mm' ? '58mm' : (paper === '80mm' ? '80mm' : '210mm');
         const bodyW = paper === '58mm' ? '48mm' : (paper === '80mm' ? '72mm' : '190mm');
@@ -3316,6 +3411,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         table.tp-tbl td.name { text-align: right; }
         /* ✅ b59-14: الاسم سطرٌ واحد (مقصوص بـ… إن طال) + الباركود تحته = سطران للمنتج، اقتصادٌ للورق */
         table.tp-tbl td.name .tp-nm { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* ✅ b59-15: الاسم سطرٌ واحد يُقصّ بـ… داخل عموده المثبّت */
+        ${_rxCSS(paper)}
         @media print { .no-print { display: none !important; } }
         @media screen { body { padding: 8px; } }`;
     }
@@ -3400,46 +3496,99 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         render(current);
     }
 
-    function printProfessionalReceipt(title, items, total, customerInfo = null, invoiceNumber = null, when = null) {
-        // ✅ b57-11: عبر البوّابة الموحّدة — أسود صافٍ، باركود عريض، صفر هدر.
+    function printProfessionalReceipt(title, items, total, customerInfo = null, invoiceNumber = null, when = null, opt = null) {
+        // ✅ b60-58: ثلاثة أنواع — مفصّل / اقتصاديّ / تلقائيّ (النقديّ اقتصاديّ، والدَّين مفصّل).
+        //   الترتيب: المنتج · العدد · السعر · المجموع — بلا عمود «#». أسود صافٍ عريض. الاسم الطويل في سطرين (اختياريّ).
+        //   opt = { pay: 'cash'|'debt'|null, custId, txId, style, debt:{before,after} } — كلّها اختياريّة.
+        opt = opt || {};
         const dt = new Date();
         let dateStr = dt.toLocaleDateString('en-CA');
-        let timeStr = dt.toLocaleTimeString('en-GB');
+        let timeStr = dt.toLocaleTimeString('en-GB').slice(0, 5);
         // ✅ b60-46: إعادة الطباعة تكتب تاريخ تسجيل العمليّة لا ساعة الطبع
         if (when) {
-            const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2}(?::\d{2})?)/.exec(String(when).trim());
-            if (m) { dateStr = m[1]; timeStr = m[2].length === 5 ? m[2] + ':00' : m[2]; }
+            const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}:\d{2})/.exec(String(when).trim());
+            if (m) { dateStr = m[1]; timeStr = m[2]; }
             else if (/^\d{4}-\d{2}-\d{2}$/.test(String(when).trim())) { dateStr = String(when).trim(); timeStr = ''; }
         }
+        const pay = opt.pay || (customerInfo ? 'debt' : null);
+        const RS = receiptSettings;
+        const st = opt.style || RS.receiptStyle || 'auto';
+        const eco = st === 'eco' || (st === 'auto' && pay !== 'debt');
+        const wrap = eco ? !!RS.wrapEco : (RS.wrapDetailed !== false);
+        let debt = null;
+        if (pay === 'debt') {
+            if (opt.debt) debt = opt.debt;
+            else if (customerInfo) { try { debt = _rxDebt(opt.custId != null ? opt.custId : customerInfo.id, opt.txId, total); } catch (e) { debt = null; } }
+        }
+        const E = escapeHtml, f = v => formatPrice(v), cur = getCurrencySymbol();
+        const N = v => `<span class="rx-num">${v}</span>`;
+        const payTag = pay === 'cash' ? ' <span class="rx-pay">نقداً</span>' : (pay === 'debt' ? ' <span class="rx-pay">دَيناً</span>' : '');
+        const when2 = RS.showDateTime ? N(E(dateStr + (timeStr ? ' ' + timeStr : ''))) : '';
+        const inv = (invoiceNumber && RS.showInvoiceNumber) ? 'رقم ' + N(E(String(invoiceNumber))) : '';
+        const cust = customerInfo ? `${E(customerInfo.name || '')} · ${E(String(customerInfo.number || customerInfo.id || ''))}` : '';
+        const pieces = _rxPieces(items);
+        const table = () => {
+            let h = `<table class="rx-tbl"><colgroup><col class="x-n"><col class="x-q"><col class="x-p"><col class="x-t"></colgroup><thead><tr><th class="n">المنتج</th><th>العدد</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>`;
+            items.forEach(item => {
+                const q = item.weight ? `${_qty(item.weight)}kg` : _qty(item.qty);
+                h += `<tr><td class="n"><span class="rx-nm">${E(item.name || '')}</span>`;
+                if (!eco && RS.rxBarcode && item.barcode) h += `<div class="rx-bc">${E(item.barcode)}</div>`;
+                h += `</td><td>${N(q)}</td><td>${N(f(item.unitPrice != null ? item.unitPrice : item.price))}</td><td class="t">${N(f(item.total))}</td></tr>`;
+            });
+            return h + `</tbody></table>`;
+        };
+        const debtBox = () => {
+            if (!debt) return '';
+            const now = debt.after < -0.005 ? 'لك الآن' : 'عليك الآن';
+            if (eco) return `<div class="rx-box"><div class="rx-row"><span>عليك قبلها</span>${N(_rxBal(debt.before))}</div><div class="rx-row rx-big"><span>${now}</span>${N(f(Math.abs(debt.after)) + ' ' + cur)}</div></div>`;
+            return `<div class="rx-box"><div class="rx-row"><span>رصيدك قبل هذه الفاتورة</span>${N(_rxBal(debt.before))}</div><div class="rx-row"><span>+ هذه الفاتورة</span>${N(f(total))}</div><div class="rx-row rx-big"><span>${now}</span>${N(f(Math.abs(debt.after)) + ' ' + cur)}</div></div>`;
+        };
+        const totLbl = debt ? 'هذه الفاتورة' : 'المجموع';
+        const one = () => {
+            let h = '';
+            if (eco) {
+                h += `<div class="rx rx-e ${wrap ? 'rx-w2' : 'rx-w1'}">`;
+                h += `<div class="rx-st">${E(RS.storeName || '')}</div>`;
+                const ap = [RS.storeAddress, RS.storePhone].filter(Boolean).map(E).join(' · ');
+                if (ap) h += `<div class="rx-c rx-sm">${ap}</div>`;
+                if (RS.storeTaxId) h += `<div class="rx-c rx-sm">الرقم الضريبي: ${E(RS.storeTaxId)}</div>`;
+                h += `<div class="rx-hr"></div>`;
+                h += `<div class="rx-row"><span class="rx-ttl">${E(title)}${payTag}</span><span class="rx-sm">${when2}</span></div>`;
+                h += `<div class="rx-row rx-sm"><span>${[cust, inv].filter(Boolean).join(' · ')}</span><span>${pieces}</span></div>`;
+                h += table();
+                h += `<div class="rx-tot rx-inv"><span>${totLbl}</span>${N(f(total) + ' ' + cur)}</div>`;
+                h += debtBox();
+                h += `<div class="rx-ft">${_RX_LOGO}<span>IGH POS${RS.thankYouMessage ? ' · ' : ''}</span><span dir="rtl">${E(RS.thankYouMessage || '')}</span></div>`;
+                return h + `</div>`;
+            }
+            h += `<div class="rx rx-d ${wrap ? 'rx-w2' : 'rx-w1'}">`;
+            h += `<div class="rx-st">${E(RS.storeName || '')}</div>`;
+            const ap = [RS.storeAddress, RS.storePhone ? 'هاتف ' + RS.storePhone : ''].filter(Boolean).map(E).join(' — ');
+            if (ap) h += `<div class="rx-c rx-sm">${ap}</div>`;
+            if (RS.storeTaxId) h += `<div class="rx-c rx-sm">الرقم الضريبي: ${E(RS.storeTaxId)}</div>`;
+            if (RS.storeEmail) h += `<div class="rx-c rx-sm">${E(RS.storeEmail)}</div>`;
+            if (RS.showHeader && RS.headerText) h += `<div class="rx-c rx-sm">${E(RS.headerText)}</div>`;
+            h += `<div class="rx-hr2"></div>`;
+            h += `<div class="rx-c rx-ttl">${E(title)}${payTag}</div>`;
+            if (cust) h += `<div class="rx-row rx-sm"><span>الزبون: ${cust}</span></div>`;
+            if (inv || when2) h += `<div class="rx-row rx-sm"><span>${inv}</span><span>${when2}</span></div>`;
+            h += `<div class="rx-hr"></div>`;
+            h += table();
+            h += `<div class="rx-hr"></div>`;
+            h += `<div class="rx-row rx-sm"><span>${pieces}</span></div>`;
+            h += `<div class="rx-tot"><span>${totLbl}</span>${N(f(total) + ' ' + cur)}</div>`;
+            if (RS.showAmountInWords) h += `<div class="rx-c rx-sm">(${numberToWords(total)})</div>`;
+            h += debtBox();
+            h += `<div class="rx-hr"></div>`;
+            if (RS.thankYouMessage) h += `<div class="rx-c rx-sm">${E(RS.thankYouMessage)}</div>`;
+            if (RS.additionalNotes) h += `<div class="rx-c rx-sm">${E(RS.additionalNotes)}</div>`;
+            h += `<div class="rx-ft">${_RX_LOGO}<span>IGH-SOFT | IGH POS</span></div>`;
+            return h + `</div>`;
+        };
         const bodyBuilder = (paper) => {
             let copies = '';
-            for (let c = 0; c < receiptSettings.copiesCount; c++) {
-                copies += `<div style="page-break-after: ${c < receiptSettings.copiesCount - 1 ? 'always' : 'auto'};">`;
-                copies += `<div class="tp-title">${escapeHtml(receiptSettings.storeName)}</div>`;
-                copies += `<div class="tp-c tp-sm">${escapeHtml(receiptSettings.storeAddress)} — 📞 ${escapeHtml(receiptSettings.storePhone)}</div>`;
-                if (receiptSettings.storeTaxId) copies += `<div class="tp-c tp-sm">🆔 الرقم الضريبي: ${escapeHtml(receiptSettings.storeTaxId)}</div>`;
-                if (receiptSettings.storeEmail) copies += `<div class="tp-c tp-sm">✉️ ${escapeHtml(receiptSettings.storeEmail)}</div>`;
-                if (receiptSettings.showHeader && receiptSettings.headerText) copies += `<div class="tp-c tp-sm">${escapeHtml(receiptSettings.headerText)}</div>`;
-                copies += `<div class="tp-hr"></div>`;
-                copies += `<div class="tp-c" style="font-weight:800;">${escapeHtml(title)}</div>`;
-                if (customerInfo && receiptSettings.showInvoiceNumber) copies += `<div class="tp-sm">👤 ${escapeHtml(customerInfo.name)} (${escapeHtml(String(customerInfo.number || customerInfo.id))}) 📞 ${escapeHtml(customerInfo.phone || 'غير مسجل')}</div>`;
-                if (invoiceNumber && receiptSettings.showInvoiceNumber) copies += `<div class="tp-sm">🧾 ${invoiceNumber}</div>`;
-                if (receiptSettings.showDateTime) copies += `<div class="tp-sm" style="direction:ltr;text-align:right;">📅 ${dateStr} 🕐 ${timeStr}</div>`;
-                copies += `<div class="tp-hr"></div>`;
-                copies += `<table class="tp-tbl"><colgroup><col class="c-idx"><col class="c-name"><col class="c-price"><col class="c-qty"><col class="c-tot"></colgroup><thead><tr><th>#</th><th style="text-align:right;">المنتج</th><th>سعر</th><th>عدد</th><th>إجمالي</th></tr></thead><tbody>`;
-                items.forEach((item, i) => {
-                    copies += `<tr><td>${i+1}</td><td class="name"><span class="tp-nm">${escapeHtml(item.name)}</span>`;
-                    if (receiptSettings.showBarcode && item.barcode) copies += `<div class="tp-bc">${escapeHtml(item.barcode)}</div>`;
-                    copies += `</td><td>${item.unitPrice.toFixed(2)}</td><td>${item.weight ? `${item.weight}kg` : item.qty}</td><td>${item.total.toFixed(2)}</td></tr>`;
-                });
-                copies += `</tbody></table><div class="tp-hr"></div>`;
-                copies += `<div class="tp-tot">💰 الإجمالي: ${total.toFixed(2)} ${getCurrencySymbol()}</div>`;
-                if (receiptSettings.showAmountInWords) copies += `<div class="tp-c tp-sm">(${numberToWords(total)})</div>`;
-                copies += `<div class="tp-c tp-sm" style="margin-top:4px;">${escapeHtml(receiptSettings.thankYouMessage)}</div>`;
-                if (receiptSettings.additionalNotes) copies += `<div class="tp-c tp-sm">${escapeHtml(receiptSettings.additionalNotes)}</div>`;
-                copies += `<div class="tp-c tp-sm">IGH-SOFT | PAR POS ${APP_VERSION}</div>`;
-                copies += `</div>`;
-            }
+            const n = Math.max(1, RS.copiesCount || 1);
+            for (let c = 0; c < n; c++) copies += `<div style="page-break-after: ${c < n - 1 ? 'always' : 'auto'};">${one()}</div>`;
             return copies;
         };
         openPrintWindow(title, bodyBuilder);
@@ -3465,42 +3614,67 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const endBal = _money(carry + buy - pay - ret);
         const cur = getCurrencySymbol(), f = v => formatPrice(v);
         const bal = v => { v = _money(v); return v < -0.005 ? 'له ' + f(-v) : f(v); };
+        // ✅ b60-58: الكشف الجديد — اسم المحلّ في الرأس، بلا هاتف الزبون، أسود عريض، بلا رموز تعبيريّة،
+        //   «أقدم دَين» + «آخر دفعة»، محتوى السلال اختياريّ، و«بقي»/✓ للتاجر فقط (أو في «غير المسدَّد فقط»).
+        //   الحسابات نفسها حرفياً: carry/buy/pay/ret/endBal/run/pf لم تُمسّ.
+        const RS = receiptSettings, E = escapeHtml;
+        const N = v => `<span class="rx-num">${v}</span>`;
+        const yNow = dateStr.slice(0, 4);
+        const dd = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); if (!m) return E(String(d || '').slice(0, 10)); return m[1] === yNow ? `${m[3]}/${m[2]}` : `${m[3]}/${m[2]}/${m[1].slice(2)}`; };
+        const showTags = !!RS.stPayTags || only;
+        const lastPay = all.slice().reverse().find(t => t.type === 'debit' && !_voidOf(customer, t.id));
         const bodyBuilder = (paper) => {
-            let h = `<div class="tp-title">📋 كشف حساب${only ? ' — غير المسدَّد' : ''}</div>`;
-            h += `<div class="tp-c tp-sm">👤 ${escapeHtml(customer.name)} (${escapeHtml(customer.number || customer.id)}) · 📞 ${escapeHtml(customer.phone || 'غير مسجل')}</div>`;
-            h += `<div class="tp-c tp-sm">الفترة: ${periodName} · ${dateStr} ${timeStr}</div>`;
-            h += `<div class="tp-hr"></div>`;
-            h += `<table style="width:100%;border-collapse:collapse;">`;
-            h += `<tr><td>رصيد سابق</td><td style="text-align:left;direction:ltr;">${bal(carry)}</td></tr>`;
-            h += `<tr><td>+ مشتريات</td><td style="text-align:left;direction:ltr;">${f(buy)}</td></tr>`;
-            h += `<tr><td>− مدفوعات</td><td style="text-align:left;direction:ltr;">${f(pay)}</td></tr>`;
-            if (Math.abs(ret) > 0.005) h += `<tr><td>− مرتجعات</td><td style="text-align:left;direction:ltr;">${f(ret)}</td></tr>`;
-            h += `<tr style="font-weight:800;"><td style="border-top:1px solid #000;">= ${endBal < -0.005 ? 'له' : 'الرصيد'}</td><td style="border-top:1px solid #000;text-align:left;direction:ltr;">${f(Math.abs(endBal))} ${cur}</td></tr></table>`;
+            let h = `<div class="rx rx-d">`;
+            h += `<div class="rx-st">${E(RS.storeName || '')}</div>`;
+            const ap = [RS.storeAddress, RS.storePhone].filter(Boolean).map(E).join(' · ');
+            if (ap) h += `<div class="rx-c rx-sm">${ap}</div>`;
+            h += `<div class="rx-c rx-ttl rx-inv" style="margin:3px 0">كشف حساب${only ? ' — غير المسدَّد' : ''}</div>`;
+            h += `<div class="rx-row rx-sm"><span>${E(customer.name || '')} · ${E(String(customer.number || customer.id))}</span><span>الفترة: ${E(periodName || '')}</span></div>`;
+            h += `<div class="rx-row rx-sm"><span>طُبع:</span>${N(dateStr + ' ' + timeStr)}</div>`;
+            h += `<div class="rx-hr"></div>`;
+            h += `<div class="rx-row"><span>رصيد سابق</span>${N(bal(carry))}</div>`;
+            h += `<div class="rx-row"><span>+ مشتريات</span>${N(f(buy))}</div>`;
+            h += `<div class="rx-row"><span>− مدفوعات</span>${N(f(pay))}</div>`;
+            if (Math.abs(ret) > 0.005) h += `<div class="rx-row"><span>− مرتجعات</span>${N(f(ret))}</div>`;
+            h += `<div class="rx-row rx-big"><span>= ${endBal < -0.005 ? 'له' : 'عليه'}</span>${N(f(Math.abs(endBal)) + ' ' + cur)}</div>`;
             const un = all.filter(t => _archIsBuy(t) && pf.get(t) && pf.get(t).left > 0.005); // ✅ b60-24
-            if (customer.totalDebt > 0.005 && un.length) h += `<div class="tp-sm">📅 أقدم دين غير مسدَّد: ${escapeHtml(String(un[0].date).slice(0, 10).replace(/-/g, '/'))}</div>`;
-            h += `<div class="tp-hr"></div>`;
+            const old = (customer.totalDebt > 0.005 && un.length) ? un[0] : null;
+            if (old || lastPay) {
+                h += `<div class="rx-box rx-sm">`;
+                if (old) h += `<div class="rx-row"><span>أقدم دَين غير مسدَّد</span>${N(dd(old.date))}</div>`;
+                if (lastPay) h += `<div class="rx-row"><span>آخر دفعة</span>${N(f(lastPay.amount || 0) + ' · ' + dd(lastPay.date))}</div>`;
+                h += `</div>`;
+            }
+            h += `<div class="rx-hr"></div>`;
             let run = carry;
             asc.forEach(t => {
                 run += _txEffect(t);
                 const isBuy = _archIsBuy(t); // ✅ b60-24
                 if (only && !(isBuy && pf.get(t) && pf.get(t).left > 0.005)) return;
-                let d = '', a = '';
-                const who = t.who ? ` · ${t.type === 'debit' ? 'دفع' : 'أخذ'}: ${escapeHtml(t.who)}` : '';
-                if (t.type === 'cart') { d = `📦 سلّة (${Array.isArray(t.items) ? t.items.length : (t.itemCount || 0)} منتجات)${who}`; a = '+' + f(t.totalAmount || 0); }
-                else if (t.type === 'credit') { d = `🛒 ${escapeHtml(t.productName || t.description || '')} ${t.weight ? _qty(t.weight) + 'kg' : '×' + (t.qty || 1)}${who}`; a = '+' + f(t.amount || 0); }
-                else if (t.type === 'debit') { d = `💰 دفعة نقدية${who}${_voidOf(customer, t.id) ? ' (أُلغيت)' : ''}`; a = '−' + f(t.amount || 0); }
-                else if (t.type === 'ret') { d = `↩️ إرجاع: ${escapeHtml(t.productName || '')}${_voidOf(customer, t.id) ? ' (أُلغي)' : ''}`; a = '−' + f(t.amount || 0); }
-                else if (t.type === 'void') { d = `✖ ${escapeHtml(t.description || 'إلغاء')}`; a = '+' + f(t.amount || 0); }
-                else if (t.type === 'note') { d = `📝 ${escapeHtml(t.description || '')}`; a = ''; }
-                else if (t.type === 'arch') { d = `🗄️ ${escapeHtml(_archMonthName(_archMonthOf(t)))} مؤرشف (مشتريات ${f(t.buy || 0)} · مدفوعات ${f(t.pay || 0)}${(t.rt || 0) > 0.005 ? ' · مرتجعات ' + f(t.rt) : ''})`; a = ((t.amount || 0) >= 0 ? '+' : '−') + f(Math.abs(t.amount || 0)); } // ✅ b60-24
-                else { d = escapeHtml(t.description || ''); a = f(_txEffect(t)); }
+                let d = '', a = '', cart = '';
+                const who = t.who ? ` · ${t.type === 'debit' ? 'دفع' : 'أخذ'}: ${E(t.who)}` : '';
+                if (t.type === 'cart') {
+                    const n = Array.isArray(t.items) ? t.items.length : (t.itemCount || 0);
+                    d = `سلّة ${_rxCount(n, 'منتج', 'منتجات', 'منتجاً')}${who}`; a = '+' + f(t.totalAmount || 0);
+                    if (RS.stCartItems && Array.isArray(t.items) && t.items.length) cart = `<div class="rx-cart">` + t.items.map(i => `<div><span>${E(i.name || '')} ${i.weight ? _qty(i.weight) + 'kg' : '×' + _qty(i.qty || 1)}</span>${N(f(i.total != null ? i.total : 0))}</div>`).join('') + `</div>`;
+                }
+                else if (t.type === 'credit') { d = `${E(t.productName || t.description || '')} ${t.weight ? _qty(t.weight) + 'kg' : '×' + (t.qty || 1)}${who}`; a = '+' + f(t.amount || 0); }
+                else if (t.type === 'debit') { d = `دفعة نقديّة${who}${_voidOf(customer, t.id) ? ' (أُلغيت)' : ''}`; a = '−' + f(t.amount || 0); }
+                else if (t.type === 'ret') { d = `إرجاع: ${E(t.productName || '')}${_voidOf(customer, t.id) ? ' (أُلغي)' : ''}`; a = '−' + f(t.amount || 0); }
+                else if (t.type === 'void') { d = `إلغاء: ${E(t.description || '')}`; a = '+' + f(t.amount || 0); }
+                else if (t.type === 'note') { d = `ملاحظة: ${E(t.description || '')}`; a = ''; }
+                else if (t.type === 'arch') { d = `${E(_archMonthName(_archMonthOf(t)))} مؤرشف (مشتريات ${f(t.buy || 0)} · مدفوعات ${f(t.pay || 0)}${(t.rt || 0) > 0.005 ? ' · مرتجعات ' + f(t.rt) : ''})`; a = ((t.amount || 0) >= 0 ? '+' : '−') + f(Math.abs(t.amount || 0)); } // ✅ b60-24
+                else { d = E(t.description || ''); a = f(_txEffect(t)); }
                 const x = isBuy ? pf.get(t) : null;
-                const tag = x ? (x.left < 0.005 ? '✓' : (x.left < x.amt - 0.005 ? 'بقي ' + f(x.left) : '')) : '';
-                const left = [only ? '' : 'رصيد ' + bal(run), tag].filter(Boolean).join(' ');
-                h += `<div class="tp-item"><div class="tp-l1">${d}<span class="amt">${a}</span></div><div class="tp-l2"><span>${left}</span><span>${escapeHtml(String(t.date).slice(0, 10).replace(/-/g, '/'))}</span></div></div>`;
+                const tag = (showTags && x) ? (x.left < 0.005 ? '✓' : (x.left < x.amt - 0.005 ? 'بقي ' + f(x.left) : '')) : '';
+                const left = only ? '' : 'رصيد ' + bal(run);
+                h += `<div class="rx-it"><div class="rx-l1"><span>${dd(t.date)} · ${d}</span><b>${N(a)}</b></div>${cart}`;
+                if (left || tag) h += `<div class="rx-l2"><span>${left ? N(left) : ''}</span>${tag ? `<span class="rx-tag">${N(tag)}</span>` : ''}</div>`;
+                h += `</div>`;
             });
-            h += `<div class="tp-c" style="font-weight:800;margin-top:4px;">${customer.totalDebt < -0.005 ? '💚 له: ' : '🏦 الدين الحالي: '}${f(Math.abs(customer.totalDebt || 0))} ${cur}</div>`;
-            return h;
+            h += `<div class="rx-tot rx-inv" style="margin-top:4px"><span>${customer.totalDebt < -0.005 ? 'له' : 'الدَّين الحاليّ'}</span>${N(f(Math.abs(customer.totalDebt || 0)) + ' ' + cur)}</div>`;
+            h += `<div class="rx-ft">${_RX_LOGO}<span>IGH POS</span></div>`;
+            return h + `</div>`;
         };
         openPrintWindow(`كشف حساب ${customer.name}`, bodyBuilder);
     }
@@ -3993,7 +4167,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = 'PAR_POS_full_history_' + today + '.csv';
+            a.href = url; a.download = 'IGH_POS_full_history_' + today + '.csv';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch(e) { console.error('[PAR POS] exportFullHistoryCSV:', e); alert('تعذّر تنزيل السجل الكامل.'); }
@@ -4031,7 +4205,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = 'PAR_POS_archive_' + safeName + '_' + today + '.csv';
+            a.href = url; a.download = 'IGH_POS_archive_' + safeName + '_' + today + '.csv';
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch(e) { console.error('[PAR POS] exportCustomerArchiveCSV:', e); alert('تعذّر تنزيل أرشيف الزبون.'); }
@@ -5232,7 +5406,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         console.warn('[PAR POS] 🔒 الحارس: ' + why);
         try { logActivity('🔒', 'الحارس: أُوقف الحفظ السحابي على هذا الجهاز — ' + why); } catch(e) {}
         _updateCloudStatus(_NEWER_LOCK_MSG, '#b91c1c');
-        setTimeout(() => alert('🔒 نسخة أحدث من PAR POS تعمل على هذا المحلّ.\n\nأُوقف الحفظ في السحابة على هذا الجهاز حمايةً للبيانات.\nالبيع يستمرّ ويُحفظ على هذا الجهاز، ولن يضيع.\n\nحدّث البرنامج الآن: أعد تحميل الصفحة (Ctrl+Shift+R على الحاسوب).'), 300);
+        setTimeout(() => alert('🔒 نسخة أحدث من IGH POS تعمل على هذا المحلّ.\n\nأُوقف الحفظ في السحابة على هذا الجهاز حمايةً للبيانات.\nالبيع يستمرّ ويُحفظ على هذا الجهاز، ولن يضيع.\n\nحدّث البرنامج الآن: أعد تحميل الصفحة (Ctrl+Shift+R على الحاسوب).'), 300);
     }
     function _docNeedsNewer(d) {
         if (!d) return '';
@@ -6133,7 +6307,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     function reprintCartCashInvoice(invoiceId) {
         const s = salesLog.find(s => s.id == invoiceId);
         if (!s || s.type !== 'cart_cash') return;
-        printProfessionalReceipt(`فاتورة نقدية`, s.items, s.amount, null, 'INV-' + (s.invoiceRef || s.id), s.datetime || s.date || null); // ✅ b59-16 + b60-46: بتاريخها الأصليّ
+        printProfessionalReceipt(`فاتورة نقدية`, s.items, s.amount, null, 'INV-' + (s.invoiceRef || s.id), s.datetime || s.date || null, { pay: 'cash' }); // ✅ b59-16 + b60-46: بتاريخها الأصليّ
     }
     function updateReturnSelect() {
         const select = document.getElementById('returnSelect'); if (!select) return; // العنصر محذوف — لا شيء
@@ -6935,7 +7109,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = `PAR_POS_أرشيف_${m}${who}_${det ? 'مفصل' : 'مختصر'}.csv`;
+            a.href = url; a.download = `IGH_POS_أرشيف_${m}${who}_${det ? 'مفصل' : 'مختصر'}.csv`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch(e) { console.error('[PAR POS] exportArchMonthCSV:', e); alert('تعذّر تحميل أرشيف الشهر. تحقّق من الاتّصال.'); }
@@ -7109,7 +7283,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             description: `سلة كاملة: ${cart.name}${typeLabel}`
         });
         const printItems = itemsList.map(i => ({ name: i.name, barcode: i.barcode, price: i.price, unitPrice: i.price, qty: i.weight ? 1 : i.qty, weight: i.weight, total: i.total, costPrice: null }));
-        printProfessionalReceipt(`فاتورة بيع${typeLabel}`, printItems, total, { name: cust.name, id: cust.id, number: cust.number, phone: cust.phone }, 'INV-' + (_tx ? _tx.id : Date.now())); // ✅ b59-2: رقم ثابت من معرّف المعاملة
+        printProfessionalReceipt(`فاتورة بيع${typeLabel}`, printItems, total, { name: cust.name, id: cust.id, number: cust.number, phone: cust.phone }, 'INV-' + (_tx ? _tx.id : Date.now()), null, { pay: 'debt', custId: cust.id, txId: _tx ? _tx.id : null }); // ✅ b59-2: رقم ثابت من معرّف المعاملة
         // ✅ إصلاح 4: سجّل تفريغ السلة في opLog حتى يعلم الجهاز الآخر
         cart.items.forEach(item => _opPush('cart_item_remove', { cartId: cartId, barcode: item.barcode, productId: item.productId || null, weight: item.weight })); // ✅ b55-3
         cart.items = [];
@@ -7314,7 +7488,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             unitPrice: null
         });
         // طباعة الفاتورة تلقائياً
-        printProfessionalReceipt(`فاتورة نقدية`, itemsList, total, null, 'INV-' + invoiceId);
+        printProfessionalReceipt(`فاتورة نقدية`, itemsList, total, null, 'INV-' + invoiceId, null, { pay: 'cash' });
         // ✅ b59-8: تسجيل بيع السلّة نقداً (معالجة معلّقة إن كانت pinned، وإلا سلّة نقدية عادية)
         try {
             if (_actLogCash() && cart.pinned) logActivity('💰', `معالجة سلة "${cart.name}" نقداً بقيمة ${(parseFloat(total)||0).toFixed(2)} درهم (${itemsList.length} منتج)`);
@@ -7782,7 +7956,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     function getCartItemsCount(cart) { return cart.items.reduce((c,i) => c + (i.weight ? 1 : i.qty), 0); }
     
     function printCart(cart) { if (!cart || cart.items.length === 0) { alert("السلة فارغة"); return; } const _w = !!_cartWCust(cart); const items = cart.items.map(i => { const e = _itemEff(cart, i); return ({ name: i.name, barcode: i.barcode, price: _w ? e.up : (i.weight ? i.unitPrice : i.price), unitPrice: _w ? e.up : (i.weight ? i.unitPrice : i.price), qty: i.weight ? 1 : i.qty, weight: i.weight, total: _w ? e.total : (i.weight ? (i.unitPrice * i.weight) : (i.price * i.qty)), costPrice: null }); }); const _lb = _cartLabel(cart.name); printProfessionalReceipt(_lb.startsWith('فاتورة') ? _lb : `فاتورة ${_lb}`, items, getCartTotalInDH(cart), null, 'INV-' + Date.now()); } // ✅ b60-31: الجملة + التسمية
-    function printCartTransaction(t, customer) { const items = t.items.map(i => ({ name: i.name, barcode: i.barcode, price: i.price, unitPrice: i.price, qty: i.weight ? 1 : i.qty, weight: i.weight, total: i.total, costPrice: null })); printProfessionalReceipt(`فاتورة ${t.cartName}`, items, t.totalAmount, customer ? { name: customer.name, id: customer.id, number: customer.number, phone: customer.phone } : null, 'INV-' + t.id, t.datetime || t.date || null); /* ✅ b60-4 + b60-46: بتاريخ تسجيل السلة */ }
+    function printCartTransaction(t, customer) { const items = t.items.map(i => ({ name: i.name, barcode: i.barcode, price: i.price, unitPrice: i.price, qty: i.weight ? 1 : i.qty, weight: i.weight, total: i.total, costPrice: null })); printProfessionalReceipt(`فاتورة ${t.cartName}`, items, t.totalAmount, customer ? { name: customer.name, id: customer.id, number: customer.number, phone: customer.phone } : null, 'INV-' + t.id, t.datetime || t.date || null, customer ? { pay: 'debt', custId: customer.id, txId: t.id } : null); /* ✅ b60-4 + b60-46: بتاريخ تسجيل السلة */ }
     function printCartToCustomer(cart, customer, total) { const items = cart.items.map(i => ({ name: i.name, barcode: i.barcode, price: i.weight ? i.unitPrice : i.price, unitPrice: i.weight ? i.unitPrice : i.price, qty: i.weight ? 1 : i.qty, weight: i.weight, total: i.weight ? (i.unitPrice * i.weight) : (i.price * i.qty), costPrice: null })); printProfessionalReceipt(`فاتورة بيع`, items, total, { name: customer.name, id: customer.id, number: customer.number, phone: customer.phone }, 'INV-' + Date.now()); }
     window.toggleCartDetails = function(el) { const details = el.closest('.cart-transaction').querySelector('.cart-details'); const arrow = el.querySelector('.toggle-arrow'); if (details.classList.contains('show')) { details.classList.remove('show'); arrow.classList.remove('expanded'); } else { details.classList.add('show'); arrow.classList.add('expanded'); } };
     
@@ -9030,7 +9204,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const el = document.createElement('a');
-        el.href = url; el.download = `PAR_POS_activity_${String(ym).replace(/[()\s]+/g, '_').replace(/_+$/, '')}_${_stableDeviceId()}.csv`; // ✅ b60-14
+        el.href = url; el.download = `IGH_POS_activity_${String(ym).replace(/[()\s]+/g, '_').replace(/_+$/, '')}_${_stableDeviceId()}.csv`; // ✅ b60-14
         document.body.appendChild(el); el.click(); document.body.removeChild(el);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         if (isPending) { // ✅ b60-14: لا حذف قبل التأكيد — على أندرويد قد يُلغى التنزيل بعد الضغط فيضيع السجلّ
@@ -9845,7 +10019,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             });
             h += '</tbody><tfoot><tr style="border-top:2px solid #000;font-weight:700;"><td style="padding:4px 2px;">المجموع</td><td style="text-align:left;">' + _dsFmt(D.total) + '</td><td></td></tr></tfoot></table>';
         }
-        h += '<div style="margin-top:16px;display:flex;justify-content:space-between;font-size:11px;"><span>توقيع التاجر: .....................</span><span>PAR POS</span></div></div>';
+        h += '<div style="margin-top:16px;display:flex;justify-content:space-between;font-size:11px;"><span>توقيع التاجر: .....................</span><span>IGH POS</span></div></div>';
         return h;
     }
     function _printDebtSummary(includeAll) {
@@ -10011,7 +10185,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         const data = { products, customers, carts, floatingCards, salesLog, paymentLog, exportDate: getLatinTimeString() };
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = `PAR_POS_backup_${getLatinTimeString().replace(/[: ]/g,'-')}.json`;
+        a.download = `IGH_POS_backup_${getLatinTimeString().replace(/[: ]/g,'-')}.json`;
         a.click(); URL.revokeObjectURL(a.href);
         localStorage.setItem('pos_last_backup', getLatinTimeString());
         updateBackupTime();
@@ -10713,7 +10887,24 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
     document.getElementById('settingsBtn').onclick = () => { loadReceiptSettings(); document.getElementById('settingsModal').style.display='flex'; try { _renderCapacityReport(); } catch(e) {} }; // ✅ b56-4 (س106): القسم يقع في هذه النافذة، فاملأه عند فتحها
     document.getElementById('saveSettingsBtn').onclick = () => { saveReceiptSettings(); document.getElementById('settingsModal').style.display='none'; };
     document.getElementById('resetSettingsBtn').onclick = () => { resetReceiptSettings(); };
-    document.getElementById('previewReceiptBtn').onclick = () => { const items = [{ name: "منتج تجريبي", barcode: "123456", price: 10, unitPrice: 10, qty: 2, total: 20 }]; printProfessionalReceipt("معاينة الإيصال", items, 20, { name: "زبون تجريبي", id: "CL0001", phone: "0500000000" }, "INV-001"); };
+    // ✅ b60-58: نموذجان (نقديّ ودَين) بإعدادات النافذة الحاليّة قبل الحفظ — ليرى التاجر سواد طابعته
+    function _rxSample(debt) {
+        const keep = receiptSettings;
+        try {
+            const tmp = { ...keep, receiptStyle: document.getElementById('receiptStyle').value || 'auto', showAmountInWords: document.getElementById('showAmountInWords').checked, paperSize: document.getElementById('paperSize').value || keep.paperSize };
+            _RX_BOOL.forEach(k => { const el = document.getElementById(k); if (el) tmp[k] = !!el.checked; });
+            ['storeName', 'storeAddress', 'storePhone', 'storeTaxId', 'storeEmail', 'headerText', 'thankYouMessage', 'additionalNotes'].forEach(k => { const el = document.getElementById(k); if (el) tmp[k] = el.value; });
+            receiptSettings = tmp;
+            const items = debt
+                ? [{ name: 'زيت مائدة 1 لتر', barcode: '6111000000011', unitPrice: 19, qty: 1, total: 19 }, { name: 'دقيق 5kg', barcode: '6111000000028', unitPrice: 28, qty: 1, total: 28 }, { name: 'حليب كامل الدسم قارورة بلاستيك 1 لتر', barcode: '6111000000035', unitPrice: 3.5, qty: 2, total: 7 }]
+                : [{ name: 'حليب كامل الدسم قارورة بلاستيك 1 لتر', barcode: '6111000000035', unitPrice: 3.5, qty: 4, total: 14 }, { name: 'سكر', barcode: '333', unitPrice: 2, qty: 2, total: 4 }, { name: 'مسحوق غسيل يدويّ برائحة الليمون علبة 1كغ', barcode: '6111000000042', unitPrice: 16, qty: 1, total: 16 }, { name: 'طماطم', barcode: '2000', unitPrice: 6, qty: 1, weight: 1.25, total: 7.5 }];
+            const total = items.reduce((a, i) => a + i.total, 0);
+            if (debt) printProfessionalReceipt('نموذج — فاتورة بيع', items, total, { name: 'زبون تجريبي', id: 'CL0000', number: 'CL0000' }, 'INV-0000', null, { pay: 'debt', debt: { before: 120, after: 120 + total } });
+            else printProfessionalReceipt('نموذج — فاتورة نقدية', items, total, null, 'INV-0000', null, { pay: 'cash' });
+        } finally { receiptSettings = keep; }
+    }
+    document.getElementById('previewReceiptBtn').onclick = () => _rxSample(false);
+    document.getElementById('previewDebtReceiptBtn').onclick = () => _rxSample(true);
     document.getElementById('closeSettingsBtn').onclick = () => { document.getElementById('settingsModal').style.display='none'; };
 
     // ===================================================================
@@ -10861,7 +11052,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         return 'آخر دخول: ' + (L.r === 'owner' ? 'صاحب المحل' : 'الموظّف') + ' · ' + when + ' ' + _lgPad(d.getHours()) + ':' + _lgPad(d.getMinutes());
     }
     function _lgWaLink(visitor) {
-        const msg = visitor ? 'السلام عليكم، اطّلعت على برنامج PAR POS وأريد معرفة المزيد' : 'السلام عليكم، أحتاج مساعدة في PAR POS';
+        const msg = visitor ? 'السلام عليكم، اطّلعت على برنامج IGH POS وأريد معرفة المزيد' : 'السلام عليكم، أحتاج مساعدة في IGH POS';
         return 'https://wa.me/' + _LG_WA + '?text=' + encodeURIComponent(msg);
     }
     function _lgMarkup() {
@@ -10872,7 +11063,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
           : k === 'ok' ? '<button type="button" class="lg-k lg-s" data-k="ok" aria-label="دخول">✓</button>'
           : `<button type="button" class="lg-k" data-k="${k}">${k}</button>`).join('');
         const card = `<div class="lg-card">
-            <div class="lg-logo"><i>P</i>PAR POS</div>
+            <div class="lg-logo"><i>I</i>IGH POS</div>
             ${visitor ? '<div class="lg-vis">هذا الجهاز غير مسجَّل لمحلّ</div>' : (shop ? `<div class="lg-shop">${escapeHtml(shop)}</div>` : '')}
             ${visitor ? '' : '<div class="lg-st"><span class="lg-net" id="lgNet"></span><span class="lg-tm" id="lgTime"></span></div>'}
             <div class="lg-hint">${visitor ? 'عندك محلّ مسجَّل؟ أدخل رمزك' : 'أدخل رمزك'}</div>
@@ -10884,7 +11075,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         </div>`;
         if (visitor) {
             return `<div class="lg-wrap"><div class="lg-intro">
-                <div class="lg-h1">PAR POS<br>برنامج نقاط البيع للبقالة المغربيّة</div>
+                <div class="lg-h1">IGH POS<br>برنامج نقاط البيع للبقالة المغربيّة</div>
                 <div class="lg-sub">بيع سريع، دفتر الكريدي الذكي، إدارة مخزون السلع، يعمل على التاب والحاسوب والهاتف.</div>
                 <div class="lg-ft"><span>📱💻 تاب · حاسوب · هاتف</span><span>📴 يعمل بلا إنترنت</span><span>📒 ديون الزبائن وكشوفهم</span><span>📦 مخزن ووصل استلام</span></div>
                 <a class="lg-wa" href="${_lgWaLink(true)}" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>
