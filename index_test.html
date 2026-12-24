@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-59 "قارئ دفاتر الزبائن" (المرحلة 1 من فصل وثائق الزبائن — قراءة فقط)
+    ✅ يفهم الزبون الذي دفتره في غرفة shops/{code}/custs/{id} (بدل tz في الوثيقة الرئيسيّة: tr = بصمة).
+    ✅ يجلب الدفتر ويتحقّق من بصمته ثمّ يعيده مكانه قبل الدمج — عند الفتح وعند الاستماع وداخل الحفظ.
+    ✅ دفترٌ غائب أو بصمته خاطئة ⇒ لا دمج ولا حفظ: إعادة محاولة، وبعد 5 مرّات الحارس.
+    ✅ لا يكتب الغرفة بعد، ولا يغيّر شكل الحفظ: مع وثيقة اليوم (كلّ الدفاتر فيها) لا يتغيّر شيء.
+  ============================================================
   IGH POS — الإصدار: b60-58 "الوصل الذكيّ + IGH POS" (طباعة فقط — لا يمسّ البيانات)
     ✅ الوصل: مفصّل / اقتصاديّ / تلقائيّ (النقديّ اقتصاديّ، والدَّين مفصّل). الترتيب: المنتج · العدد · السعر · المجموع.
     ✅ أسود صافٍ وعريض، خطوط متّصلة، بلا رموز. الاسم الطويل في سطرين (خيار لكلّ نوع). سطر «قطع · منتجات».
@@ -2421,9 +2427,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-58';
+        const APP_VERSION = 'v1.5-b60-59';
         const APP_RELEASE_DATE = '2026-12-22';
-        const APP_BUILD = 6058; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6059; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -5515,6 +5521,47 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         try { d.customers = _czDecCustomers(d.cz); delete d.cz; return true; }
         catch(e) { _lockForNewer('تعذّر فكّ الشكل المختصر: ' + (e && e.message ? e.message : e)); return false; }
     }
+    // ✅ b60-59: القارئ — دفاتر الزبائن في غرفتها shops/{code}/custs/{id} = { id, sig, tz, at, sat }.
+    //    الوثيقة الرئيسيّة قد تحمل الزبون بلا tz وبدلها tr = بصمة الدفتر. القارئ يجلب الدفتر ويتحقّق
+    //    من بصمته ثمّ يعيده مكانه — فيبقى كلّ ما بعده كما هو. هذه النسخة تقرأ فقط ولا تكتب الغرفة.
+    //    دفترٌ غائب أو بصمته لا تطابق ⇒ لا دمج ولا حفظ (إعادة محاولة، ثمّ الحارس) — لا تخمين.
+    var _cuCache = null; // id → { sig, tz } (في الذاكرة فقط)
+    var _cuFails = 0, _cuRetryT = null;
+    function _cuSig(tz) { // نفس الدالّة سيستعملها الكاتب (b60-60)
+        const s = (tz || []).join('\n'); let h = 0x811c9dc5;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+        return 'n' + (tz || []).length + '-' + s.length + '-' + h.toString(16);
+    }
+    function _cuRefs(d) { // الزبائن الذين دفترهم في الغرفة
+        if (!d || !d.cz || !Array.isArray(d.cz.list)) return [];
+        return d.cz.list.filter(o => o && !Array.isArray(o.tz) && typeof o.tr === 'string');
+    }
+    function _cuMissing(d) {
+        if (!_cuCache) _cuCache = new Map();
+        return _cuRefs(d).filter(o => { const c = _cuCache.get(String(o.id)); return !c || c.sig !== o.tr; }).map(o => String(o.id));
+    }
+    function _cuFill(d) { // متزامن: يعيد الدفاتر من الذاكرة. false ⇒ ينقص دفتر
+        const refs = _cuRefs(d); if (!refs.length) return true;
+        if (_cuMissing(d).length) return false;
+        refs.forEach(o => { o.tz = _cuCache.get(String(o.id)).tz.slice(); delete o.tr; });
+        _cuFails = 0; return true;
+    }
+    async function _cuFetch(code, ids) {
+        if (!_cuCache) _cuCache = new Map();
+        if (!ids || !ids.length) return;
+        const col = _db.collection('shops').doc(code).collection('custs');
+        const take = (x) => { if (!x || !x.exists) return; const v = x.data();
+            if (!Array.isArray(v.tz) || v.sig !== _cuSig(v.tz)) { console.warn('[IGH POS] custs: بصمة لا تطابق', x.id); return; }
+            _cuCache.set(String(x.id), { sig: v.sig, tz: v.tz }); };
+        if (ids.length > 15) { const q = await _withTimeout(col.get(), _NET_TIMEOUT_MS); q.forEach(take); }
+        else { const ds = await _withTimeout(Promise.all(ids.map(id => col.doc(id).get())), _NET_TIMEOUT_MS); ds.forEach(take); }
+    }
+    function _cuFailed(code, retry) { // لم يكتمل الجلب ⇒ أعد لاحقاً، وبعد 5 مرّات أوقف الحفظ (الحارس)
+        _cuFails++;
+        console.warn('[IGH POS] custs: دفاتر ناقصة — محاولة ' + _cuFails);
+        if (_cuFails >= 5) { _lockForNewer('دفاتر بعض الزبائن غير مكتملة في السحابة'); return; }
+        clearTimeout(_cuRetryT); _cuRetryT = setTimeout(retry, 2000 * _cuFails);
+    }
 
     // ✅ b60-16: «السحابة تفوز» لا تمحو عملاً محلّياً لم يصلها: معاملةٌ أو بيعةٌ سُجّلت بعد آخر حفظٍ ناجح وليست في نسخة السحابة
     function _hasFreshLocalWork(cloud) {
@@ -5598,6 +5645,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                     const remote = doc.data();
                     { const _nw = _docNeedsNewer(remote); if (_nw) throw new Error('NEWER_APP_REQUIRED: ' + _nw); } // ✅ b60-19: الحارس
                     if (_wipeIsNew(remote)) throw new Error('SHOP_WIPED: ' + remote.wipeId); // ✅ b60-54: مُسح المحلّ من جهازٍ آخر — لا ترفع القديم
+                    { const _cm = _cuMissing(remote); if (_cm.length) await _cuFetch(code, _cm); if (!_cuFill(remote)) throw new Error('conflict: دفاتر الزبائن لم تكتمل بعد'); } // ✅ b60-59: القارئ
                     try { if (remote.cz !== undefined) { remote.customers = _czDecCustomers(remote.cz); delete remote.cz; } }
                     catch(ce) { throw new Error('NEWER_APP_REQUIRED: تعذّر فكّ الشكل المختصر: ' + (ce && ce.message ? ce.message : ce)); } // ✅ b60-19: القارئ
                     // ✅ b43 (إصلاح محو الزبون): ادمج دائماً — لا تكتب حالتك فوق السحابة.
@@ -5844,6 +5892,10 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             if (_newerLock) return; // ✅ b60-19: الحارس — لا دمج
             { const _nw = _docNeedsNewer(d); if (_nw) { _lockForNewer(_nw); return; } }
             if (_wipeIsNew(d)) { _adoptWipe(d.wipeId); return; } // ✅ b60-54: مُسح من جهازٍ آخر ⇒ لا دمج
+            if (!_cuFill(d)) { // ✅ b60-59: دفاتر في الغرفة لم تصل الذاكرة بعد ⇒ اجلبها ثمّ أعد القراءة كاملة
+                _cuFetch(code, _cuMissing(d)).catch(() => {}).then(() => _reapplyFromCloud(code));
+                return;
+            }
             if (!_czDecodeDoc(d)) return; // ✅ b60-19: القارئ
             // ✅ b41: عايِر فرق التوقيت من ختم السيرفر في كل تحديث
             // ✅ b60-51: لا معايرة من وثيقةٍ قد يكون عمرها ساعات (كان يُفسد الوقت عند الفتح)
@@ -5972,6 +6024,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             if (_newerLock) return false; // ✅ b60-19: الحارس
             { const _nw = _docNeedsNewer(d); if (_nw) { _lockForNewer(_nw); return false; } }
             if (_wipeIsNew(d)) { _adoptWipe(d.wipeId); return false; } // ✅ b60-54
+            { const _cm = _cuMissing(d); if (_cm.length) { try { await _cuFetch(code, _cm); } catch(e) {} } } // ✅ b60-59: القارئ
+            if (!_cuFill(d)) { _cuFailed(code, () => _reapplyFromCloud(code)); return false; }
             if (!_czDecodeDoc(d)) return false; // ✅ b60-19: القارئ
             // دمج مع فحص 24 ساعة
             const remoteTimeLoad = d.savedAt ? new Date(d.savedAt).getTime() : 0;

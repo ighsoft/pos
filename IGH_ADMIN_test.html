@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
 <!--
-  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-3)
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-4)
+  • a2-4: دفاتر الزبائن في غرفتها custs — الفحص يقرؤها ويتحقّق من بصمتها، والنسخ والإفراغ والحذف تشملها. الفحص يحسب فكّ ربط السلّة.
   • a2-3: الإفراغ يكتب وثيقة نظيفة + ختم إفراغ (wipeId, minBuild 6054) بدل الحذف — لا تعود البيانات من الأجهزة.
   • إنشاء المحلّ في اتّصالٍ ثانٍ: لا تخرج اللوحة من حساب المشرف أبداً (كان يفشل بصمت).
   • حذفٌ كامل لكلّ مجموعات المحلّ + حساب دخوله · إفراغ المحلّ التجريبيّ فقط.
@@ -232,7 +233,7 @@ select.inp { padding: 8px 10px; }
 
 <script>
 // ================= أدوات =================
-const SHOP_SUBS = ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts']; // كلّ غرف المحلّ المعروفة
+const SHOP_SUBS = ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts', 'custs']; // ✅ a2-4: + custs // كلّ غرف المحلّ المعروفة
 const DAY = 86400000;
 let _shops = [], _filter = 'all', _cur = null, _dAction = null;
 
@@ -547,8 +548,10 @@ async function wipeShopStamped(code, say) {
     const wid = 'adm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     await shop.set(cleanShopDoc(wid));
     // (3) أوراقٌ قد يكون جهازٌ مفتوح كتبها أثناء المسح ⇒ تُمسح (وإلّا أحيت زبائن قدامى في جهازٍ جديد)
-    const late = await deleteCol(shop.collection('deltas'), say, 'deltas');
-    if (late) counts.deltas = (counts.deltas || 0) + late;
+    for (const sub of ['deltas', 'custs']) { // ✅ a2-4: + دفاتر الزبائن
+        const late = await deleteCol(shop.collection(sub), say, sub);
+        if (late) counts[sub] = (counts[sub] || 0) + late;
+    }
     // (4) تحقّق
     const left = [];
     for (const sub of SHOP_SUBS) { if (sub === 'devices') continue; const s = await shop.collection(sub).limit(1).get(); if (!s.empty) left.push(sub); }
@@ -623,6 +626,25 @@ function _czDecCustomers(cz) {
     if (!cz || cz.v !== 2 || !Array.isArray(cz.list)) throw new Error('شكل زبائن مجهول');
     return cz.list.map(o => { const c = {}; Object.keys(o).forEach(k => { if (k !== 'tz') c[k] = o[k]; }); if (!Array.isArray(o.tz)) throw new Error('زبون بلا tz'); c.transactions = o.tz.map(_czDecTx); return c; });
 }
+// ✅ a2-4: دفاتر الزبائن في غرفتها shops/{code}/custs/{id} = { id, sig, tz } — نفس بصمة البرنامج (b60-59)
+function _cuSig(tz) {
+    const s = (tz || []).join('\n'); let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'n' + (tz || []).length + '-' + s.length + '-' + h.toString(16);
+}
+// يعيد الدفاتر إلى مكانها في نسخةٍ من cz. room: معرّف ⇒ وثيقة الغرفة. missing: دفترٌ غائب أو بصمته لا تطابق
+function _cuJoin(cz, room) {
+    const missing = []; let fromRoom = 0;
+    if (!cz || !Array.isArray(cz.list)) return { cz, missing, fromRoom };
+    const list = cz.list.map(o => {
+        if (!o || Array.isArray(o.tz) || typeof o.tr !== 'string') return o;
+        const c = Object.assign({}, o), r = room[String(o.id)]; delete c.tr;
+        if (r && Array.isArray(r.tz) && r.sig === o.tr && _cuSig(r.tz) === o.tr) { c.tz = r.tz; fromRoom++; }
+        else { c.tz = []; missing.push(String(o.id)); }
+        return c;
+    });
+    return { cz: Object.assign({}, cz, { list }), missing, fromRoom };
+}
 function _txEffect(t) {
     if (!t) return 0;
     switch (t.type) {
@@ -655,7 +677,12 @@ async function runHealth(s) {
         if (!mainSnap.exists) { prog.textContent = ''; rep.innerHTML = '<span class="mut">لا توجد بيانات لهذا المحلّ في السحابة بعد (لم يُفتح أو أُفرغ).</span>'; return; }
         const d = mainSnap.data(), mainB = bytesOf(d);
         let base = [];
-        try { base = d.cz !== undefined ? _czDecCustomers(d.cz) : (d.customers || []); }
+        // ✅ a2-4: دفاتر الزبائن من غرفتها
+        const cuSnap = await shop.collection('custs').get(), room = {}; let cuB = 0;
+        cuSnap.forEach(x => { const v = x.data(); cuB += bytesOf(v); room[x.id] = v; });
+        const cu = _cuJoin(d.cz, room), noLedger = new Set(cu.missing);
+        cu.missing.forEach(id => issues.push('دفتر زبون ناقص أو بصمته لا تطابق: ' + esc(id)));
+        try { base = d.cz !== undefined ? _czDecCustomers(cu.cz) : (d.customers || []); }
         catch(e) { issues.push('تعذّر فكّ زبائن الوثيقة الرئيسيّة: ' + e.message); }
         const deleted = Object.assign({}, d.deletedCustomers || {});
         const bad = new Map(); // معرّف ⇒ أوّل خلل دين وُجد
@@ -664,7 +691,7 @@ async function runHealth(s) {
             if (Math.abs(sum - r2(c.totalDebt || 0)) > 0.01 && !bad.has(String(c.id))) bad.set(String(c.id), { src, stored: r2(c.totalDebt || 0), sum });
         };
         const map = new Map();
-        base.forEach(c => { checkVer(c, 'الوثيقة'); map.set(String(c.id), c); });
+        base.forEach(c => { if (!noLedger.has(String(c.id))) checkVer(c, 'الوثيقة'); map.set(String(c.id), c); });
 
         prog.textContent = '⏳ قراءة الأوراق…';
         const dl = await shop.collection('deltas').get();
@@ -710,9 +737,17 @@ async function runHealth(s) {
         const carts = new Set();
         (d.carts || []).forEach(c => c && carts.add(String(c.id)));
         ((d.opBase && d.opBase.carts) || []).forEach(c => c && carts.add(String(c.id)));
-        (d.opLog || []).concat(opsAll).forEach(o => { if (o && o.op === 'cart_add' && o.data) carts.add(String(o.data.id)); });
-        (d.opLog || []).concat(opsAll).forEach(o => { if (o && o.op === 'cart_remove' && o.data) carts.delete(String(o.data.id || o.data.cartId)); });
-        const links = Object.assign({}, (d.opBase && d.opBase.linkedCustomers) || {}, d.linkedCustomers || {});
+        // ✅ a2-4: أعد تشغيل العمليّات بترتيبها كما يفعل البرنامج — كان يُهمل link_remove فيُنذر عن ربطٍ مفكوك
+        const links = Object.assign({}, d.opBase ? (d.opBase.linkedCustomers || {}) : (d.linkedCustomers || {}));
+        const baseTs = (d.opBase && d.opBase.ts) || 0, seenOp = new Set();
+        (d.opLog || []).concat(opsAll).filter(o => o && o.data && (o.ts || 0) >= baseTs)
+            .filter(o => { const k = String(o.id); if (o.id === undefined) return true; if (seenOp.has(k)) return false; seenOp.add(k); return true; })
+            .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(o => {
+                if (o.op === 'cart_add') carts.add(String(o.data.id));
+                else if (o.op === 'cart_remove') { const k = String(o.data.id || o.data.cartId); carts.delete(k); delete links[k]; }
+                else if (o.op === 'link_set') links[String(o.data.cartId)] = o.data.custId;
+                else if (o.op === 'link_remove') delete links[String(o.data.cartId)];
+            });
         const custIds = new Set(custs.map(c => String(c.id)));
         const badLinks = Object.keys(links).filter(cid => !carts.has(String(cid)) || !custIds.has(String(links[cid]))).map(cid => links[cid]);
 
@@ -735,6 +770,7 @@ async function runHealth(s) {
             '<tr><td>المنتجات</td><td><b>' + nProd + '</b> · غرف ' + pc.size + ' (' + kb(pB) + ')</td></tr>' +
             '<tr><td>المخزون</td><td>' + (useRooms ? 'بالعمليّة · غرف ' + stk.size + ' (' + kb(sB) + ')' : 'داخل غرف المنتجات (الطراز القديم)') + '</td></tr>' +
             '<tr><td>الوثيقة الرئيسيّة</td><td>' + kb(mainB) + ' · آخر صورة ' + ago(mainAt) + ' · الحارس ' + (d.minBuild || '—') + '</td></tr>' +
+            '<tr><td>دفاتر الزبائن</td><td>' + (cu.fromRoom || cu.missing.length ? 'في غرفتها ' + cu.fromRoom + ' (' + kb(cuB) + ')' + (cu.missing.length ? ' · ناقصة ' + cu.missing.length : ' · البصمات مطابقة') : 'داخل الوثيقة الرئيسيّة' + (cuSnap.size ? ' · والغرفة فيها ' + cuSnap.size + ' (غير مستعملة)' : '')) + '</td></tr>' +
             '<tr><td>الأوراق</td><td>' + rows.length + ' (' + kb(dB) + ') · بعد آخر صورة: ' + after + '</td></tr>' +
             '<tr><td>طراز المزامنة</td><td>' + ((d.minBuild || 0) >= 6050 ? 'جديد (أوراق) — b60-50 فما فوق' : 'قديم — b60-49 فما دون') + '</td></tr>' +
             '</table>');
@@ -791,6 +827,9 @@ async function doBackup() {
             const sn = await shop.collection(sub).get();
             data.subs[sub] = {}; sn.forEach(x => { data.subs[sub][x.id] = ser(x.data()); docs++; });
         }
+        // ✅ a2-4: لا تُحفظ نسخةٌ تنقصها دفاتر (قد يكون جهازٌ حفظ أثناء القراءة ⇒ أعد المحاولة)
+        const cuMiss = _cuJoin(data.main && data.main.cz, data.subs.custs || {}).missing;
+        if (cuMiss.length) throw new Error('دفاتر ' + cuMiss.length + ' زبون ناقصة أو لا تطابق — أعد المحاولة بعد دقيقة');
         const text = JSON.stringify(data), parts = Math.ceil(text.length / PART_CHARS) || 1;
         const id = data.at.replace(/[:.]/g, '-'), ref = bRef(code).doc(id);
         prog.textContent = '⏳ حفظ النسخة (' + parts + ' أجزاء)…';
