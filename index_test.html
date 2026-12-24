@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-60 "الكاتب المزدوج" (المرحلة 2 من فصل وثائق الزبائن)
+    ✅ مغلق أصلاً: لا يعمل إلّا في محلٍّ في وثيقته cu.on = 1. بلا المفتاح يحفظ البرنامج كما في b60-59 تماماً.
+    ✅ مع الحفظ الكامل: يكتب دفتر كلّ زبونٍ تغيّر في custs/{id} — في نفس معاملة الوثيقة الرئيسيّة (الاثنان أو لا شيء).
+    ✅ القديم يبقى كاملاً في الوثيقة (tz) وهو المرجع. cu.v = بصمة ما في الغرفة لكلّ زبون.
+    ✅ بعد الكتابة: يقرأ ما كتبه من الخادم ويقارن بصمته. فشلٌ أو شبكة ضعيفة ⇒ الحفظ التالي بلا الغرفة (لا يتعطّل الحفظ).
+    ✅ زرّ المسح يشمل غرفة custs.
+  ============================================================
   IGH POS — الإصدار: b60-59 "قارئ دفاتر الزبائن" (المرحلة 1 من فصل وثائق الزبائن — قراءة فقط)
     ✅ يفهم الزبون الذي دفتره في غرفة shops/{code}/custs/{id} (بدل tz في الوثيقة الرئيسيّة: tr = بصمة).
     ✅ يجلب الدفتر ويتحقّق من بصمته ثمّ يعيده مكانه قبل الدمج — عند الفتح وعند الاستماع وداخل الحفظ.
@@ -2427,9 +2434,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-59';
-        const APP_RELEASE_DATE = '2026-12-22';
-        const APP_BUILD = 6059; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_VERSION = 'v1.5-b60-60';
+        const APP_RELEASE_DATE = '2026-12-24';
+        const APP_BUILD = 6060; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -5556,6 +5563,51 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (ids.length > 15) { const q = await _withTimeout(col.get(), _NET_TIMEOUT_MS); q.forEach(take); }
         else { const ds = await _withTimeout(Promise.all(ids.map(id => col.doc(id).get())), _NET_TIMEOUT_MS); ds.forEach(take); }
     }
+    // ✅ b60-60: الكاتب المزدوج. مفتاح المحلّ: الحقل cu = { on:1, v:{ معرّف: بصمة ما في الغرفة }, at } في الوثيقة الرئيسيّة.
+    var _CU_BUDGET = 600 * 1024, _CU_MAX_DOC = 900 * 1024, _CU_KEY = 'pos_cu_state_v1';
+    var _cuBudget = _CU_BUDGET, _cuSkipUntil = 0, _cuPlan = null, _cuBad = new Set();
+    try { (JSON.parse(localStorage.getItem(_CU_KEY) || '{}').ids || []).forEach(id => _cuBad.add(id)); } catch(e) {} // فاسدٌ عُرف قبل إغلاق البرنامج
+    // يُنادى داخل معاملة الحفظ بعد الاختصار (payload.cz) وقبل كتابة الوثيقة. لا يغيّر cz أبداً.
+    function _cuAttach(tx, ref, payload, cu) {
+        if (!cu || cu.on !== 1 || !payload.cz || !Array.isArray(payload.cz.list)) return null;
+        const col = ref.collection('custs'), v = Object.assign({}, cu.v || {}), ids = new Set(), at = _serverNow();
+        const skip = Date.now() < _cuSkipUntil, plan = { wrote: {}, n: 0, del: 0, left: 0, bytes: 0, at };
+        payload.cz.list.forEach(o => {
+            const id = String(o.id), sig = _cuSig(o.tz); ids.add(id);
+            if (v[id] === sig && !_cuBad.has(id)) return; // الغرفة تحمل هذا الدفتر نفسه
+            const sz = _utf8Bytes(o.tz.join('\n'));
+            if (skip || id.indexOf('/') !== -1 || sz > _CU_MAX_DOC || plan.n >= 400 || (plan.n && plan.bytes + sz > _cuBudget)) { plan.left++; return; }
+            tx.set(col.doc(id), { id, sig, tz: o.tz, at, sat: _satNow() });
+            v[id] = sig; plan.wrote[id] = sig; plan.n++; plan.bytes += sz;
+        });
+        if (!skip) Object.keys(v).forEach(id => { if (!ids.has(id) && plan.del < 50) { tx.delete(col.doc(id)); delete v[id]; plan.del++; } }); // زبونٌ حُذف
+        payload.cu = { on: 1, v, at };
+        return plan;
+    }
+    function _cuSaveFailed(plan) { // فشل حفظٌ فيه دفاتر ⇒ الحفظ القادم بلا الغرفة، ثمّ دفعاتٌ أصغر
+        if (!plan || !(plan.n || plan.del)) return;
+        _cuSkipUntil = Date.now() + 10 * 60 * 1000; _cuBudget = Math.max(50 * 1024, Math.floor(_cuBudget / 2));
+        console.warn('[IGH POS] custs: فشل الحفظ مع الغرفة — المحاولة القادمة بدونها');
+        setTimeout(_dxSchedule, 3000);
+    }
+    async function _cuVerify(code, plan) { // اقرأ ما كُتب من الخادم وقارن
+        const st = { at: Date.now(), n: plan.n, del: plan.del, left: plan.left, kb: Math.round(plan.bytes / 1024), ok: 0, bad: 0 };
+        try {
+            const col = _db.collection('shops').doc(code).collection('custs'), ids = Object.keys(plan.wrote);
+            for (let i = 0; i < ids.length; i += 25) {
+                const ds = await _withTimeout(Promise.all(ids.slice(i, i + 25).map(id => col.doc(id).get({ source: 'server' }))), _NET_TIMEOUT_MS);
+                ds.forEach(x => {
+                    const d = x.exists ? x.data() : null, whole = d && Array.isArray(d.tz) && d.sig === _cuSig(d.tz);
+                    if (whole && (d.sig === plan.wrote[x.id] || d.at > plan.at)) { st.ok++; _cuBad.delete(x.id); } // d.at أحدث ⇒ كتبه جهازٌ آخر بعدنا
+                    else { st.bad++; _cuBad.add(x.id); } // يُعاد كتابته في الحفظ القادم
+                });
+            }
+        } catch(e) { st.err = 1; }
+        if (st.bad) console.warn('[IGH POS] custs: دفاتر لا تطابق بعد الكتابة: ' + st.bad);
+        st.ids = [..._cuBad];
+        try { localStorage.setItem(_CU_KEY, JSON.stringify(st)); } catch(e) {}
+        return st;
+    }
     function _cuFailed(code, retry) { // لم يكتمل الجلب ⇒ أعد لاحقاً، وبعد 5 مرّات أوقف الحفظ (الحارس)
         _cuFails++;
         console.warn('[IGH POS] custs: دفاتر ناقصة — محاولة ' + _cuFails);
@@ -5623,6 +5675,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         if (_netDown && fromProbe !== true) { _queueSnapshot(); _netDownLabel(); return; } // ✅ b60-17
 
         _isSavingToCloud = true; _dxSaveMarks = null; // ✅ b60-55
+        _cuPlan = null; // ✅ b60-60
         if (fromProbe !== true) _cloudBusy('جارٍ الحفظ'); // ✅ b60-15 (الفحص الصامت بلا نقاط — b60-17)
         try {
             await _withTimeout(_ensureAuth(), _NET_TIMEOUT_MS); // ✅ b60-16
@@ -5725,8 +5778,10 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
                 _b56_wasLegacy = doc.exists && Array.isArray(doc.data().products) && doc.data().products.length > 0;
                 delete payload.products;
                 if (Array.isArray(payload.customers)) { payload.cz = _czEncCustomers(payload.customers); delete payload.customers; } // ✅ b60-20: آخر خطوة قبل الرفع
+                _cuPlan = doc.exists ? _cuAttach(tx, ref, payload, doc.get('cu')) : null; // ✅ b60-60: الكاتب المزدوج (مغلق بلا المفتاح)
                 tx.set(ref, payload);
             }), _NET_TIMEOUT_MS);
+            if (_cuPlan) { const _pl = _cuPlan; _cuPlan = null; if (_pl.n) _cuBudget = Math.min(_CU_BUDGET, _cuBudget * 2); if (_pl.n || _pl.del) setTimeout(() => { _cuVerify(code, _pl); }, 0); } // ✅ b60-60
 
             // ✅ b56: بعد نجاح وثيقة الحركة — ارفع قطع المنتجات المتغيرة فقط
             // (وعند الترحيل الأول من وثيقة b55 القديمة: ارفع كل القطع)
@@ -5780,6 +5835,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         } catch(err) {
             // ✅ b50: رسائل أوضح حسب نوع الخطأ
             const errMsg = String(err.message || err);
+            { const _pl = _cuPlan; _cuPlan = null; _cuSaveFailed(_pl); } // ✅ b60-60
             if (errMsg.indexOf('SHOP_WIPED: ') !== -1) { _adoptWipe(errMsg.replace(/^.*SHOP_WIPED:\s*/, '')); return; } // ✅ b60-54
             if (errMsg.indexOf('NEWER_APP_REQUIRED') !== -1) { _lockForNewer(errMsg.replace(/^.*NEWER_APP_REQUIRED:\s*/, '')); _queueSnapshot(); return; } // ✅ b60-19: الحارس — لا إنذار حفظ ولا كنس
             const _outage = errMsg.indexOf('timeout:') === 0 || errMsg.includes('network') || errMsg.includes('offline') || errMsg.includes('unavailable'); // ✅ b60-17
@@ -6296,7 +6352,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             const shopRef = _db.collection('shops').doc(code);
             // (1) احذف كل وثائق المجموعات الفرعية من السحابة (دفعات)
             // ✅ b60-53: + deltas (كانت تُعيد الزبائن الممسوحين إلى أيّ جهازٍ جديد) + stock + receipts
-            for (const sub of ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts']) { // ✅ b60-24: custmonths · b60-33: jard · b60-34: meta
+            for (const sub of ['deltas', 'stock', 'pchunks', 'archive', 'custarchive', 'custmonths', 'devices', 'jard', 'meta', 'receipts', 'custs']) { // ✅ b60-60: + custs · b60-24: custmonths · b60-33: jard · b60-34: meta
                 try {
                     for (let guard = 0; guard < 500; guard++) {
                         const snap = await shopRef.collection(sub).limit(400).get();
