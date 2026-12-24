@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-61 "مهلة الحفظ" (لا يتعلّق البرنامج إن ضاع جواب الخادم)
+    ✅ مكتبة Firebase تنتظر جواب الحفظ بلا مهلة، وتوقف كلّ قراءة وكتابة معه. جوابٌ ضاع ⇒ تعليقٌ حتّى إعادة التحميل.
+    ✅ الآن: مهلة على طلب الحفظ وحده (30 ثانية + ثانية لكلّ 8 آلاف حرف، أقصاها 3 دقائق)، ثمّ تعيد المكتبة المحاولة وحدها.
+    ✅ اعتماد وصل الاستلام وعكسه: إن وصل الطلب وضاع جوابه، يعرف الجهاز أنّه صاحبه فيُكمل المخزون (كان يقول «اعتُمد من قبل» ولا يضيفه).
+  ============================================================
   IGH POS — الإصدار: b60-60 "الكاتب المزدوج" (المرحلة 2 من فصل وثائق الزبائن)
     ✅ مغلق أصلاً: لا يعمل إلّا في محلٍّ في وثيقته cu.on = 1. بلا المفتاح يحفظ البرنامج كما في b60-59 تماماً.
     ✅ مع الحفظ الكامل: يكتب دفتر كلّ زبونٍ تغيّر في custs/{id} — في نفس معاملة الوثيقة الرئيسيّة (الاثنان أو لا شيء).
@@ -2434,9 +2439,9 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-60';
+        const APP_VERSION = 'v1.5-b60-61';
         const APP_RELEASE_DATE = '2026-12-24';
-        const APP_BUILD = 6060; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
+        const APP_BUILD = 6061; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-app-version]').forEach(function (e) { e.textContent = APP_VERSION; });
@@ -2456,6 +2461,14 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             messagingSenderId: "838109981839",
             appId: "1:838109981839:web:7057dbe5463b90fa8914fa"
         };
+        // ✅ b60-61: مهلة لطلب الحفظ (commit) وحده. المكتبة ترسله بلا مهلة داخل طابورها الوحيد ⇒ جوابٌ ضائع يوقف كلّ شيء.
+        //   بعد المهلة تراه المكتبة «انقطاعاً» فتقرأ من جديد وتعيد المحاولة. لا يُلمس أيّ طلبٍ آخر.
+        function _commitTimeoutMs(chars) { return Math.min(180000, 30000 + Math.ceil((chars || 0) / 8000) * 1000); }
+        (function () {
+            const P = XMLHttpRequest.prototype, open = P.open, send = P.send;
+            P.open = function (m, url) { this._ighCommit = /^https:\/\/firestore\.googleapis\.com\/.*\/documents:commit(\?|$)/.test(String(url)); return open.apply(this, arguments); };
+            P.send = function (body) { if (this._ighCommit && !this.timeout) { try { this.timeout = _commitTimeoutMs(typeof body === 'string' ? body.length : 0); } catch (e) {} } return send.apply(this, arguments); };
+        })();
         firebase.initializeApp(_firebaseConfig);
         const _db = firebase.firestore();
         const _auth = firebase.auth();
@@ -13223,6 +13236,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             else alert('⚠️ تعذّر الاعتماد: ' + res);
         };
     }
+    // ✅ b60-61: هل الختم الذي في السحابة ختمُ محاولةٍ سابقة من هذا الجهاز (وصلت وضاع جوابها)؟
+    function _rcMine(key, rid, field, val) { try { const p = JSON.parse(localStorage.getItem(key) || 'null'); return !!(val && p && p.id === rid && p[field] === val); } catch(e) { return false; } }
     async function _rcApprove(rid, paid) {
         const r = _rcv[rid]; if (!r || r.status !== 'draft') return 'already';
         await _rcPush();
@@ -13232,6 +13247,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             try {
                 await _db.runTransaction(async tx => {
                     const d = await tx.get(ref); const cur = d.exists ? d.data() : null;
+                    if (cur && cur.status === 'approved' && (cur.token === token || _rcMine(_RC_APPLY_KEY, rid, 'token', cur.token))) { final = cur; return; } // ✅ b60-61: اعتمادي أنا — أكمل المخزون
                     if (cur && cur.status && cur.status !== 'draft') { final = cur; throw new Error('ALREADY'); }
                     const merged = Object.assign({}, r, cur || {}, { lines: _rcMergeLines((cur && cur.lines) || {}, r.lines) });
                     if ((r.metaT || 0) >= ((cur && cur.metaT) || 0)) Object.assign(merged, _rcMeta(r));
@@ -13244,9 +13260,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             } catch(e) {
                 const m = String(e && e.message || e);
                 if (m === 'ALREADY') { _rcMerge(final); try { localStorage.removeItem(_RC_APPLY_KEY); } catch(x) {} return 'already'; }
-                try { localStorage.removeItem(_RC_APPLY_KEY); } catch(x) {}
-                if (m.indexOf('PROB:') === 0) return m.slice(5);
-                return 'offline';
+                if (m.indexOf('PROB:') === 0) { try { localStorage.removeItem(_RC_APPLY_KEY); } catch(x) {} return m.slice(5); }
+                return 'offline'; // ✅ b60-61: تبقى العلامة — ربّما وصل الاعتماد وضاع جوابه (المحاولة القادمة أو _rcResume يحسمان)
             }
         } else {
             // محلّ بلا سحابة (جهاز واحد)
@@ -13410,14 +13425,14 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
             try {
                 await _db.runTransaction(async tx => {
                     const d = await tx.get(ref); const cur = d.exists ? d.data() : null;
+                    if (cur && cur.status === 'reversed' && (cur.rtoken === token || _rcMine(_RC_REV_KEY, rid, 'rtoken', cur.rtoken))) { final = cur; return; } // ✅ b60-61: عكسي أنا — أكمل المخزون
                     if (!cur || cur.status !== 'approved') { final = cur; throw new Error('ALREADY'); }
                     final = Object.assign({}, cur, { status: 'reversed', reversedAt: now, reversedTs: nowTs, reversedBy: currentUser, rtoken: token, at: now });
                     try { localStorage.setItem(_RC_REV_KEY, JSON.stringify(final)); } catch(e) {}
                     tx.set(ref, final);
                 });
             } catch(e) {
-                try { localStorage.removeItem(_RC_REV_KEY); } catch(x) {}
-                if (String(e && e.message) === 'ALREADY') { if (final) { _rcHistAdd(final); if (_rcv[rid]) _rcv[rid] = final; _rcSaveLocal(); } return 'already'; }
+                if (String(e && e.message) === 'ALREADY') { try { localStorage.removeItem(_RC_REV_KEY); } catch(x) {} if (final) { _rcHistAdd(final); if (_rcv[rid]) _rcv[rid] = final; _rcSaveLocal(); } return 'already'; }
                 return 'offline';
             }
         } else {

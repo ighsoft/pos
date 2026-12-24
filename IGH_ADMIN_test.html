@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
 <!--
-  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-4)
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-5)
+  • a2-5: الكاتب المزدوج (برنامج b60-60): الفحص يقارن كلّ دفتر في الغرفة بنسخته في الوثيقة، وزرّ يفتح الكاتب أو يغلقه أو يطلب إعادة كتابة دفترٍ تالف.
   • a2-4: دفاتر الزبائن في غرفتها custs — الفحص يقرؤها ويتحقّق من بصمتها، والنسخ والإفراغ والحذف تشملها. الفحص يحسب فكّ ربط السلّة.
   • a2-3: الإفراغ يكتب وثيقة نظيفة + ختم إفراغ (wipeId, minBuild 6054) بدل الحذف — لا تعود البيانات من الأجهزة.
   • إنشاء المحلّ في اتّصالٍ ثانٍ: لا تخرج اللوحة من حساب المشرف أبداً (كان يفشل بصمت).
@@ -567,7 +568,7 @@ function askWipe(id) {
         'إفراغ نهائيّ', async (s2, say) => {
             if (s2.kind !== 'test') throw new Error('ليس محلّاً تجريبيّاً');
             const r = await wipeShopStamped(s2.code || s2.id, say); // ✅ a2-3: بختمٍ لا بحذف
-            await _db.collection('licenses').doc(s2.id).update({ lastHealth: firebase.firestore.FieldValue.delete() });
+            await _db.collection('licenses').doc(s2.id).update({ lastHealth: firebase.firestore.FieldValue.delete(), cuOn: firebase.firestore.FieldValue.delete() });
             return (r.left.length ? '⚠️ بقي: ' + r.left.join('، ') : '✅ أُفرغ المحلّ') + ' — حُذف: ' + countsText(r.counts);
         });
 }
@@ -645,6 +646,76 @@ function _cuJoin(cz, room) {
     });
     return { cz: Object.assign({}, cz, { list }), missing, fromRoom };
 }
+// ✅ a2-5: الكاتب المزدوج (b60-60). مفتاحه في الوثيقة: cu = { on:1, v:{ معرّف: بصمة ما كتبه البرنامج في الغرفة } }
+//   match: مطابق · behind: لم يُكتب بعد (عاديّ) · bad: البرنامج كتبه لكنّ ما في الغرفة ناقص أو مختلف · extra: في الغرفة بلا زبون
+function _cuCompare(d, room) {
+    const list = (d && d.cz && Array.isArray(d.cz.list)) ? d.cz.list : [], v = (d && d.cu && d.cu.v) || {}, ids = new Set();
+    const r = { on: !!(d && d.cu && d.cu.on === 1), split: false, total: list.length, match: 0, behind: 0, bad: [], extra: 0, room: Object.keys(room).length };
+    list.forEach(o => {
+        const id = String(o.id); ids.add(id);
+        if (!Array.isArray(o.tz)) { r.split = true; return; }
+        const sig = _cuSig(o.tz), x = room[id];
+        if (x && Array.isArray(x.tz) && x.sig === sig && _cuSig(x.tz) === sig) r.match++;
+        else if (v[id] === sig) r.bad.push(id);
+        else r.behind++;
+    });
+    r.extra = Object.keys(room).filter(id => !ids.has(id)).length;
+    return r;
+}
+async function _cuRoom(shop) { const o = {}; (await shop.collection('custs').get({ source: 'server' })).forEach(x => { o[x.id] = x.data(); }); return o; }
+function _cuText(c, turnedOff) { // سطر «دفاتر الزبائن» في الفحص حين تكون النسخة الكاملة في الوثيقة
+    if (!c.on) return 'داخل الوثيقة الرئيسيّة · الكاتب المزدوج <b>مغلق</b>' + (c.room ? ' · في الغرفة نسخة قديمة لا تُستعمل (' + c.room + ')' : '') +
+        (turnedOff ? '<div class="bad">⚠️ فُتح من اللوحة ثمّ انطفأ وحده: حفظ جهازٌ نسخته أقدم من b60-60. حدّث الأجهزة ثمّ افتحه.</div>' : '');
+    return 'الكاتب المزدوج <b>مفتوح</b> · مطابقة <b>' + c.match + '</b> من ' + c.total +
+        (c.behind ? '<div class="mut">⏳ ' + c.behind + ' تنتظر الحفظ الكامل القادم</div>' : '') +
+        (c.bad.length ? '<div class="bad">⚠️ تالفة أو ناقصة: ' + c.bad.length + '</div>' : '') +
+        (c.extra ? '<div class="mut">دفاتر زبائن محذوفين: ' + c.extra + '</div>' : '') +
+        (!c.behind && !c.bad.length ? ' ✅' : '');
+}
+function _cuButtons(s, c) {
+    const id = esc(s.id), b = (act, cls, t) => '<button class="btn s ' + cls + '" onclick="askCu(\'' + id + '\',\'' + act + '\')">' + t + '</button>';
+    if (c.split || !c.total) return '';
+    return '<div class="acts" style="margin-top:8px">' + (c.on ? (c.bad.length ? b('fix', 'b', '🔧 أعد كتابة التالف') : '') + b('off', 'r', '⏸ أغلق الكاتب المزدوج') : b('on', 'g', '▶ افتح الكاتب المزدوج')) + '</div>';
+}
+// يغيّر الحقل cu وحده داخل معاملة — لا يلمس الزبائن ولا الغرفة. البرنامج هو من يكتب الدفاتر في حفظه الكامل القادم.
+async function setCu(s, act) {
+    const shop = _db.collection('shops').doc(s.code || s.id), FV = firebase.firestore.FieldValue, room = act === 'off' ? {} : await _cuRoom(shop);
+    let n = 0;
+    await _db.runTransaction(async tx => {
+        n = 0;
+        const x = await tx.get(shop); if (!x.exists) throw new Error('لا توجد بيانات لهذا المحلّ');
+        const d = x.data();
+        if (!d.cz || !Array.isArray(d.cz.list) || !d.cz.list.length) throw new Error('زبائن هذا المحلّ بالشكل القديم — افتح البرنامج فيه أوّلاً');
+        if (d.cz.list.some(o => !Array.isArray(o.tz))) throw new Error('دفاتر هذا المحلّ مفصولة فعلاً — لا يُغيَّر المفتاح'); // الغرفة عندها هي النسخة الوحيدة
+        const c = _cuCompare(d, room);
+        if (act === 'off') { tx.update(shop, { cu: FV.delete() }); return; }
+        if (act === 'on') {
+            if (c.on) throw new Error('الكاتب مفتوح من قبل');
+            const v = {}; Object.keys(room).forEach(id => { v[id] = ''; }); // بصمة فارغة ⇒ يُعاد كتابته، ويُحذف إن حُذف زبونه
+            tx.update(shop, { cu: { on: 1, v, at: Date.now() } }); return;
+        }
+        if (!c.on) throw new Error('الكاتب مغلق');
+        const v = Object.assign({}, d.cu.v || {}); c.bad.forEach(id => { v[id] = ''; }); n = c.bad.length;
+        if (n) tx.update(shop, { cu: { on: 1, v, at: Date.now() } });
+    });
+    if (act !== 'fix') await _db.collection('licenses').doc(s.id).update({ cuOn: act === 'on' ? new Date().toISOString() : FV.delete() });
+    return n;
+}
+function askCu(id, act) {
+    const s = byId(id); if (!s) return;
+    closeM('mHealth');
+    const real = s.kind === 'test' ? '' : '<br><b>هذا محلّ حقيقيّ.</b> احفظ نسخة سحابيّة أوّلاً.';
+    const T = {
+        on: ['▶ فتح الكاتب المزدوج', 'يبدأ البرنامج كتابة دفتر كلّ زبون في وثيقته، <b>وتبقى النسخة الكاملة</b> في الوثيقة الرئيسيّة.<br>⚠️ يجب أن تكون <b>كلّ أجهزة</b> المحلّ على b60-60 أو أحدث، وإلّا انطفأ وحده (دون ضياع بيانات).<br>تُكتب الدفاتر مع الحفظ الكامل القادم، وقد يتأخّر حتّى 24 ساعة.', 'فتح', '✅ فُتح الكاتب. تُكتب الدفاتر مع الحفظ الكامل القادم للبرنامج.'],
+        off: ['⏸ إغلاق الكاتب المزدوج', 'يعود البرنامج إلى الحفظ القديم. <b>لا يُحذف شيء</b>، والنسخة الكاملة في الوثيقة الرئيسيّة.', 'إغلاق', '✅ أُغلق الكاتب.'],
+        fix: ['🔧 إعادة كتابة الدفاتر التالفة', 'يُعاد كتابة الدفاتر التالفة في الغرفة من النسخة السليمة في الوثيقة الرئيسيّة، مع الحفظ الكامل القادم.', 'إعادة الكتابة', '']
+    }[act]; if (!T) return;
+    askDanger(s, T[0], T[1] + real, T[2], async (s2, say) => {
+        say('⏳ تغيير المفتاح…');
+        const n = await setCu(s2, act);
+        return act === 'fix' ? (n ? '✅ سيُعاد كتابة ' + n + ' مع الحفظ الكامل القادم.' : '✅ لا دفتر تالف الآن.') : T[3];
+    });
+}
 function _txEffect(t) {
     if (!t) return 0;
     switch (t.type) {
@@ -682,6 +753,11 @@ async function runHealth(s) {
         cuSnap.forEach(x => { const v = x.data(); cuB += bytesOf(v); room[x.id] = v; });
         const cu = _cuJoin(d.cz, room), noLedger = new Set(cu.missing);
         cu.missing.forEach(id => issues.push('دفتر زبون ناقص أو بصمته لا تطابق: ' + esc(id)));
+        // ✅ a2-5: قارن الغرفة بالوثيقة. وُجد تالف ⇒ أعد القراءة مرّة (ربّما حفظ جهازٌ بين القراءتين)
+        let dual = _cuCompare(d, room);
+        if (dual.on && dual.bad.length) { const m2 = await shop.get({ source: 'server' }); dual = _cuCompare(m2.data(), await _cuRoom(shop)); }
+        if (dual.on) dual.bad.forEach(id => issues.push('دفتر تالف في الغرفة (النسخة في الوثيقة سليمة): ' + esc(id)));
+        const cuTurnedOff = !dual.on && !dual.split && !!s.cuOn && ms(d.wipedAt) < ms(s.cuOn);
         try { base = d.cz !== undefined ? _czDecCustomers(cu.cz) : (d.customers || []); }
         catch(e) { issues.push('تعذّر فكّ زبائن الوثيقة الرئيسيّة: ' + e.message); }
         const deleted = Object.assign({}, d.deletedCustomers || {});
@@ -770,7 +846,7 @@ async function runHealth(s) {
             '<tr><td>المنتجات</td><td><b>' + nProd + '</b> · غرف ' + pc.size + ' (' + kb(pB) + ')</td></tr>' +
             '<tr><td>المخزون</td><td>' + (useRooms ? 'بالعمليّة · غرف ' + stk.size + ' (' + kb(sB) + ')' : 'داخل غرف المنتجات (الطراز القديم)') + '</td></tr>' +
             '<tr><td>الوثيقة الرئيسيّة</td><td>' + kb(mainB) + ' · آخر صورة ' + ago(mainAt) + ' · الحارس ' + (d.minBuild || '—') + '</td></tr>' +
-            '<tr><td>دفاتر الزبائن</td><td>' + (cu.fromRoom || cu.missing.length ? 'في غرفتها ' + cu.fromRoom + ' (' + kb(cuB) + ')' + (cu.missing.length ? ' · ناقصة ' + cu.missing.length : ' · البصمات مطابقة') : 'داخل الوثيقة الرئيسيّة' + (cuSnap.size ? ' · والغرفة فيها ' + cuSnap.size + ' (غير مستعملة)' : '')) + '</td></tr>' +
+            '<tr><td>دفاتر الزبائن</td><td>' + (cu.fromRoom || cu.missing.length ? 'في غرفتها ' + cu.fromRoom + ' (' + kb(cuB) + ')' + (cu.missing.length ? ' · ناقصة ' + cu.missing.length : ' · البصمات مطابقة') : _cuText(dual, cuTurnedOff) + _cuButtons(s, dual)) + '</td></tr>' +
             '<tr><td>الأوراق</td><td>' + rows.length + ' (' + kb(dB) + ') · بعد آخر صورة: ' + after + '</td></tr>' +
             '<tr><td>طراز المزامنة</td><td>' + ((d.minBuild || 0) >= 6050 ? 'جديد (أوراق) — b60-50 فما فوق' : 'قديم — b60-49 فما دون') + '</td></tr>' +
             '</table>');
