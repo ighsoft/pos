@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
 <!--
-  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-5)
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-6)
+  • a2-6: اللوحة للمدير وحده — الخادم يؤكّد الحساب قبل قراءة أيّ محلّ، وحساب المحلّ يُرفض برسالة. جلسة اللوحة مفصولة عن جلسة البرنامج في المتصفّح نفسه.
   • a2-5: الكاتب المزدوج (برنامج b60-60): الفحص يقارن كلّ دفتر في الغرفة بنسخته في الوثيقة، وزرّ يفتح الكاتب أو يغلقه أو يطلب إعادة كتابة دفترٍ تالف.
   • a2-4: دفاتر الزبائن في غرفتها custs — الفحص يقرؤها ويتحقّق من بصمتها، والنسخ والإفراغ والحذف تشملها. الفحص يحسب فكّ ربط السلّة.
   • a2-3: الإفراغ يكتب وثيقة نظيفة + ختم إفراغ (wipeId, minBuild 6054) بدل الحذف — لا تعود البيانات من الأجهزة.
@@ -26,9 +27,10 @@
         messagingSenderId: "838109981839",
         appId: "1:838109981839:web:7057dbe5463b90fa8914fa"
     };
-    firebase.initializeApp(_firebaseConfig);
-    const _db = firebase.firestore();
-    const _auth = firebase.auth();
+    // ✅ a2-6: اتّصالٌ باسمه الخاصّ — كان الدخول مشتركاً مع برنامج البيع في المتصفّح نفسه (العنوان واحد)، فتفتح اللوحة بحساب المحلّ
+    const _app1 = firebase.initializeApp(_firebaseConfig, 'ighAdmin');
+    const _db = _app1.firestore();
+    const _auth = _app1.auth();
     // ✅ a2-1: اتّصالٌ ثانٍ لإنشاء حسابات المحلّات وحذفها — لا يمسّ دخول المشرف
     const _app2 = firebase.initializeApp(_firebaseConfig, 'shopAccounts');
     const _auth2 = _app2.auth();
@@ -140,6 +142,7 @@ select.inp { padding: 8px 10px; }
         <input type="password" id="adminPassword" class="inp" placeholder="كلمة المرور" autocomplete="off">
         <button class="btn g" style="width:100%" onclick="doLogin()">دخول</button>
         <div class="err" id="loginError"></div>
+        <button class="btn" id="gateRetry" style="width:100%;margin-top:10px;display:none" onclick="_gate(_auth.currentUser)">🔄 أعد التحقّق</button>
     </div>
 </div>
 
@@ -264,15 +267,53 @@ function errMsg(e) {
 }
 
 // ================= الدخول =================
-_auth.onAuthStateChanged(user => {
-    document.getElementById('loginScreen').style.display = user ? 'none' : 'flex';
-    document.getElementById('adminPanel').style.display = user ? 'block' : 'none';
-    if (user) {
-        const em = user.email || ''; const i = em.indexOf('@');
-        document.getElementById('adminPill').textContent = '🔐 المشرف · ' + (i > 1 ? em[0] + '•••' + em.slice(i) : '•••');
-        loadShops();
+// ✅ a2-6: لا تُفتح اللوحة ولا يُقرأ أيّ محلّ قبل أن يؤكّد الخادم أنّ الحساب للمدير.
+//    الدليل: غرفة النسخ backups لا تقرؤها قواعد الأمان إلّا للمدير (قراءة واحدة لوثيقة غير موجودة).
+let _isAdmin = false, _gateN = 0;
+const _GATE_MS = 15000;
+function _panelShow(on) {
+    _isAdmin = on;
+    document.getElementById('loginScreen').style.display = on ? 'none' : 'flex';
+    document.getElementById('adminPanel').style.display = on ? 'block' : 'none';
+    if (!on) { // لا يبقى شيء من بيانات المحلّات خلف شاشة الدخول
+        _shops = []; _cur = null; _dAction = null;
+        document.getElementById('grid').innerHTML = '<div class="empty">⏳ جارٍ التحميل…</div>'; document.getElementById('alerts').innerHTML = '';
+        document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
     }
-});
+}
+function _gateSay(msg, retry) {
+    document.getElementById('loginError').textContent = msg;
+    document.getElementById('gateRetry').style.display = retry ? '' : 'none';
+}
+async function _gate(user) {
+    const n = ++_gateN; // حسابٌ تبدّل أثناء التحقّق ⇒ يُهمل الجواب القديم
+    _panelShow(false);
+    if (!user) return;
+    const em = user.email || '';
+    let verdict = /^shop_.*@igh-pos\.app$/i.test(em) ? 'shop' : '';
+    if (!verdict) {
+        _gateSay('⏳ جارٍ التحقّق من حساب المدير…');
+        let h = null;
+        try {
+            await Promise.race([
+                _db.collection('backups').doc('_admin').collection('snaps').doc('check').get({ source: 'server' }),
+                new Promise((_, no) => { h = setTimeout(() => no({ code: 'unavailable' }), _GATE_MS); })
+            ]);
+            verdict = 'admin';
+        } catch(e) { verdict = /permission-denied/.test((e && e.code) || '') ? 'other' : 'unknown'; }
+        clearTimeout(h);
+        if (n !== _gateN) return;
+    }
+    if (verdict === 'admin') {
+        const i = em.indexOf('@');
+        document.getElementById('adminPill').textContent = '🔐 المشرف · ' + (i > 1 ? em[0] + '•••' + em.slice(i) : '•••');
+        _gateSay(''); _panelShow(true); loadShops(); return;
+    }
+    if (verdict === 'unknown') { _gateSay('⚠️ تعذّر التحقّق من الحساب — تأكّد من الإنترنت ثمّ أعد المحاولة. اللوحة مغلقة حتّى يتمّ التحقّق.', true); return; }
+    _gateSay(verdict === 'shop' ? '⛔ هذا حساب محلّ، لا حساب المدير. ادخل بحساب المدير.' : '⛔ هذا الحساب ليس حساب المدير.');
+    try { await _auth.signOut(); } catch(e) {} // جلسة اللوحة وحدها — برنامج البيع لا يتأثّر
+}
+_auth.onAuthStateChanged(_gate);
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('adminEmail').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('adminPassword').focus(); });
     document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
@@ -285,16 +326,16 @@ async function doLogin() {
     const pwdEl = document.getElementById('adminPassword');
     const err = document.getElementById('loginError');
     if (!email || !pwdEl.value) { err.textContent = '⚠️ أدخل البريد الإلكتروني وكلمة المرور'; return; }
-    err.textContent = '⏳ جارٍ الدخول…';
-    try { await _auth.signInWithEmailAndPassword(email, pwdEl.value); err.textContent = ''; }
-    catch(e) { err.textContent = '❌ البريد أو كلمة المرور غير صحيحة'; }
+    _gateSay('⏳ جارٍ الدخول…');
+    try { await _auth.signInWithEmailAndPassword(email, pwdEl.value); } // ✅ a2-6: الرسالة التالية يكتبها _gate
+    catch(e) { _gateSay(/network/.test((e && e.code) || '') ? '⚠️ لا اتّصال بالإنترنت' : /too-many/.test((e && e.code) || '') ? '⏳ محاولات كثيرة — انتظر قليلاً ثمّ أعد' : '❌ البريد أو كلمة المرور غير صحيحة'); }
     pwdEl.value = ''; // لا تُحفظ كلمة المرور في أيّ مكان
 }
 function logout() { _auth.signOut(); }
 
 // ================= تحميل المحلّات =================
 async function loadShops() {
-    if (!_auth.currentUser) return;
+    if (!_isAdmin || !_auth.currentUser) return; // ✅ a2-6
     try {
         const snap = await _db.collection('licenses').orderBy('createdAt', 'desc').get();
         const list = []; snap.forEach(doc => list.push(Object.assign({ id: doc.id }, doc.data())));
@@ -307,6 +348,7 @@ async function loadShops() {
             } catch(e) { s._devErr = errMsg(e); }
             s._seen = Math.max(ms(s.lastSeen), s._devSeen);
         }));
+        if (!_isAdmin) return; // ✅ a2-6: خرج أثناء التحميل
         _shops = list;
         render();
     } catch(e) {
@@ -405,7 +447,7 @@ async function createShop() {
     const days = parseInt(document.getElementById('cDays').value, 10);
     const prog = document.getElementById('cProg'), go = document.getElementById('cGo');
     if (!name) { prog.textContent = '⚠️ أدخل اسم المحلّ'; return; }
-    if (!_auth.currentUser) { prog.textContent = '⚠️ انتهت جلسة المشرف — ادخل من جديد'; return; }
+    if (!_isAdmin || !_auth.currentUser) { prog.textContent = '⚠️ انتهت جلسة المشرف — ادخل من جديد'; return; }
     go.disabled = true;
     let code = '', made = false;
     try {
