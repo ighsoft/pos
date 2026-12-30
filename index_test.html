@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <!--
   ============================================================
-  IGH POS — الإصدار: b60-64 "السحب كما اعتاده التاجر"
+  IGH POS — الإصدار: b60-65 "لا شيء يضيع ولا يختفي"
+    ✅ وصل الاستلام: نسيان الكمّيّة لا يجمّد النافذة؛ السعر المعدّل يبقى ويُطلب العدد قبل الانتقال (_rcTouched)، والمنتج الذي لم يُلمس يُتخطّى كما كان.
+    ✅ رأس السلال: يختصر نفسه عند الضيق (_hdrFit) فلا يخرج زرّ من الشاشة. الشاشة الواسعة كما هي.
+    ✅ نافذة النسخ: الموظّف يرى سبب غياب الأزرار. اقتراح الباقي: يشمل ورقتين أو قطعتين إن وفّر اثنتين فأكثر.
     ✅ السلّة المحدّدة مضغوطة: 12 سطراً ظاهراً، المجموع كبير، اللمس على السطر يفتح − / العدد / + / ✕، وقائمة ⋯ (طباعة، تفاصيل، حذف).
     ✅ «💵 نقدًا»: نافذة الأوراق النقديّة تحسب الباقي، والمدفوع والباقي يُحفظان مع البيع ويظهران في الوصل. (الإعدادات: يمكن إيقاف الحساب)
     ✅ تعديل سعر البيع في هذه السلّة فقط (op0 = السعر الأصليّ في سطر السلّة، op = في دفتر الزبون). سعر المخزن لا يتغيّر.
@@ -1959,7 +1962,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
         body:not(.dark-mode) #langToggle, body:not(.dark-mode) #aboutBtn { background:#3C4650 !important; box-shadow:0 4px 0 #2A3239; }
         /* ✅ b60-29: التشطيبات (تخطيطٌ للوضعين، وألوانٌ للنهاريّ فقط) */
         .col-middle > .column-header:first-child { flex-wrap:nowrap; }
-        .col-middle > .column-header:first-child > span:first-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+        #cartsTitle { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:26px; flex:0 1 auto; } /* ✅ b60-65: العنوان ينكمش، ثمّ «معلّقة»، ثمّ الساعة، ثمّ العنوان كلّه (_hdrFit) */
+        .hf1 .pc-w, .hf2 #serverClock, .hf3 #cartsTitle, .hf4 .cc-w { display:none; } .col-middle > .column-header.hf4 { gap:3px; padding-inline:6px; } .hf4 .cc-tab button { padding:0 6px !important; }
         .col-middle > .column-header .hdr-ico { padding:4px 8px; font-size:15px; line-height:1.1; flex-shrink:0; white-space:nowrap; }
         #addCartBtn, #pendingCounter, #serverClock { flex-shrink:0; white-space:nowrap; }
         /* ✅ b60-35: بطاقة الانتظار الجديدة (اسم بسطرين · − الكمية + · ℹ️ · المجموع · الباركود والوقت) */
@@ -2447,7 +2451,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-64';
+        const APP_VERSION = 'v1.5-b60-65';
         const APP_RELEASE_DATE = '2026-12-24';
         const APP_BUILD = 6061; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
@@ -2714,7 +2718,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     </div>
 
     <div class="column col-middle">
-        <div class="column-header"><span class="cc-tab"><button type="button" id="custShowBtn" title="إظهار عمود الزبائن"><bdo dir="ltr">❮</bdo> 👥 الزبائن</button><button type="button" id="custSetBtn" title="الإعدادات">⚙️</button></span><span id="cartsTitle">🛒 السلات المتعددة</span><span id="pendingCounter" class="pending-counter" style="display:none;"><span class="pc-fl" aria-hidden="true"><b class="o"><i></i></b><b class="m"><i></i></b><b class="c"><i></i></b><s></s><s></s><s></s></span> <b id="pendingCount">0</b> معلّقة<span id="pendingAge"></span></span><span id="serverClock" style="font-family:monospace;font-size:13px;color:#0891b2;background:#ecfeff;padding:2px 8px;border-radius:8px;" title="توقيت السيرفر الموحّد">⏱️ --:--:--</span><button id="activityBtn" class="hdr-ico" title="📋 سجلّ النشاط">📋</button><button id="backupBtn" class="hdr-ico" title="💾 نسخ احتياطي">💾</button><button id="cartTrashBtn" class="hdr-ico" title="🗑️ السلال المحذوفة (7 أيّام)" style="display:none">🗑️<b id="cartTrashN"></b></button><button id="addCartBtn">+ سلة</button></div>
+        <div class="column-header"><span class="cc-tab"><button type="button" id="custShowBtn" title="إظهار عمود الزبائن"><bdo dir="ltr">❮</bdo> 👥<span class="cc-w"> الزبائن</span></button><button type="button" id="custSetBtn" title="الإعدادات">⚙️</button></span><span id="cartsTitle">🛒 السلات المتعددة</span><span id="pendingCounter" class="pending-counter" style="display:none;"><span class="pc-fl" aria-hidden="true"><b class="o"><i></i></b><b class="m"><i></i></b><b class="c"><i></i></b><s></s><s></s><s></s></span> <b id="pendingCount">0</b><span class="pc-w"> معلّقة</span><span id="pendingAge"></span></span><span id="serverClock" style="font-family:monospace;font-size:13px;color:#0891b2;background:#ecfeff;padding:2px 8px;border-radius:8px;" title="توقيت السيرفر الموحّد">⏱️ --:--:--</span><button id="activityBtn" class="hdr-ico" title="📋 سجلّ النشاط">📋</button><button id="backupBtn" class="hdr-ico" title="💾 نسخ احتياطي">💾</button><button id="cartTrashBtn" class="hdr-ico" title="🗑️ السلال المحذوفة (7 أيّام)" style="display:none">🗑️<b id="cartTrashN"></b></button><button id="addCartBtn">+ سلة</button></div>
         <div class="carts-horizontal" id="cartsList"><div id="saveWarnStrip">⚠️ الحفظ السحابي متعذّر — سجّل مبيعاتك على ورقة ونزّل نسخة احتياطية</div></div>
         <!-- ✅ b60-63: منطقة الانتظار الأفقيّة (ارتفاع ثابت) -->
         <div class="wz" id="waitZone">
@@ -3132,6 +3136,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
 
 <div id="backupModal" class="modal"><div class="modal-content" style="max-width:500px;">
     <h3>💾 النسخ الاحتياطي</h3>
+    <div id="backupOwnerNote" style="display:none;background:#FFF7D6;color:#5C4300;border:2px solid #FFC800;border-radius:16px;padding:10px 14px;margin:12px 0;font-weight:700;text-align:center;">🔒 النسخ الاحتياطيّ لصاحب المحلّ فقط، ادخل برمزه</div><!-- ✅ b60-65 -->
 
     <!-- قسم السحابة — لصاحب المحل فقط -->
     <div id="cloudSyncSection" style="background:#0f172a;border-radius:20px;padding:16px;margin:12px 0;text-align:right;border:2px solid #1d4ed8;display:none;">
@@ -8787,6 +8792,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         _pinSeen[cart.id] = Math.min(_pinSeen[cart.id] || t, t);
         return Math.max(0, _serverNow() - _pinSeen[cart.id]);
     }
+    // ✅ b60-65: رأس السلال لا يُخرج زرّاً من الشاشة: نختصر درجةً درجة حتّى يتّسع
+    function _hdrFit() {
+        const h = document.querySelector('.col-middle > .column-header'); if (!h || !h.clientWidth) return;
+        const L = ['hf1', 'hf2', 'hf3', 'hf4']; h.classList.remove(...L);
+        for (const c of L) { if (h.scrollWidth <= h.clientWidth) break; h.classList.add(c); }
+    }
+    (function () { const h = document.querySelector('.col-middle > .column-header'); if (!h || typeof ResizeObserver === 'undefined') return;
+        let q = 0; const ro = new ResizeObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; _hdrFit(); }); }); ro.observe(h); [...h.children].forEach(x => ro.observe(x)); })();
     function _flameUpdate() {
         const box = document.getElementById('pendingCounter'); if (!box) return; _pinSeenLoad();
         const pinned = carts.filter(c => c.pinned);
@@ -9456,7 +9469,12 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     // رقمٌ مكتوب ثمّ غُيّرت العملة ⇒ الرقم نفسه بالعملة الجديدة (كتب 1000 وقصد ريالاً)؛ أوراقٌ مُسَّت ⇒ تُحوَّل
     function _npCur(s, cur) { if (s.cur === cur) return; if (s.taps.length) { s.cur = cur; return; } const t = _npShow(s); s.cur = cur; _npType(s, t); }
     function _npChange(c) { const r = []; for (const d of _NP_DEN) while (c >= d) { r.push(d); c -= d; } return { p: r, rest: c }; }
-    function _npHint(c) { const n = _npChange(c); if (n.rest || n.p.length < 2) return null; for (const e of [50, 100, 200, 500, 1000]) { const k = _npChange(c + e); if (!k.rest && k.p.length === 1) return { e, d: k.p[0] }; } return null; }
+    // ✅ b60-65: قطعة واحدة من الزبون (½…10) تجعل الباقي واحدة؛ وإلّا اثنتين إن وفّرت اثنتين فأكثر. ⇒ { e, p }
+    function _npHint(c) {
+        const n = _npChange(c); if (n.rest || n.p.length < 2) return null;
+        for (const m of [1, 2]) for (const e of [50, 100, 200, 500, 1000]) { const k = _npChange(c + e); if (!k.rest && k.p.length === m && (m === 1 || n.p.length - m >= 2)) return { e, p: k.p }; }
+        return null;
+    }
     function _npLbl(d) { return d === 50 ? '½' : String(d / 100); }
     function _npPieces(c) {
         const k = _npChange(c), g = []; k.p.forEach(d => { const l = g[g.length - 1]; if (l && l.d === d) l.n++; else g.push({ d, n: 1 }); });
@@ -9531,7 +9549,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         $('cashRight').classList.toggle('lk', bad); $('cashBackL').textContent = big ? 'راجع المبلغ' : (C < 0 && G ? 'ينقص' : 'أرجِع له');
         $('cashBack').textContent = !G ? '—' : (big ? '!' : (Math.abs(C) / 100).toFixed(2)); $('cashBack').style.color = bad ? '#D93A2B' : '#A66A00';
         $('cashPieces').innerHTML = !G ? '<small class="np-g">بلا مبلغ: يُحسب أنّه أعطاك الثمن مضبوطًا</small>' : (C > 0 && !big ? _npPieces(C) : (C === 0 ? '<b style="color:#2f7a00">✔️ مضبوط</b>' : ''));
-        $('cashHint').innerHTML = h ? `<span class="np-hint">💡 خذ منه <span class="ck-n">${_npLbl(h.e)}</span> أيضًا، وأرجِع <span class="ck-n">${_npLbl(h.d)}</span> قطعة واحدة</span>` : '<b>اكتب المبلغ، أو المس الأوراق كما استلمتها</b>';
+        $('cashHint').innerHTML = h ? `<span class="np-hint">💡 خذ منه <span class="ck-n">${_npLbl(h.e)}</span> أيضًا، وأرجِع ${h.p.length === 1 ? (h.p[0] >= 2000 ? 'ورقة ' : 'قطعة ') : ''}<span class="ck-n">${h.p.map(_npLbl).join(' + ')}</span></span>` : '<b>اكتب المبلغ، أو المس الأوراق كما استلمتها</b>';
         $('cashExact').innerHTML = `✔️ المبلغ مضبوط <span class="ck-n">${_cash.total.toFixed(2)}</span>`; $('cashDone').disabled = $('cashDoneRx').disabled = bad;
     }
     function _cashLive() {
@@ -11868,6 +11886,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const el = document.getElementById(id);
             if (el) el.classList.toggle('employee-hidden', isEmployee);
         });
+        { const n = document.getElementById('backupOwnerNote'); if (n) n.style.display = isEmployee ? 'block' : 'none'; } // ✅ b60-65
         // تقارير الأرباح: إخفاء حقول سعر الشراء وهامش الربح عن الموظف
         // يتم التطبيق عند فتح النافذة فعلياً لضمان وجود العناصر في الـ DOM
         // ✅ b60-11: تُطبَّق في الاتّجاهين (موظّف ⇄ مالك) وحسب خيار «الموظّف يرى سعر الشراء» — مخفيّ، أو ظاهرٌ مقفل، أو للمالك كاملاً
@@ -13390,7 +13409,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         _rcEnt = null; _rcMode = 'draft'; m.style.display = 'flex'; _rcRender(); _rcFocusScan();
     }
     function _rcClose() {
-        _rcCamStop(); _rcCommitEntry(); const m = document.getElementById('rcvModal'); if (m) m.style.display = 'none'; _rcEnt = null;
+        _rcCamStop(); if (!_rcCommitEntry()) return; const m = document.getElementById('rcvModal'); if (m) m.style.display = 'none'; _rcEnt = null;
         const r = _rcv[_rcCurId]; // ✅ b60-42: مسوّدة فارغة لم تُرسَل ⇒ تُحذف
         if (r && r.status === 'draft' && !_rcLines(r, true).length && !r.sup && !r.inv && r.paper == null && !r._pushed && !_rcvQ[r.id]) { delete _rcv[r.id]; _rcCurId = null; _rcSaveLocal(); }
     }
@@ -13438,7 +13457,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         document.getElementById('rcCloseBtn').onclick = _rcClose;
         document.getElementById('rcTabD').onclick = () => _rcSetMode('draft');
         document.getElementById('rcTabH').onclick = () => _rcSetMode('hist');
-        document.getElementById('rcTabN').onclick = () => { _rcCommitEntry(); _rcCurId = _rcNew(); _rcEnt = null; _rcMode = 'draft'; _rcRender(); _rcFocusScan(); };
+        document.getElementById('rcTabN').onclick = () => { if (_rcMode !== 'hist' && !_rcCommitEntry()) return; _rcCurId = _rcNew(); _rcEnt = null; _rcMode = 'draft'; _rcRender(); _rcFocusScan(); };
         _rcRenderHead(); _rcRenderSide(); _rcRenderEntry(); _rcRenderTable(); _rcRenderFoot();
         _rcSetMode(_rcMode, true);
     }
@@ -13468,8 +13487,8 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const el = document.getElementById('rcDraftsCard'); if (!el) return;
         const d = _rcDrafts();
         el.innerHTML = `<h4>📂 وصولات مفتوحة <small>${d.length}</small></h4>` + d.map(r => { const t = _rcTotals(r); return `<div class="rc-dr ${r.id === _rcCurId ? 'on' : ''}" data-id="${escapeHtml(r.id)}"><span>${escapeHtml(r.sup || 'بلا مورّد')} · ${escapeHtml(String(r.createdTs || '').slice(5, 10))}</span><span>${t.n} سطراً</span></div>`; }).join('') + `<button class="rc-newbtn" id="rcNewBtn">➕ وصل جديد</button>`;
-        el.querySelectorAll('.rc-dr').forEach(x => x.onclick = () => { _rcCommitEntry(); _rcCurId = x.dataset.id; _rcEnt = null; _rcRender(); _rcFocusScan(); });
-        document.getElementById('rcNewBtn').onclick = () => { _rcCommitEntry(); _rcCurId = _rcNew(); _rcEnt = null; _rcRender(); _rcFocusScan(); };
+        el.querySelectorAll('.rc-dr').forEach(x => x.onclick = () => { if (!_rcCommitEntry()) return; _rcCurId = x.dataset.id; _rcEnt = null; _rcRender(); _rcFocusScan(); });
+        document.getElementById('rcNewBtn').onclick = () => { if (!_rcCommitEntry()) return; _rcCurId = _rcNew(); _rcEnt = null; _rcRender(); _rcFocusScan(); };
     }
     function _rcCanPrice() { return _rcOwner(); } // ✅ قرار: الموظّف يُدخل الكمّيّات فقط
     function _rcCanSeeCost() { return _rcOwner() || (typeof _canSeeCost === 'function' && _canSeeCost()); }
@@ -13492,6 +13511,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             return;
         }
         const E = _rcEnt, p = E.p, own = _rcCanPrice(), w = E.w, isNew = E.kind === 'new';
+        if (E._k0 === undefined) E._k0 = _rcKey(E); // ✅ b60-65
         if (isNew) el.className = 'rc-entry rc-new';
         const ph = (!isNew && _rcCanSeeCost() && Array.isArray(p.ph)) ? p.ph.slice(0, 3) : [];
         el.innerHTML = `<div class="rc-eh">${isNew ? `<span class="rc-tag">🆕 باركود غير مسجّل</span><div class="rc-pn"><b><bdi>${escapeHtml(E.code)}</bdi></b><span>يُضاف منتجاً جديداً عند الاعتماد${own ? ' — يكفي الآن الكمّيّة والسعران' : ' — يكمل المالك السعرين'}</span></div>`
@@ -13503,7 +13523,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             </div>
             ${isNew ? `<div class="rc-newf"><label>✍️ الاسم (اختياريّ الآن)</label><input id="rcNN" value="${escapeHtml(E.nm || '')}" placeholder="منتج جديد ${escapeHtml(E.code)}"><select id="rcNT"><option value="unit" ${w ? '' : 'selected'}>قطعة</option><option value="weight" ${w ? 'selected' : ''}>وزن</option></select>${E.tp ? `<span class="rc-like on">📄 مثل: <b>${escapeHtml(E.tp.nm || '')}</b><button id="rcLikeX" title="إلغاء النسخ">✕</button></span>` : `<button class="rc-like" id="rcLikeBtn">📄 مثل منتج موجود…</button><span class="rc-later">📝 أو لاحقاً — يُكتب «بحاجة إلى إضافات»</span>`}</div><div id="rcLkHost" class="lk-host" style="display:none"></div>` : ''}
             ${ph.length ? `<div class="rc-hist">📜 آخر مشتريات: ${ph.map(h => `<span><b>${escapeHtml(String(h.d || '').slice(5))}</b> · ${formatNumber(h.q || 0)} · ${formatPrice(h.c || 0)}${h.sup ? ' · ' + escapeHtml(h.sup) : ''}</span>`).join('')}</div>` : ''}
-            <div class="rc-hint"><span><kbd>Enter</kbd> ← التالي · المسح التالي يحفظ السطر</span><span>🛡️ القارئ لا يكتب رقماً في الخانات</span>${E.lid ? '' : '<button id="rcSkip">✕ تجاهل</button>'}</div>`;
+            <div class="rc-hint"><span><kbd>Enter</kbd> ← التالي · المسح التالي يحفظ السطر</span><span>🛡️ القارئ لا يكتب رقماً في الخانات</span><button id="rcSkip"${E.lid ? ' title="يبقى السطر كما كان"' : ''}>✕ تجاهل</button></div>`;
         _rcBindScan();
         const q = document.getElementById('rcQ'), c = document.getElementById('rcC'), s = document.getElementById('rcS');
         const upd = () => {
@@ -13519,9 +13539,9 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         [q, c, s].forEach(x => { if (!x) return; x.addEventListener('input', upd); x.addEventListener('focus', () => { try { x.select(); } catch(e) {} document.querySelectorAll('.rc-st').forEach(st => st.classList.toggle('on', st.contains(x))); }); });
         q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!_rcCheckQ()) return; if (c) c.focus(); else { _rcCommitEntry(); _rcFocusScan(); } } });
         if (c) c.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (_rcBigIn(c)) return; s.focus(); } });
-        if (s) s.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (_rcBigIn(s)) return; if (_rcCommitEntry()) _rcFocusScan(); } });
+        if (s) s.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (_rcBigIn(s)) return; if (_rcCommitEntry(true)) _rcFocusScan(); } });
         el.querySelectorAll('.rc-qb button').forEach(b => b.onclick = () => { const v = b.dataset.q; if (v === '+1') q.value = String(_qty((_rcNum(q.value) || 0) + 1)); else q.value = v; upd(); q.focus(); });
-        const sk = document.getElementById('rcSkip'); if (sk) sk.onclick = () => { _rcEnt = null; _rcRenderEntry(); _rcFocusScan(); };
+        const sk = document.getElementById('rcSkip'); if (sk) sk.onclick = () => { _rcEnt = null; _rcRenderEntry(); _rcRenderTable(); _rcFocusScan(); };
         if (isNew) { const nn = document.getElementById('rcNN'), nt = document.getElementById('rcNT'); nn.addEventListener('input', () => { E.nm = nn.value; }); nt.addEventListener('change', () => { E.w = nt.value === 'weight'; });
             // ✅ b60-57: «مثل منتج موجود» — يملأ المنتج الجديد من منتج مشابه (يبقى الباركود الجديد)
             const lb = document.getElementById('rcLikeBtn'), lx = document.getElementById('rcLikeX');
@@ -13545,12 +13565,19 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (_rcEnt && !_rcEnt.w && Math.floor(n) !== n) { if (!confirm('الكمّيّة فيها كسر والمنتج بالقطعة — هل أنت متأكد؟')) { q.focus(); return false; } }
         return true;
     }
-    // يحفظ ما في اللوحة سطراً في الوصل. كمّيّة فارغة ⇒ لا شيء (المنتج لم يُضف)
-    function _rcCommitEntry() {
+    // ✅ b60-65: هل غيّر المستعمل شيئاً في اللوحة (سعراً، اسماً، نوعاً، «مثل منتج»)؟ والكمّيّة تُحسب إن كان السطر موجوداً ومُسحت كمّيّته
+    function _rcKey(E) { const n = v => { const x = _rcNum(v); return isNaN(x) ? '' : x; }; return JSON.stringify([n(E.c), n(E.s), String(E.nm || '').trim(), !!E.w, E.tp ? 1 : 0, E.lid ? n(E.q) : '']); }
+    function _rcTouched(E) { return E._k0 !== undefined && _rcKey(E) !== E._k0; }
+    // يحفظ ما في اللوحة سطراً في الوصل. كمّيّة فارغة: لم يُلمس شيء ⇒ يُتخطّى؛ عُدّل شيء أو must (ضغط Enter) ⇒ false ويُطلب العدد
+    function _rcCommitEntry(must) {
         const E = _rcEnt, r = _rcv[_rcCurId]; if (!E || E.kind === 'pick' || !r || r.status !== 'draft') return true;
         const q = _rcNum(E.q);
-        if (isNaN(q) || q <= 0) { _rcEnt = null; return true; }
-        if (_rcBig(q) || _rcBig(_rcNum(E.c)) || _rcBig(_rcNum(E.s))) { _rcFlash('⛔ رقم ضخم — لم يُحفظ السطر'); _rcEnt = null; return false; }
+        // ✅ b60-65: اللوحة تبقى حيّة حتى يُصحَّح الرقم (كان _rcEnt يُمحى واللوحة على الشاشة ⇒ تجمّد)
+        if (_rcBig(q) || _rcBig(_rcNum(E.c)) || _rcBig(_rcNum(E.s))) { if (!['rcQ', 'rcC', 'rcS'].some(id => { const i = document.getElementById(id); return i && _rcBigIn(i); })) _rcFlash('⛔ رقم ضخم — صحّحه أوّلاً'); return false; }
+        if (isNaN(q) || q <= 0) {
+            if (!must && !_rcTouched(E)) { _rcEnt = null; _rcRenderEntry(); return true; }
+            _rcFlash('⚠️ اكتب الكمّيّة أوّلاً' + (must ? '' : ' — أو اضغط «✕ تجاهل»')); const i = document.getElementById('rcQ'); if (i) i.focus(); return false;
+        }
         const old = E.lid ? r.lines[E.lid] : null;
         const l = Object.assign({}, old || {}, { id: E.lid || undefined, q: _qty(q) });
         if (E.kind === 'new') { l.pid = null; l.bc = E.code; l.isNew = 1; l.nm = String(E.nm || '').trim(); l.pt = E.w ? 'weight' : 'unit'; l.tp = E.tp || null; } // ✅ b60-57: tp = «مثل منتج موجود»
@@ -13612,7 +13639,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                 <div class="${pr != null && pr <= 0 ? 'rc-up' : ''}">${seeC && pr != null ? '<bdi>' + formatPrice(pr) + '</bdi>' : '—'}</div><span class="rc-tot">${seeC && cHas ? formatPrice(_money((l.q || 0) * c)) : '—'}</span><button class="rc-del" title="حذف السطر">✕</button></div>`;
         }).join('');
         el.querySelectorAll('.rc-ln').forEach(row => {
-            row.onclick = () => { _rcCommitEntry(); const l = r.lines[row.dataset.lid]; if (!l) return; if (l.pid) { const p = _rcProd(l.pid); if (!p) return; _rcShowProd(p); } else { _rcEnt = { kind: 'new', code: l.bc, lid: l.id, q: l.q, c: l.c, s: l.s, nm: l.nm, w: l.pt === 'weight', tp: l.tp || null }; _rcRenderEntry(); } _rcRenderTable(); };
+            row.onclick = () => { if (!_rcCommitEntry()) return; const l = r.lines[row.dataset.lid]; if (!l) return; if (l.pid) { const p = _rcProd(l.pid); if (!p) return; _rcShowProd(p); } else { _rcEnt = { kind: 'new', code: l.bc, lid: l.id, q: l.q, c: l.c, s: l.s, nm: l.nm, w: l.pt === 'weight', tp: l.tp || null }; _rcRenderEntry(); } _rcRenderTable(); };
             row.querySelector('.rc-del').onclick = (e) => { e.stopPropagation(); _rcDelLine(row.dataset.lid); };
         });
     }
@@ -13781,12 +13808,13 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     // ═════ ✅ b60-42: التبويبات · الوصولات المعتمدة · الطباعة · العكس · الفاتورة المكرّرة · نفد من بضاعته ═════
     var _rcMode = 'draft', _rcHist = {}, _rcHistSel = null, _rcHistYm = '', _rcHistQ = '', _rcHistBusy = false;
     function _rcSetMode(mode, silent) {
+        if (mode === 'hist' && !silent && _rcMode !== 'hist' && !_rcCommitEntry()) return; // ✅ b60-65
         _rcMode = mode;
         const b = document.getElementById('rcBody'), h = document.getElementById('rcHist'); if (!b || !h) return;
         b.style.display = mode === 'hist' ? 'none' : ''; h.style.display = mode === 'hist' ? 'flex' : 'none';
         const td = document.getElementById('rcTabD'), th = document.getElementById('rcTabH');
         if (td) td.classList.toggle('on', mode !== 'hist'); if (th) th.classList.toggle('on', mode === 'hist');
-        if (mode === 'hist') { if (!silent) _rcCommitEntry(); _rcCamStop(); if (!_rcHistYm) _rcHistYm = _rcToday().slice(0, 7); _rcRenderHist(); _rcLoadHist(); }
+        if (mode === 'hist') { _rcCamStop(); if (!_rcHistYm) _rcHistYm = _rcToday().slice(0, 7); _rcRenderHist(); _rcLoadHist(); }
         else if (!silent) _rcFocusScan();
     }
     function _rcYmOf(r) { return String(r.ym || r.date || r.approvedTs || '').slice(0, 7); }
@@ -13957,7 +13985,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const sig = (open ? 'o' : 'c') + out.map(p => p.id).join(','); if (el.dataset.h === sig) return; el.dataset.h = sig; // لا نعيد الرسم إن لم يتغيّر
         el.innerHTML = `<div class="rc-oos">📭 نفد من بضاعته: ${out.length} <button id="rcOosBtn">${open ? 'إخفاء' : 'عرض ›'}</button></div>` + (open ? `<div class="rc-oosl">${out.slice(0, 30).map(p => `<button data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)}</button>`).join('')}</div>` : '');
         document.getElementById('rcOosBtn').onclick = () => _rcRenderOos(!open);
-        el.querySelectorAll('.rc-oosl button').forEach(b => b.onclick = () => { _rcCommitEntry(); _rcShowProd(_rcProd(b.dataset.id)); });
+        el.querySelectorAll('.rc-oosl button').forEach(b => b.onclick = () => { if (!_rcCommitEntry()) return; _rcShowProd(_rcProd(b.dataset.id)); });
     }
 
     // ── الكاميرا ──
