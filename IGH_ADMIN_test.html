@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IGH-SOFT | لوحة الإدارة</title>
 <!--
-  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-6)
+  IGH-SOFT · لوحة إدارة PAR POS — النسخة الجديدة (a2-7)
+  • a2-7: كلمة سرّ عشوائيّة لكلّ محلّ جديد (لا تُشتقّ من الشفرة)، تُحفظ في غرفة النسخ التي لا يقرؤها إلّا المدير. زرّ 🔑 لرؤيتها أو تغييرها، وعدد الأجهزة الجاهزة للعزل
   • a2-6: اللوحة للمدير وحده — الخادم يؤكّد الحساب قبل قراءة أيّ محلّ، وحساب المحلّ يُرفض برسالة. جلسة اللوحة مفصولة عن جلسة البرنامج في المتصفّح نفسه.
   • a2-5: الكاتب المزدوج (برنامج b60-60): الفحص يقارن كلّ دفتر في الغرفة بنسخته في الوثيقة، وزرّ يفتح الكاتب أو يغلقه أو يطلب إعادة كتابة دفترٍ تالف.
   • a2-4: دفاتر الزبائن في غرفتها custs — الفحص يقرؤها ويتحقّق من بصمتها، والنسخ والإفراغ والحذف تشملها. الفحص يحسب فكّ ربط السلّة.
@@ -190,6 +191,16 @@ select.inp { padding: 8px 10px; }
     <div class="mfoot"><button class="btn g" id="cGo" onclick="createShop()">إنشاء</button><button class="btn" onclick="closeM('mCreate')">إلغاء</button></div>
 </div></div>
 
+<!-- ✅ a2-7: كلمة سرّ المحلّ -->
+<div class="modal" id="mPwd"><div class="mbox" style="width:480px">
+    <h3>🔑 دخول المحلّ · <span id="pName"></span></h3>
+    <div class="mrow"><label>الشفرة</label><span class="code" style="flex:1"><span dir="ltr" id="pCode"></span><span class="lk" onclick="pShow('code')">👁 إظهار</span><span class="lk" onclick="pCopy('code')">📋 نسخ</span></span></div>
+    <div class="mrow" id="pRow"><label>كلمة السرّ</label><span class="code" style="flex:1"><span dir="ltr" id="pPwd"></span><span class="lk" onclick="pShow('pwd')">👁 إظهار</span><span class="lk" onclick="pCopy('pwd')">📋 نسخ</span></span></div>
+    <div class="note" id="pNote"></div>
+    <div class="prog" id="pProg"></div>
+    <div class="mfoot"><button class="btn" onclick="closePwd()">إغلاق</button><button class="btn o" id="pChange" onclick="askChangePwd()"></button></div>
+</div></div>
+
 <!-- تجديد -->
 <div class="modal" id="mRenew"><div class="mbox">
     <h3>⏳ تجديد الرخصة · <span id="rName"></span></h3>
@@ -257,7 +268,22 @@ function daysLeft(iso) { return Math.ceil((new Date(iso) - new Date()) / DAY); }
 function kb(n) { return (n / 1024).toFixed(1) + ' KB'; }
 function bytesOf(o) { try { return new Blob([JSON.stringify(o)]).size; } catch(e) { return 0; } }
 function shopEmail(code) { return 'shop_' + code.toLowerCase() + '@igh-pos.app'; }
-function shopPwd(code) { return 'IGH_' + code + '_pos2026'; } // ⚠️ مشتقّة من الشفرة — تُعالَج في إصلاح الأمن
+function shopPwd(code) { return 'IGH_' + code + '_pos2026'; } // المحلّات القديمة وحدها (بلا pwd في الرخصة)
+// ✅ a2-7: كلمة سرّ عشوائيّة (12 حرفاً ≈ 60 بتّاً) لا علاقة لها بالشفرة. تُحفظ في backups/{code}/secret/pwd = {p, old}: القواعد لا تفتحها إلّا للمدير
+function genPwd() { const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = new Uint32Array(12); crypto.getRandomValues(r); let s = ''; for (let i = 0; i < 12; i++) s += ch[r[i] % ch.length]; return s; }
+function fmtPwd(p) { return String(p).replace(/(.{4})(?=.)/g, '$1-'); }
+function secRef(code) { return _db.collection('backups').doc(code).collection('secret').doc('pwd'); }
+async function readSecret(code) { const d = await secRef(code).get({ source: 'server' }); return d.exists ? d.data() : null; }
+// يدخل بحساب المحلّ (في الاتّصال الثاني) بأوّل كلمة تصلح: الحاليّة ثمّ السابقة ثمّ القديمة المشتقّة. ⇒ الكلمة التي صلحت
+async function shopSignIn(code, sec) {
+    let last = null;
+    for (const p of [sec && sec.p, sec && sec.old, shopPwd(code)]) {
+        if (!p) continue;
+        try { await _auth2.signInWithEmailAndPassword(shopEmail(code), p); return p; }
+        catch(e) { last = e; if (!/invalid-credential|wrong-password|invalid-login-credentials/.test(e.code || '')) throw e; }
+    }
+    throw last;
+}
 function maskCode(c) { return String(c).slice(0, 4) + '•••• ••••'; }
 function errMsg(e) {
     const c = e && (e.code || '');
@@ -273,6 +299,7 @@ let _isAdmin = false, _gateN = 0;
 const _GATE_MS = 15000;
 function _panelShow(on) {
     _isAdmin = on;
+    if (!on) pClear(); // ✅ a2-7
     document.getElementById('loginScreen').style.display = on ? 'none' : 'flex';
     document.getElementById('adminPanel').style.display = on ? 'block' : 'none';
     if (!on) { // لا يبقى شيء من بيانات المحلّات خلف شاشة الدخول
@@ -341,10 +368,10 @@ async function loadShops() {
         const list = []; snap.forEach(doc => list.push(Object.assign({ id: doc.id }, doc.data())));
         // الأجهزة لكلّ محلّ (خفيفة): العدد وآخر ظهور
         await Promise.all(list.map(async s => {
-            s._dev = 0; s._devSeen = 0;
+            s._dev = 0; s._devSeen = 0; s._dev30 = 0; s._devOk = 0;
             try {
                 const ds = await _db.collection('shops').doc(s.code || s.id).collection('devices').get();
-                s._dev = ds.size; ds.forEach(d => { const t = ms(d.data().lastSeen); if (t > s._devSeen) s._devSeen = t; });
+                s._dev = ds.size; ds.forEach(d => { const t = ms(d.data().lastSeen); if (t > s._devSeen) s._devSeen = t; if (Date.now() - t < 30 * DAY) { s._dev30++; if (d.data().ac === 1) s._devOk++; } }); // ✅ a2-7: ac=1 ⇒ b60-66 فأحدث ويعمل بحساب محلّه
             } catch(e) { s._devErr = errMsg(e); }
             s._seen = Math.max(ms(s.lastSeen), s._devSeen);
         }));
@@ -413,6 +440,7 @@ function card(s) {
     const acts = [];
     acts.push('<button class="btn s b" onclick="openHealth(\'' + id + '\')">🩺 فحص</button>');
     acts.push('<button class="btn s" onclick="openBackup(\'' + id + '\')">📦 نسخ</button>');
+    acts.push('<button class="btn s" onclick="openPwd(\'' + id + '\')">🔑 ' + (s.pwd ? 'الدخول' : 'بلا كلمة سرّ') + '</button>'); // ✅ a2-7
     acts.push('<button class="btn s ' + (st.test ? '' : 'o') + '" onclick="openRenew(\'' + id + '\')">تجديد</button>');
     acts.push(s.active ? '<button class="btn s r" onclick="toggleShop(\'' + id + '\', false)">إيقاف</button>' : '<button class="btn s g" onclick="toggleShop(\'' + id + '\', true)">تفعيل</button>');
     if (st.test) acts.push('<button class="btn s o" onclick="askWipe(\'' + id + '\')">🧹 إفراغ</button>');
@@ -425,6 +453,7 @@ function card(s) {
         '<div class="rows">' +
             '<span>آخر نشاط: <b>' + ago(s._seen) + '</b></span>' +
             '<span>الأجهزة: <b>' + (s._devErr ? '—' : s._dev) + '</b></span>' +
+            (s._devErr || !s._dev30 ? '' : '<span title="أجهزة آخر 30 يوماً على b60-66 أو أحدث، وتعمل بحساب محلّها">جاهزة للعزل: <b style="color:' + (s._devOk === s._dev30 ? '#79D634' : '#FFC800') + '">' + s._devOk + ' من ' + s._dev30 + '</b></span>') + // ✅ a2-7
             '<span>الرخصة: <b>' + lic + '</b></span>' +
             '<span>منذ: <b>' + esc(String(s.createdAt || '').slice(0, 10)) + '</b></span>' +
         '</div>' + health + size +
@@ -449,15 +478,16 @@ async function createShop() {
     if (!name) { prog.textContent = '⚠️ أدخل اسم المحلّ'; return; }
     if (!_isAdmin || !_auth.currentUser) { prog.textContent = '⚠️ انتهت جلسة المشرف — ادخل من جديد'; return; }
     go.disabled = true;
-    let code = '', made = false;
+    let code = '', made = false; const pw = genPwd(); // ✅ a2-7
     try {
         for (let t = 0; t < 3 && !made; t++) {
             code = genCode();
             const ex = await _db.collection('licenses').doc(code).get();
             if (ex.exists) continue;
             prog.textContent = '⏳ إنشاء حساب الدخول للمحلّ…';
-            try { await _auth2.createUserWithEmailAndPassword(shopEmail(code), shopPwd(code)); made = true; }
-            catch(e) { if (e.code !== 'auth/email-already-in-use') throw e; }
+            await secRef(code).set({ p: pw, at: new Date().toISOString() }); // ✅ a2-7: تُحفظ أوّلاً فلا تضيع
+            try { await _auth2.createUserWithEmailAndPassword(shopEmail(code), pw); made = true; }
+            catch(e) { if (e.code !== 'auth/email-already-in-use') { if (!/network|timeout|internal/.test(e.code || '')) await secRef(code).delete().catch(() => {}); throw e; } await secRef(code).delete().catch(() => {}); }
             finally { try { await _auth2.signOut(); } catch(e) {} }
         }
         if (!made) throw new Error('تعذّر توليد شفرة فريدة');
@@ -466,16 +496,71 @@ async function createShop() {
         await _db.collection('licenses').doc(code).set({
             name, code, kind, createdAt: now.toISOString(),
             expiresAt: days > 0 ? new Date(now.getTime() + days * DAY).toISOString() : null,
-            active: true, lastSeen: null, email: shopEmail(code)
+            active: true, lastSeen: null, email: shopEmail(code), pwd: 1 // ✅ a2-7: البرنامج يطلب كلمة السرّ (العلامة وحدها، لا الكلمة)
         });
         closeM('mCreate');
         await loadShops();
-        try { await navigator.clipboard.writeText(code); toast('✅ أُنشئ «' + name + '» — الشفرة منسوخة، أرسلها للتاجر'); }
-        catch(e) { toast('✅ أُنشئ «' + name + '» — اضغط «👁 إظهار» لرؤية الشفرة'); }
+        toast('✅ أُنشئ «' + name + '»');
+        openPwd(code); // ✅ a2-7: الشفرة وكلمة السرّ في نافذة واحدة
     } catch(e) {
         prog.textContent = '❌ لم يُنشأ المحلّ: ' + errMsg(e) + (made ? ' (حساب الدخول أُنشئ، والرخصة لم تُكتب)' : '');
         go.disabled = false;
     }
+}
+
+// ================= ✅ a2-7: كلمة سرّ المحلّ =================
+let _pw = null, _pwN = 0; // {id, code, p} — لا تبقى بعد إغلاق النافذة
+function pClear() { _pw = null; _pwN++; ['pCode', 'pPwd', 'pProg'].forEach(i => { const e = document.getElementById(i); if (e) { clearTimeout(e._h); e.textContent = ''; } }); }
+function closePwd() { pClear(); closeM('mPwd'); }
+async function openPwd(id) {
+    const s = byId(id); if (!s) return;
+    pClear(); const n = _pwN, code = s.code || s.id; _pw = { id, code, p: '' };
+    document.getElementById('pName').textContent = s.name; document.getElementById('pCode').textContent = maskCode(code);
+    document.getElementById('pRow').style.display = s.pwd ? '' : 'none'; document.getElementById('pPwd').textContent = '••••-••••-••••';
+    document.getElementById('pNote').textContent = s.pwd ? 'يكتبهما التاجر مرّة واحدة على كلّ جهاز. أرسل كلمة السرّ في رسالة منفصلة عن الشفرة.' : '⚠️ هذا المحلّ من الطراز القديم: شفرته وحدها تكفي لفتحه من أيّ مكان. اجعل له كلمة سرّ حين تصير كلّ أجهزته على b60-66 أو أحدث.';
+    const b = document.getElementById('pChange'); b.textContent = s.pwd ? '🔄 غيّر كلمة السرّ' : '🔑 اجعل له كلمة سرّ'; b.disabled = false;
+    openM('mPwd');
+    if (!s.pwd) return;
+    const pr = document.getElementById('pProg'); pr.textContent = '⏳';
+    try { const d = await readSecret(code); if (n !== _pwN) return; _pw.p = (d && d.p) || ''; pr.textContent = _pw.p ? '' : '⚠️ كلمة السرّ غير محفوظة هنا'; }
+    catch(e) { if (n === _pwN) pr.textContent = '❌ ' + errMsg(e); }
+}
+function pShow(k) {
+    if (!_pw || (k === 'pwd' && !_pw.p)) return;
+    const e = document.getElementById(k === 'pwd' ? 'pPwd' : 'pCode'); e.textContent = k === 'pwd' ? fmtPwd(_pw.p) : _pw.code;
+    clearTimeout(e._h); e._h = setTimeout(() => { e.textContent = k === 'pwd' ? '••••-••••-••••' : maskCode(_pw ? _pw.code : ''); }, 8000);
+}
+function pCopy(k) {
+    const v = _pw && (k === 'pwd' ? (_pw.p && fmtPwd(_pw.p)) : _pw.code); if (!v) return;
+    navigator.clipboard.writeText(v).then(() => toast(k === 'pwd' ? '✅ نُسخت كلمة السرّ' : '✅ نُسخت الشفرة'), () => toast('تعذّر النسخ', true));
+}
+function askChangePwd() {
+    const s = _pw && byId(_pw.id); if (!s) return; closePwd();
+    const ready = s._dev30 > 0 && s._devOk === s._dev30;
+    askDanger(s, s.pwd ? '🔄 تغيير كلمة سرّ المحلّ' : '🔑 كلمة سرّ للمحلّ',
+        'كلّ أجهزة «' + esc(s.name) + '» ستطلب كلمة السرّ الجديدة، <b>ولن تحفظ في السحابة حتّى تُكتب عليها</b> (خلال ساعة على الأكثر). جهّز نفسك لإرسالها إلى التاجر حالاً.<br>' +
+        (ready ? '✅ كلّ أجهزته (' + s._dev30 + ') على نسخة تعرف كلمة السرّ.' : '⛔ أجهزة جاهزة: <b>' + (s._devOk || 0) + ' من ' + (s._dev30 || 0) + '</b>. الجهاز الذي على نسخة أقدم من b60-66 <b>لن يستطيع الحفظ</b> بعد التغيير.'),
+        'تغيير', changePwd);
+}
+async function changePwd(s, say) {
+    const code = s.code || s.id, p = genPwd();
+    try {
+        say('⏳ الدخول بحساب المحلّ…');
+        const cur = await shopSignIn(code, await readSecret(code));
+        // الاثنتان تُحفظان قبل التغيير: إن انقطع الاتّصال في الوسط فإحداهما صحيحة
+        say('⏳ حفظ كلمة السرّ الجديدة…'); await secRef(code).set({ p, old: cur, at: new Date().toISOString() });
+        say('⏳ تغيير كلمة السرّ…');
+        try { await _auth2.currentUser.updatePassword(p); }
+        catch(e) {
+            // هل تغيّرت رغم الخطأ؟ نسأل الخادم بدل أن نخمّن
+            let ok = false; try { ok = (await shopSignIn(code, { p, old: cur })) === p; } catch(e2) { throw new Error('انقطع الاتّصال أثناء التغيير، أعد المحاولة: الكلمتان محفوظتان (' + errMsg(e) + ')'); }
+            if (!ok) { await secRef(code).set({ p: cur, at: new Date().toISOString() }); throw e; }
+        }
+        await _db.collection('licenses').doc(s.id).update({ pwd: 1 });
+        await secRef(code).set({ p, at: new Date().toISOString() });
+    } finally { try { await _auth2.signOut(); } catch(e) {} }
+    s.pwd = 1; setTimeout(() => { closeM('mDanger'); openPwd(s.id); }, 300);
+    return '✅ تغيّرت كلمة السرّ';
 }
 
 // ================= تجديد · إيقاف · النوع =================
@@ -622,8 +707,8 @@ function askDelete(id) {
             const r = await purgeShopData(code, say);
             say('⏳ حذف حساب الدخول…');
             let acc = '✅ حُذف حساب الدخول';
-            try { await _auth2.signInWithEmailAndPassword(shopEmail(code), shopPwd(code)); await _auth2.currentUser.delete(); }
-            catch(e) { acc = (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') ? 'حساب الدخول غير موجود' : '⚠️ بقي حساب الدخول (' + errMsg(e) + ')'; }
+            try { await shopSignIn(code, await readSecret(code)); await _auth2.currentUser.delete(); await secRef(code).delete(); } // ✅ a2-7
+            catch(e) { acc = (e.code === 'auth/user-not-found' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') ? 'حساب الدخول غير موجود، أو كلمة سرّه مجهولة' : '⚠️ بقي حساب الدخول (' + errMsg(e) + ')'; }
             finally { try { await _auth2.signOut(); } catch(e) {} }
             await _db.collection('licenses').doc(s2.id).delete();
             return (r.left.length ? '⚠️ بقي: ' + r.left.join('، ') + ' · ' : '') + 'حُذف: ' + countsText(r.counts) + ' · الرخصة ✅ · ' + acc;

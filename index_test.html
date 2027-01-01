@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-68 "لا يقول محفوظ إلّا إن حُفظ"
+    ✅ رفضت السحابة الحفظ ⇒ «⚠️ لم يُحفظ في السحابة»، أو لم يصل ⇒ «⏳ لم يُرفع بعد». تبقى حتّى ينجح حفظٌ فعلاً (_upBad)، والعمل يبقى في الجهاز ويُعاد رفعه.
+    ✅ الجهاز الداخل بحسابٍ غير حساب متجره يعود إلى حسابه وحده فور الرفض (_upHeal)، بلا إعادة تشغيل.
+  ============================================================
+  IGH POS — الإصدار: b60-67 "سمِّها كما تشاء"
+    ✅ الاسم الدارج: خانة «يسمّيه الناس أيضاً» في نافذة المنتج (p.aka) مكان المعاينة؛ للبحث فقط، ولا يظهر في السلّة ولا الوصل ولا التقارير.
+    ✅ المخزن: زرّ «🗣️ الاسم الدارج» يضيفه أو يزيله لكلّ المحدّدة (للمالك)، ويُحفظ مع «💾 حفظ».
+    ✅ البحث المتسامح (_sFind): أ إ آ = ا، ة = ه، ى = ي، é = e، وكلّ كلمة وحدها، مع ترتيب النتائج. في البيع والمخزن والإرجاع والاستلام.
+    ✅ لا تسامح في الباركود ولا في أسماء الزبائن. كلّ ما كان يظهر في البحث ما زال يظهر.
+  ============================================================
+  IGH POS — الإصدار: b60-66 "لكلّ متجر مفتاحه"
+    ✅ كلمة سرّ المتجر: المتجر الجديد لا تفتحه الشفرة وحدها؛ تُكتب كلمة السرّ مرّة واحدة على كلّ جهاز (_pwdAsk). المتاجر القديمة كما هي حتّى تُغيَّر كلمتها من اللوحة.
+    ✅ الربط: الدخول بحساب المتجر قبل قراءة بياناته (كان أوّل ربط في متصفّح جديد يُرفض ويقول «محل جديد»). رموز السحابة تغلب رموز الجهاز عند ربطه.
+    ✅ الرمز الافتراضيّ 5001: متجر مربوط بلا رمز ⇒ يختار صاحبه رمزاً قبل المتابعة (_pinForceTry)، والموظّف بلا رمز لا يدخل بـ5001.
+    ✅ جهاز غير مسجَّل لمحلّ: لا يُفتح بـ5001؛ صفحة الدخول تطلب شفرة المتجر وكلمة السرّ (_lgGate). الأجهزة المربوطة، والتي رُبطت من قبل، تدخل برمزها كما كانت.
+    ✅ كلّ جهاز يسجّل نسخته وهل يعمل بحساب متجره (تعرضه اللوحة قبل نشر قواعد العزل).
+  ============================================================
   IGH POS — الإصدار: b60-65 "لا شيء يضيع ولا يختفي"
     ✅ وصل الاستلام: نسيان الكمّيّة لا يجمّد النافذة؛ السعر المعدّل يبقى ويُطلب العدد قبل الانتقال (_rcTouched)، والمنتج الذي لم يُلمس يُتخطّى كما كان.
     ✅ رأس السلال: يختصر نفسه عند الضيق (_hdrFit) فلا يخرج زرّ من الشاشة. الشاشة الواسعة كما هي.
@@ -1079,11 +1096,21 @@
         .pm-msg:empty { display:none; } .pm-msg { font-size:12px; font-weight:800; margin-top:3px; border-radius:9px; padding:2px 9px; }
         .pm-msg.pm-err { background:#FFE5E5; color:#C62828; } .pm-msg.pm-wrn { background:#FFF4E0; color:#a35c00; }
         .pm-lnk { border:none; background:none; color:#0e7490; font-weight:800; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; font-size:inherit; }
-        .pm-pv { border:2px dashed #CBD2D7; border-radius:14px; padding:4px 10px 6px; margin-bottom:6px; background:#FAFCFD; }
-        .pm-pvt { font-size:11px; color:#999; font-weight:800; }
-        .pm-card { background:#fff; border:2px solid #E5E5E5; border-radius:12px; padding:3px 10px; margin-top:3px; display:grid; grid-template-columns:1fr auto; align-items:center; }
-        .pm-card b { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pm-card small { grid-row:2; color:#777; font-size:11px; }
-        .pm-card span { grid-row:1 / span 2; grid-column:2; color:#2e7d00; font-weight:800; font-size:14.5px; white-space:nowrap; } .pm-card s { color:#bbb; font-size:12px; }
+        /* ✅ b60-68: رفض الحفظ يُقرأ على الرأس الداكن */
+        #cloudStatusIndicator.up-bad { background:#dc2626; color:#fff !important; border-radius:9px; padding:2px 7px; font-size:11px !important; font-weight:800; line-height:1.25; text-align:center; cursor:pointer; }
+        #cloudStatusIndicator.up-bad.up-wait { background:#fbbf24; color:#1e293b !important; }
+        /* ✅ b60-67: الاسم الدارج */
+        .aka-chip { display:inline-block; background:#ede9fe; color:#5b21b6; border-radius:9px; padding:0 7px; font-size:11px; font-weight:800; line-height:18px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:inherit; vertical-align:middle; }
+        .aka-chip.add { background:#FFF1B8; color:#7a5b00; } .aka-chip.del { background:#FFE5E5; color:#C62828; text-decoration:line-through; }
+        .aka-sep { display:flex; align-items:center; gap:8px; color:#6d28d9; font-size:12px; font-weight:800; padding:5px 6px; } .aka-sep:before, .aka-sep:after { content:''; flex:1; height:1px; background:#c4b5fd; }
+        .pm-aka { display:flex; flex-wrap:wrap; gap:6px; align-items:center; border:2px solid #8b5cf6; border-radius:12px; padding:5px 8px; background:#fff; min-height:46px; box-sizing:border-box; cursor:text; }
+        #addProductModal .pm-aka.pm-chg { border-color:#FFC800; background:#FFFBE6; }
+        .pm-akt { background:#ede9fe; color:#5b21b6; border-radius:10px; padding:2px 4px 2px 9px; font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:3px; max-width:100%; } [dir=rtl] .pm-akt, .pm-akt { padding:2px 9px 2px 4px; }
+        .pm-akt span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .pm-akt button { border:none; background:none; color:#7c3aed; font-size:14px; min-width:28px; min-height:28px; padding:0; cursor:pointer; font-family:inherit; }
+        #addProductModal .pm-f .pm-aka input { flex:1; min-width:120px; width:auto; border:none; box-shadow:none; background:transparent; padding:0 4px; min-height:32px; font-size:14px; }
+        .pm-akh { font-size:11.5px; color:#8a94a3; margin-top:2px; display:flex; gap:6px; }
+        body.dark-mode .aka-chip, body.dark-mode .pm-akt { background:#3b2a6b; color:#ddd6fe; } body.dark-mode .aka-chip.add { background:#5c4a12; color:#fde68a; } body.dark-mode .aka-chip.del { background:#5b1d1d; color:#fecaca; }
+        body.dark-mode .pm-aka { background:#0f172a; } body.dark-mode #addProductModal .pm-f .pm-aka input { background:transparent; } body.dark-mode #addProductModal .pm-aka.pm-chg { background:#3a2f0b; } body.dark-mode .pm-akt button, body.dark-mode .aka-sep { color:#c4b5fd; }
         .pm-ph { font-size:11.5px; font-weight:800; color:#555; background:#F4F8FB; border-radius:9px; padding:1px 9px; margin-top:3px; display:inline-block; }
         #addProductModal .pm-mg { margin:-2px 0 6px; }
         .pm-bar { height:9px; border-radius:6px; background:#EEE; overflow:hidden; } .pm-bar u { display:block; height:100%; width:0; background:#58CC02; transition:width .3s, background .3s; }
@@ -1105,8 +1132,8 @@
         .pm-sc.pm-new { border-color:#58CC02; box-shadow:0 0 0 3px #c9f0a8; } .pm-sess small { margin-inline-start:auto; color:#777; }
         #pmToast { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:30000; background:#3C3C3C; color:#fff; font-weight:800; border-radius:14px; padding:7px 18px; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.25); display:none; direction:rtl; }
         @media (max-width:760px) { .pm-body { grid-template-columns:1fr; } .pm-prog i { width:70px; } }
-        body.dark-mode #addProductModal .pm-f input, body.dark-mode #addProductModal .pm-f select, body.dark-mode #addProductModal .pm-f textarea, body.dark-mode .pm-seg button, body.dark-mode .pm-card, body.dark-mode .pm-chip { background:#0f172a; color:#e2e8f0; border-color:#334155; }
-        body.dark-mode .pm-pv, body.dark-mode .pm-emp, body.dark-mode .pm-ph { background:#1e293b; color:#cbd5e1; }
+        body.dark-mode #addProductModal .pm-f input, body.dark-mode #addProductModal .pm-f select, body.dark-mode #addProductModal .pm-f textarea, body.dark-mode .pm-seg button, body.dark-mode .pm-chip { background:#0f172a; color:#e2e8f0; border-color:#334155; }
+        body.dark-mode .pm-emp, body.dark-mode .pm-ph { background:#1e293b; color:#cbd5e1; }
         body.dark-mode .pm-seg button.on { background:#1CB0F6; color:#fff; }
         .product-stock.low-stock { color: #b91c1c; font-weight: bold; }
         .product-item.low-stock-item { background: #fff1f1; border: 1px solid #fca5a5; }
@@ -1150,6 +1177,10 @@
         #authScreen .lg-st span { border-radius:10px;padding:2px 9px; }
         #authScreen .lg-net { background:#1d3a12;color:#79D634; } #authScreen .lg-net.off { background:#202F36;color:#AFBEC6; }
         #authScreen .lg-tm { background:#202F36;color:#AFBEC6; }
+        #authScreen .lg-gate { display:flex;flex-direction:column;gap:10px;margin:6px 0 10px; } #authScreen .lg-gate label { font-size:13px;color:#AFBEC6;font-weight:800;text-align:right;margin-bottom:-6px; } #authScreen .lg-gate > div { display:flex;gap:8px; } /* ✅ b60-66 */
+        #authScreen .lg-gate input { flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:14px;border:2px solid #37464F;background:#0E171B;color:#F1F7FB;font-size:17px;font-weight:800;text-align:center;letter-spacing:2px;outline:none;font-family:inherit; } #authScreen .lg-gate input:focus { border-color:#1CB0F6; }
+        #authScreen .lg-gate .lg-eye { width:48px;height:48px;padding:0;border-radius:14px;border:2px solid #37464F;background:#131F24;font-size:17px; } #authScreen .lg-gate .lg-go { height:50px;border-radius:16px;border:0;box-shadow:0 4px 0 #46A302;background:#58CC02;color:#fff;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer; } #authScreen .lg-gate .lg-go:disabled { opacity:.6; }
+        #authScreen .lg-gst { font-size:13px;font-weight:800;color:#FFC800;min-height:20px;line-height:1.6; }
         #authScreen .lg-hint { font-size:13px;color:#AFBEC6;font-weight:800;margin:10px 0 6px; }
         #authScreen .lg-dots { display:flex;justify-content:center;gap:12px;margin-bottom:4px;direction:ltr;min-height:16px; }
         #authScreen .lg-dots b { width:16px;height:16px;border-radius:50%;border:3px solid #37464F; }
@@ -1192,6 +1223,7 @@
         /* زر القفل — يظهر بعد تسجيل الدخول */
         .employee-hidden { display:none !important; }
         /* نافذة تغيير كلمة المرور */
+        .b66-m { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99998;justify-content:center;align-items:center; } .b66-n { font-size:13px;line-height:1.7;color:#475569;text-align:center; } .b66-e { color:#dc2626;font-size:13px;font-weight:700;text-align:center;min-height:18px; } /* ✅ b60-66 */
         #changePinModal { display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;justify-content:center;align-items:center; }
         .change-pin-card { background:white;border-radius:20px;padding:28px;width:310px;max-width:90vw;display:flex;flex-direction:column;gap:14px; }
         .change-pin-card h3 { margin:0;font-size:15px;color:#1e293b;text-align:center; }
@@ -2451,8 +2483,8 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-65';
-        const APP_RELEASE_DATE = '2026-12-24';
+        const APP_VERSION = 'v1.5-b60-68';
+        const APP_RELEASE_DATE = '2026-12-30';
         const APP_BUILD = 6061; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
         document.addEventListener('DOMContentLoaded', function () {
@@ -2675,6 +2707,38 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
       <button onclick="saveNewPin()" style="flex:1;background:#15803d;">💾 حفظ</button>
       <button onclick="document.getElementById('changePinModal').style.display='none'" style="flex:1;background:#64748b;">إلغاء</button>
     </div>
+  </div>
+</div>
+
+
+<!-- ✅ b60-66: كلمة سرّ المتجر، واختيار الرمز بدل 5001 -->
+<div id="shopPwdModal" class="b66-m">
+  <div class="change-pin-card">
+    <h3>🔑 كلمة سرّ المتجر</h3>
+    <div class="b66-n">هذا الجهاز يحتاج إلى كلمة سرّ المتجر ليحفظ في السحابة. البيع يعمل، لكنّه يبقى على هذا الجهاز حتّى تُدخلها.</div>
+    <input type="password" id="spwIn" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" style="letter-spacing:2px;">
+    <div id="spwErr" class="b66-e"></div>
+    <div style="display:flex;gap:8px;">
+      <button id="spwGo" onclick="_pwdSubmit()" style="flex:1;background:#15803d;">دخول</button>
+      <button onclick="_pwdEye('spwIn')" style="background:#475569;" title="إظهار">👁</button>
+      <button onclick="_pwdLater()" style="flex:1;background:#64748b;">لاحقاً</button>
+    </div>
+  </div>
+</div>
+<div id="pinForceModal" class="b66-m">
+  <div class="change-pin-card">
+    <h3>🔐 اختر رمزك الخاصّ</h3>
+    <div class="b66-n">الرمز 5001 يعرفه الجميع. اختر رمزاً من 4 إلى 8 أرقام، وسيعمل على كلّ أجهزة المحلّ. احفظه جيّداً.</div>
+    <label>رمز صاحب المحلّ</label>
+    <input type="password" id="pfA" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <label>أعد كتابته</label>
+    <input type="password" id="pfB" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••">
+    <div id="pfEmpRow" style="display:flex;flex-direction:column;gap:14px;">
+      <label>رمز الموظّف (اتركه فارغاً إن لم يكن عندك موظّف)</label>
+      <input type="password" id="pfE" maxlength="8" inputmode="numeric" autocomplete="off" placeholder="••••">
+    </div>
+    <div id="pfErr" class="b66-e"></div>
+    <button onclick="_pinForceSave()" style="background:#15803d;">💾 حفظ</button>
   </div>
 </div>
 
@@ -2944,10 +3008,11 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
 <div class="form-row pm-f" data-k="unit"><label>📐 وحدة القياس<small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><select id="newProductUnit"><option value="">— بدون —</option><option value="كلغ">كلغ (Kg)</option><option value="غ">غرام (g)</option><option value="لتر">لتر (L)</option><option value="مل">مليلتر (ml)</option><option value="متر">متر (M)</option><option value="سم">سنتيمتر (cm)</option><option value="قطعة">قطعة</option><option value="علبة">علبة</option><option value="كيس">كيس</option><option value="حبة">حبة</option></select><div class="pm-msg"></div></div>
 <div class="form-row pm-f" data-k="notes"><label>📝 ملاحظات<small class="pm-was"></small></label><textarea id="newProductNotes" placeholder="ملاحظات إضافية..."></textarea><div class="pm-msg"></div></div>
 </details>
-<div id="pmEmpNote" class="pm-emp" style="display:none">👤 الموظّف يعدّل <b>الاسم</b> و<b>الصنف</b> و<b>الملاحظات</b> فقط — الأسعار والمخزون للمالك (المخزون يُعدَّل بالجرد أو الوصل).</div>
+<div id="pmEmpNote" class="pm-emp" style="display:none">👤 الموظّف يعدّل <b>الاسم</b> و<b>الاسم الدارج</b> و<b>الصنف</b> و<b>الملاحظات</b> فقط — الأسعار والمخزون للمالك (المخزون يُعدَّل بالجرد أو الوصل).</div>
 </div>
-<div class="pm-col"><div class="pm-h4">💲 الأسعار والمخزون</div>
-<div id="pmPreview" class="pm-pv"></div>
+<div class="pm-col"><div class="pm-h4">🗣️ يسمّيه الناس أيضاً</div><!-- ✅ b60-67: مكان المعاينة -->
+<div class="form-row pm-f" data-k="aka"><input type="hidden" id="newProductAka"><div class="pm-aka" id="pmAkaBox"><input type="text" id="pmAkaIn" placeholder="＋ اكتب اسماً آخر" autocomplete="off" maxlength="60"></div><div class="pm-akh"><span>للبحث فقط، لا يظهر في الوصل</span><small class="pm-was"></small></div><div class="pm-msg"></div></div>
+<div class="pm-h4">💲 الأسعار والمخزون</div>
 <div class="form-row pm-f" data-k="cost"><label><span class="pm-n">5</span>سعر الشراء<small class="pm-was"></small><span class="pm-hint">👁️ للمالك فقط</span></label><input type="number" id="newProductCost" placeholder="سعر الشراء" step="any" inputmode="decimal"><div id="pmPh" class="pm-ph" style="display:none"></div><div class="pm-msg"></div></div>
 <div class="form-row pm-f" data-k="price"><label><span class="pm-n">6</span>سعر البيع <b class="pm-rq">*</b><small class="pm-was"></small><span class="pm-lk" style="display:none">🔒 للمالك</span></label><input type="number" id="newProductPrice" placeholder="سعر البيع بالتجزئة" step="any" inputmode="decimal"><div class="pm-msg"></div></div>
 <div class="form-row pm-mg"><div class="pm-bar"><u id="pmMgBar"></u></div><div id="profitMarginDisplay">— أدخل سعر البيع وسعر الشراء —</div></div>
@@ -3145,6 +3210,10 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         <div style="display:flex;gap:8px;margin-bottom:8px;">
             <input type="password" id="shopCodeInput" placeholder="• • • • • • • •" maxlength="20" style="flex:1;padding:8px 12px;border-radius:20px;border:1px solid #334155;background:#1e293b;color:white;font-size:13px;text-align:center;letter-spacing:2px;">
             <button onclick="activateShopCode()" style="background:#1d4ed8;white-space:nowrap;">تفعيل</button>
+        </div>
+        <div id="shopPwdRow" style="display:none;gap:8px;margin-bottom:8px;"><!-- ✅ b60-66 -->
+            <input type="password" id="shopPwdInput" dir="ltr" placeholder="كلمة سرّ المتجر" maxlength="24" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key==='Enter'){event.preventDefault();activateShopCode();}" style="flex:1;padding:8px 12px;border-radius:20px;border:1px solid #334155;background:#1e293b;color:white;font-size:13px;text-align:center;letter-spacing:2px;">
+            <button onclick="_pwdEye('shopPwdInput')" style="background:#475569;" title="إظهار">👁</button>
         </div>
         <div id="shopCodeStatus" style="font-size:12px;color:#64748b;text-align:center;min-height:18px;"></div>
     </div>
@@ -4514,7 +4583,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         for (let i = 0; i < n; i++) {
             if (!forceAll && _appliedChunkSigs[i] === sigs[i]) continue;
             // ✅ b59-6: حارس ضدّ النزيف — لا نُعيد رفع غرفةٍ فشلت إلا بعد فترة تهدئة (لا كل حفظ)
-            if (!forceAll && _chunkCooldown[i] && Date.now() < _chunkCooldown[i]) continue;
+            if (!forceAll && _chunkCooldown[i] && Date.now() < _chunkCooldown[i]) { _upBad = _upBad || _upKind; continue; } // ✅ b60-68: لم تُرفع بعد
             const ref = col.doc('c' + i);
             const localItems = _chunkItems(i);
             try {
@@ -4532,7 +4601,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                 _appliedChunkSigs[i] = _chunkSig(_chunkItems(i)); wrote++;
                 delete _chunkCooldown[i]; // نجح — أزل التهدئة
             } catch(e) {
-                console.warn('[PAR POS] chunk push tx c' + i + ':', e && e.code);
+                console.warn('[PAR POS] chunk push tx c' + i + ':', e && e.code); _upFail(e, code); // ✅ b60-68
                 _chunkCooldown[i] = Date.now() + 8000; // ✅ b59-6: فشل — تهدئة 8 ثوانٍ قبل إعادة المحاولة (يوقف النزيف)
             }
         }
@@ -5184,7 +5253,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                 await _withTimeout(col.doc(r).set(patch, { merge: true }), _NET_TIMEOUT_MS);
                 Object.keys(ds).forEach(k => { _stk[k] = _qty(_stk[k] + ds[k]); });
             }
-        } catch(e) { console.warn('[b60-50] stock push:', e && (e.code || e.message)); }
+        } catch(e) { console.warn('[b60-50] stock push:', e && (e.code || e.message)); _upFail(e, code); }
         finally { _stkBusy = false; _stkPersist(); }
     }
     function _stkApplyRoom(dd) {
@@ -5282,6 +5351,30 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         return Object.keys(d).length ? { d, cs, s, p, o } : null;
     }
     function _dxSchedule() { clearTimeout(_dxTimer); _dxTimer = setTimeout(_dxSave, 1500); }
+    // ✅ b60-68: «محفوظ» لا تُكتب إلّا بعد حفظٍ نجح. 'ref' رفضته السحابة · 'wait' لم يصل بعد
+    var _upBad = '', _upKind = 'wait', _upN = 0, _upHealAt = 0, _upHealing = false;
+    function _upLabel() { return _upBad === 'ref' ? ['⚠️ لم يُحفظ في السحابة', '#b91c1c'] : ['⏳ لم يُرفع بعد', '#b45309']; }
+    function _upDenied(e) { return /permission-denied/.test((e && e.code) || ''); }
+    function _upFail(e, code) {
+        const ref = _upDenied(e); _upBad = _upKind = ref ? 'ref' : 'wait'; _upN = ref ? _upN + 1 : 0;
+        _updateCloudStatus(..._upLabel());
+        if (ref) setTimeout(() => { _upHeal(code); }, 0);
+    }
+    function _upOk() { _upBad = ''; _upN = 0; }
+    function _upWait() { return _upBad === 'ref' ? Math.min(15000 * Math.pow(2, Math.max(0, _upN - 2)), 120000) : 15000; } // الرفض المتكرّر: مهلة متصاعدة حتّى دقيقتين
+    // داخلٌ بحساب آخر ورُفض ⇒ ادخل بحساب المتجر (أو اطلب كلمة السرّ)، ثمّ حمّل وأحيِ المستمعين وارفع ما بقي
+    async function _upHeal(code) {
+        if (_upHealing || !code || code !== getShopCode() || !_auth.currentUser || _authMine(code) || Date.now() - _upHealAt < 60000) return;
+        _upHealing = true; _upHealAt = Date.now();
+        try {
+            _authDenied = true; _authTry = 0;
+            await _withTimeout(_ensureAuth(), _NET_TIMEOUT_MS);
+            if (!_authMine(code) || code !== getShopCode()) return;
+            if (await _cloudLoad(code)) { renderAllUI(); buildCategoryFilterBar(); checkLowStock(); }
+            _startCloudListener(code); _updateDevicePresence(); _dxSchedule();
+        } catch(e) { console.warn('[PAR POS] heal:', e && (e.code || e.message)); }
+        finally { _upHealing = false; }
+    }
     async function _dxSave() {
         if (_dxFrozen) return; // بعد تحضير التراجع
         const code = getShopCode();
@@ -5291,8 +5384,10 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (!_dx.lastSnap || _serverNow() - _dx.lastSnap > _DX_SNAP_MS || _dx.n >= _DX_SNAP_N) { return _dxSnapshot(); }
         const c = _dxCollect();
         if (!c) { // لا ورقة؟ قد يبقى تعديلُ منتج (غرفة منتجات) أو فرقُ مخزون
-            try { await _withTimeout(_ensureAuthLight(), _NET_TIMEOUT_MS); await _pushProductChunks(code, false); } catch(e) {}
+            const _was = _upBad; _upBad = ''; // ✅ b60-68: يعيدها الرفع إن فشل
+            try { await _withTimeout(_ensureAuthLight(), _NET_TIMEOUT_MS); await _pushProductChunks(code, false); } catch(e) { if (_was) _upBad = _was; }
             try { await _stkPush(code); } catch(e) {}
+            if (_upBad) setTimeout(_dxSchedule, _upWait()); else if (_was) { _upOk(); _updateCloudStatus('☁️ محفوظ', '#16a34a'); }
             return;
         }
         _dxBusy = true;
@@ -5306,14 +5401,15 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             (_dx.mine = _dx.mine || []).push([ref.id, _ts]); if (_dx.mine.length > 5000) _dx.mine = _dx.mine.slice(-5000);
             c.cs.forEach(x => { _dx.c[x.id] = _dxHash(x); }); c.s.forEach(x => { _dx.s[x.id] = 1; }); c.p.forEach(x => { _dx.p[x.id] = 1; }); c.o.forEach(x => { _dx.o[x.id] = 1; });
             if (c.d.del) _dx.del = _dxDelSig();
-            _dx.n++; _dxPersist();
+            _dx.n++; _dxPersist(); _upOk(); // ✅ b60-68
             try { await _pushProductChunks(code, false); } catch(e) {}
             try { await _stkPush(code); } catch(e) {} // ✅ b60-50
             _updateCloudStatus('☁️ محفوظ', '#16a34a');
+            if (_upBad) setTimeout(_dxSchedule, _upWait()); // ✅ b60-68: المنتجات أو المخزون لم تُرفع
             if (_dxCollect()) _dxSchedule(); // تغيّرٌ وقع أثناء الرفع
         } catch(e) {
             console.warn('[b60-50] delta save:', e && (e.code || e.message));
-            _queueSnapshot(); setTimeout(_dxSchedule, 15000);
+            _upFail(e, code); _queueSnapshot(); setTimeout(_dxSchedule, _upWait()); // ✅ b60-68: كانت تبقى «محفوظ» السابقة
         } finally { _dxBusy = false; }
     }
     // ✅ b60-55: زبونٌ وصل من الوثيقة الرئيسيّة (لا من ورقة) ولم يُعدَّل هنا ⇒ «مرفوع» — وإلّا أُعيد رفعه (صدى)
@@ -5452,7 +5548,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             await _ensureAuth();
             await _db.collection('shops').doc(code)
                 .collection('devices').doc(_DEVICE_ID)
-                .set({ lastSeen: new Date().toISOString(), active: true }, { merge: true });
+                .set({ lastSeen: new Date().toISOString(), active: true, v: _lgVersion(), ac: _authMine(code) ? 1 : 0 }, { merge: true }); // ✅ b60-66: النسخة، وهل الحساب حساب هذا المتجر
         } catch(e) {}
     }
 
@@ -5496,34 +5592,82 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         });
     }
 
-    // ✅ b60-63: بعد تغيير رمز المحلّ كان الجهاز يبقى داخلاً بحساب المحلّ السابق. حسابات الإدارة أو البريد الخاصّ لا تُمسّ
-    var _authTry = 0;
+    // ✅ b60-66: كلّ متجر بحسابه وحده. الشفرة عنوان، وكلمة السرّ مفتاح.
+    //   • متجر قديم (لم تُغيَّر كلمته من اللوحة): كلمته مشتقّة من الشفرة كما كانت، فلا يلاحظ شيئاً.
+    //   • متجر بكلمة سرّ (الرخصة فيها pwd، أو رفض الخادم المشتقّة): تُكتب مرّة على كلّ جهاز، ولا تُحفظ في البرنامج (جلسة Firebase تبقى).
+    const _SPWD_KEY = 'pos_shop_pwd_v1'; // '1' ⇒ لا تُجرَّب المشتقّة
+    var _authTry = 0, _authFor = '', _authDenied = false, _authIsReady = false, _pwdNeed = false, _pwdAskedAt = 0, _cloudLoadErr = '';
+    // الجلسة المحفوظة تُستعاد بعد لحظات من فتح الصفحة: لا نحكم بغيابها قبل ذلك
+    const _authReady = new Promise(r => { const ok = () => { _authIsReady = true; r(); }; try { _auth.onAuthStateChanged(ok, ok); } catch(e) { ok(); } });
+    function _shopEmailOf(code) { return `shop_${String(code).toLowerCase()}@igh-pos.app`; }
+    function _authMine(code) { const u = _auth.currentUser; return !!(u && code && String(u.email || '').toLowerCase() === _shopEmailOf(code)); }
+    // ✅ b60-63: بعد تغيير رمز المحلّ كان الجهاز يبقى داخلاً بحساب المحلّ السابق. حسابات الإدارة أو البريد الخاصّ لا تُمسّ ما لم ترفضها السحابة (b60-66)
     function _authOther() {
-        const u = _auth.currentUser, code = getShopCode(), m = String(u && u.email || '').toLowerCase(); if (!u || !code || !/^shop_.*@igh-pos\.app$/.test(m)) return false;
-        return m !== `shop_${code.toLowerCase()}@igh-pos.app` && Date.now() - _authTry > 60000;
+        const u = _auth.currentUser, code = _authFor || getShopCode(), m = String(u && u.email || '').toLowerCase();
+        if (!u || !code || _authMine(code) || (!_authDenied && !/^shop_.*@igh-pos\.app$/.test(m))) return false;
+        return Date.now() - _authTry > 60000;
+    }
+    function _authSeeDenied(err, code) { if (err && /permission-denied/.test(err.code || '') && _auth.currentUser && !_authMine(code)) _authDenied = true; }
+    function _authBadPwd(e) { return /invalid-credential|wrong-password|invalid-login-credentials|user-not-found/.test((e && e.code) || ''); }
+    function _authErrTxt(e) {
+        const c = (e && e.code) || '';
+        return _authBadPwd(e) ? '❌ كلمة السرّ غير صحيحة' : /too-many/.test(c) ? '⏳ محاولات كثيرة، انتظر بضع دقائق ثمّ أعد' : /user-disabled/.test(c) ? '❌ حساب المتجر موقوف، تواصل مع IGH-SOFT' : '⚠️ تعذّر الاتّصال، تأكّد من الإنترنت ثمّ أعد';
     }
     async function _ensureAuth() {
         try {
+            if (!_auth.currentUser && !_authIsReady) await Promise.race([_authReady, new Promise(r => setTimeout(r, 8000))]);
             // إذا كان هناك مستخدم مسجل — جدّد التوكن إذا كان قديماً
             if (_auth.currentUser && !_authOther()) {
                 try { await _auth.currentUser.getIdToken(true); } catch(e) {}
-                return true;
+                if (_auth.currentUser) return true; // ✅ b60-66: كلمة السرّ تغيّرت ⇒ Firebase يُخرج الجهاز، فنكمل
             }
-            const code = getShopCode();
+            const code = _authFor || getShopCode();
             if (!code) return false;
-            // ✅ b36: اشتقاق بيانات الدخول من الكود بنفس صيغة لوحة الإدارة تماماً.
-            // لوحة الإدارة تُنشئ الحساب هكذا ولا تخزّن كلمة المرور في Firestore،
-            // لذا يشتقّها البرنامج بنفسه بدل انتظارها مخزّنة (وهو سبب "خطأ في الحفظ").
-            const shopEmail = `shop_${code.toLowerCase()}@igh-pos.app`;
-            const shopPassword = 'IGH_' + code + '_pos2026';
-            try { await _auth.signInWithEmailAndPassword(shopEmail, shopPassword); }
-            catch(e) { if (!_auth.currentUser) throw e; _authTry = Date.now(); } // تعذّر التبديل (لا إنترنت…) ⇒ كما كان قبل b60-63، ونعيد المحاولة بعد دقيقة
+            if (!_authFor && localStorage.getItem(_SPWD_KEY) === '1') {
+                if (!_auth.currentUser && !_authIsReady) return false;
+                _authTry = Date.now(); _pwdAsk(); return !!_auth.currentUser;
+            }
+            // ✅ b36: اشتقاق بيانات الدخول من الكود (المتاجر القديمة) بنفس صيغة لوحة الإدارة تماماً.
+            try { await _auth.signInWithEmailAndPassword(_shopEmailOf(code), 'IGH_' + code + '_pos2026'); _authDenied = false; }
+            catch(e) {
+                if (_authBadPwd(e) && !_authFor) { try { localStorage.setItem(_SPWD_KEY, '1'); } catch(e2) {} _pwdAsk(); }
+                if (!_auth.currentUser) throw e;
+                _authTry = Date.now(); // تعذّر التبديل (لا إنترنت…) ⇒ كما كان قبل b60-63، ونعيد المحاولة بعد دقيقة
+            }
             return true;
         } catch(e) {
-            console.error('[PAR POS] Auth refresh failed:', e);
+            console.error('[PAR POS] Auth refresh failed:', (e && e.code) || '');
             return false;
         }
     }
+    // حروف كبيرة وأرقام لاتينيّة بلا شرطات ولا مسافات
+    function _pwdNorm(v) { return String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function _pwdEye(id) { const i = document.getElementById(id); if (i) { i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); } }
+    function _pwdAsk(force) {
+        _pwdNeed = true; _updateCloudStatus('', '');
+        const m = document.getElementById('shopPwdModal'); if (!m || !currentUser || m.style.display === 'flex') return;
+        if (!force && Date.now() - _pwdAskedAt < 30 * 60000) return;
+        _pwdAskedAt = Date.now();
+        const i = document.getElementById('spwIn'); i.value = ''; i.type = 'password'; document.getElementById('spwErr').textContent = '';
+        m.style.display = 'flex'; setTimeout(() => i.focus(), 60);
+    }
+    function _pwdLater() { document.getElementById('shopPwdModal').style.display = 'none'; _pwdAskedAt = Date.now(); }
+    function _pwdDone() { _pwdNeed = false; _authDenied = false; const m = document.getElementById('shopPwdModal'); if (m) m.style.display = 'none'; const i = document.getElementById('spwIn'); if (i) i.value = ''; _updateCloudStatus('☁️ متصل', '#16a34a'); }
+    async function _pwdSubmit() {
+        const code = getShopCode(), i = document.getElementById('spwIn'), er = document.getElementById('spwErr'), go = document.getElementById('spwGo'), p = _pwdNorm(i.value);
+        if (go.disabled) return;
+        if (!code) { _pwdDone(); return; }
+        if (p.length < 6) { er.textContent = '⚠️ اكتب كلمة السرّ التي أعطاك إيّاها IGH-SOFT'; i.focus(); return; }
+        go.disabled = true; er.textContent = '⏳ جارٍ التحقّق…';
+        try { await _withTimeout(_auth.signInWithEmailAndPassword(_shopEmailOf(code), p), _NET_TIMEOUT_MS); }
+        catch(e) { er.textContent = _authErrTxt(e); go.disabled = false; i.focus(); return; }
+        go.disabled = false; try { localStorage.setItem(_SPWD_KEY, '1'); } catch(e) {}
+        _pwdDone();
+        if (await _cloudLoad(code)) { renderAllUI(); buildCategoryFilterBar(); checkLowStock(); }
+        _startCloudListener(code); _updateDevicePresence(); saveAllData();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'spwIn') { e.preventDefault(); _pwdSubmit(); } });
+    document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('#cloudStatusIndicator.up-bad'); if (t) alert((_upBad === 'ref' ? '⚠️ رفضت السحابة الحفظ.' : '⏳ لم يصل آخر عملك إلى السحابة بعد.') + '\n\nعملك محفوظ في هذا الجهاز، والبرنامج يعيد المحاولة وحده. لا تمسح بيانات المتصفّح.' + (_upBad === 'ref' ? '\nإن بقيت الرسالة أكثر من 10 دقائق فاتّصل بـ IGH-SOFT.' : '')); }); // ✅ b60-68
     let _b56_chunkSigs = {}, _b56_wasLegacy = false;
     let _lastProductsSig = '';
     let _b56_migrationDone = false;
@@ -5868,6 +6012,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
 
         _isSavingToCloud = true; _dxSaveMarks = null; // ✅ b60-55
         _cuPlan = null; // ✅ b60-60
+        const _upWas = _upBad; _upBad = ''; // ✅ b60-68: يعيدها هذا الحفظ إن فشل شيء منه
         if (fromProbe !== true) _cloudBusy('جارٍ الحفظ'); // ✅ b60-15 (الفحص الصامت بلا نقاط — b60-17)
         try {
             await _withTimeout(_ensureAuth(), _NET_TIMEOUT_MS); // ✅ b60-16
@@ -6019,6 +6164,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                 _offlineQueue = [];
                 _saveOfflineQueue();
             }
+            if (_upBad) setTimeout(_dxSchedule, _upWait()); else _upOk(); // ✅ b60-68
             _onSaveSuccess(); // ✅ b59-1: نجح الحفظ — صفّر عدّاد الفشل وأطفئ التحذير
             _leaveNetDown(); try { localStorage.removeItem('pos_net_remind'); } catch (e) {} // ✅ b60-17
             // ✅ b59: كنس تلقائي بعد الحفظ — يؤرشف أقدم العمليات إن اقترب الدفتر من الامتلاء.
@@ -6038,6 +6184,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             } else {
                 _updateCloudStatus('⚠️ خطأ في الحفظ — سيُعاد المحاولة', '#b91c1c');
             }
+            if (_upDenied(err)) _upFail(err, code); else if (_upWas && !_upBad) _upBad = _upWas; // ✅ b60-68
             _queueSnapshot();
             console.error('[PAR POS] Cloud save error:', err);
             if (!_outage) _onSaveFailure(errMsg); // ✅ b59-1 + b60-17: الانقطاع لا يُنذر — الحماية في العلامة والحارس
@@ -6229,7 +6376,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             setTimeout(() => _updateCloudStatus('☁️ متصل', '#16a34a'), 2000);
         }, (err) => {
             _updateCloudStatus('⚠️ انقطع الاتصال', '#b91c1c');
-            console.error('[PAR POS] Listener error:', err);
+            console.error('[PAR POS] Listener error:', err); _authSeeDenied(err, code); // ✅ b60-66
             // ✅ b56: المستمع لا يموت — أي خطأ (مصادقة متأخرة، حصة، انقطاع) يقتل
             //    onSnapshot نهائياً في Firestore، فكان يبقى ميتاً حتى إعادة تحميل
             //    الصفحة (علّة ليلة الأزمة). الآن ينبعث بمهلة متصاعدة 5ث→دقيقتين.
@@ -6264,6 +6411,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
 
     async function _cloudLoad(code) {
         if (typeof _db === 'undefined') return false;
+        _cloudLoadErr = ''; // ✅ b60-66
         try {
             await _ensureAuth();
             const doc = await _db.collection('shops').doc(code).get();
@@ -6307,18 +6455,22 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             _persistLocal(mergedLoad, remoteTimeLoad || Date.now());
             return true;
         } catch(err) {
-            console.error('[PAR POS] Cloud load error:', err);
+            console.error('[PAR POS] Cloud load error:', err); _cloudLoadErr = (err && err.code) || 'x'; _authSeeDenied(err, code); // ✅ b60-66
             return false;
         }
     }
 
     function _updateCloudStatus(msg, color) {
         if (_newerLock) { msg = _NEWER_LOCK_MSG; color = '#b91c1c'; } // ✅ b60-19: رسالة الحارس تبقى ظاهرة
-        document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.textContent = msg; el.style.color = color; });
+        else if (_pwdNeed) { msg = '🔑 كلمة السرّ'; color = '#b91c1c'; } // ✅ b60-66: تبقى حتّى تُدخَل، والضغط عليها يفتح النافذة
+        else if (_upBad && /^(☁️|🔄 تم التحديث|⚠️ انقطع الاتصال)/.test(msg)) [msg, color] = _upLabel(); // ✅ b60-68
+        { const _b = !!_upBad && msg === _upLabel()[0]; document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.classList.toggle('up-bad', _b); el.classList.toggle('up-wait', _b && _upBad === 'wait'); }); }
+        document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.textContent = msg; el.style.color = color; if (_pwdNeed || el._pw) { el._pw = _pwdNeed; el.style.cursor = _pwdNeed ? 'pointer' : ''; el.onclick = _pwdNeed ? () => _pwdAsk(true) : null; } });
     }
     // ✅ b60-15: حالة «جارٍ…» بالنقاط النحاسيّة — تزول تلقائياً بأيّ رسالةٍ تالية من _updateCloudStatus (نجاحاً أو فشلاً)
     function _cloudBusy(msg) {
         if (_newerLock) { _updateCloudStatus(_NEWER_LOCK_MSG, '#b91c1c'); return; } // ✅ b60-19
+        if (_pwdNeed) { _updateCloudStatus('', ''); return; } // ✅ b60-66
         document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.innerHTML = '<span class="pp-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> ' + escapeHtml(msg); el.style.color = '#94a3b8'; });
     }
 
@@ -6379,12 +6531,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (_saveWarnActive) _clearSaveWarning();
     }
 
-    async function activateShopCode() {
-        const input = document.getElementById('shopCodeInput');
+    async function activateShopCode(ui) { // ✅ b60-66: ui='lg_' ⇒ من صفحة الدخول
+        ui = ui === 'lg_' ? ui : '';
+        const input = document.getElementById(ui + 'shopCodeInput');
         const code = input ? input.value.trim().toUpperCase() : '';
-        if (!code || code.length < 4) { alert('⚠️ أدخل رمزاً صحيحاً'); return; }
-        const statusEl = document.getElementById('shopCodeStatus');
+        const statusEl = document.getElementById(ui + 'shopCodeStatus');
+        if (!code || code.length < 4) { if (ui) statusEl.textContent = '⚠️ أدخل شفرة المتجر'; else alert('⚠️ أدخل رمزاً صحيحاً'); return; }
         if (statusEl) statusEl.textContent = '⏳ جاري التحقق...';
+        const _prevCode = getShopCode(); let needPw = _prevCode === code && localStorage.getItem(_SPWD_KEY) === '1'; // ✅ b60-66
 
         try {
             // التحقق من الرخصة في Firebase
@@ -6413,30 +6567,61 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                 }
             }
 
+            // ✅ b60-66: ادخل بحساب هذا المتجر قبل أيّ قراءة
+            if (!_authMine(code)) {
+                const row = document.getElementById(ui + 'shopPwdRow'), pwEl = document.getElementById(ui + 'shopPwdInput'), pw = _pwdNorm(pwEl.value);
+                const _askT = '🔑 أدخل كلمة سرّ المتجر ثمّ اضغط «' + (ui ? 'ربط الجهاز' : 'تفعيل') + '»';
+                const askPw = (t) => { row.style.display = 'flex'; if (statusEl) statusEl.textContent = t; pwEl.focus(); };
+                if (lic.pwd && !pw) { askPw(_askT); return; }
+                _authFor = code; // مؤقّتات المتجر السابق لا تبدّل الحساب أثناء الربط
+                let sErr = null;
+                for (const p of (lic.pwd ? [pw] : ['IGH_' + code + '_pos2026', pw])) {
+                    if (!p) continue;
+                    try { await _withTimeout(_auth.signInWithEmailAndPassword(_shopEmailOf(code), p), _NET_TIMEOUT_MS); sErr = null; needPw = p === pw; break; }
+                    catch(e) { sErr = e; if (!_authBadPwd(e)) break; }
+                }
+                if (sErr) {
+                    _authFor = '';
+                    if (_authBadPwd(sErr)) askPw(pw ? _authErrTxt(sErr) : _askT);
+                    else if (statusEl) statusEl.textContent = _authErrTxt(sErr);
+                    return;
+                }
+                pwEl.value = ''; pwEl.type = 'password'; if (!ui) row.style.display = 'none';
+            } else needPw = needPw || !!lic.pwd;
+
             // ✅ b56: تسجيل آخر دخول — قواعد الأمان تقصر الكتابة في licenses على
             //    حساب الإدارة عمداً، فالرفض هنا متوقع وصامت (كان يملأ Console ضجيجاً مضللاً)
             _db.collection('licenses').doc(code).update({ lastSeen: new Date().toISOString() }).catch(() => {});
 
         } catch(err) {
+            _authFor = ''; // ✅ b60-66
             if (statusEl) statusEl.textContent = '⚠️ تعذر التحقق — تأكد من الاتصال بالإنترنت';
             return;
         }
 
         // الرمز صحيح — تحميل البيانات
+        _authFor = code; // ✅ b60-66
         const loaded = await _cloudLoad(code);
         try { await _b56_preflightMigration(code); } catch(e) {} // ✅ b56-1: رحّل فور الدخول إن لزم
-        localStorage.setItem(_SHOP_CODE_KEY, code);
+        localStorage.setItem(_SHOP_CODE_KEY, code); localStorage.setItem('pos_linked_once', '1');
+        _authFor = ''; if (needPw) localStorage.setItem(_SPWD_KEY, '1'); else localStorage.removeItem(_SPWD_KEY); // ✅ b60-66
+        _pwdDone();
+        // ✅ b60-66: جهازٌ يُربط بمتجر ⇒ رموز المتجر في السحابة تغلب ما في الجهاز (كان الأحدث يفوز، فيغيّر جهازٌ جديد رمز المحلّ كلّه)
+        if (_prevCode !== code) ['owner', 'employee'].forEach(r => { if (getPin(r)) localStorage.setItem('pos_pin_at_' + r, '-1'); });
         _startCloudListener(code);
         _startDevicePresence();
         if (loaded) {
             renderAllUI(); buildCategoryFilterBar(); checkLowStock();
             if (statusEl) statusEl.textContent = '✅ تم الاتصال بنجاح!';
-            alert('✅ مرحباً! تم تحميل بيانات المحل بنجاح.');
+            if (!ui) alert('✅ مرحباً! تم تحميل بيانات المحل بنجاح.');
         } else if (_newerLock) {
             if (statusEl) statusEl.textContent = _NEWER_LOCK_MSG; // ✅ b60-19
+        } else if (_cloudLoadErr) { // ✅ b60-66: كان يقول «محل جديد» ولو رُفضت القراءة
+            if (statusEl) statusEl.textContent = '⚠️ الرمز صحيح، لكن تعذّر تحميل البيانات. أعد فتح البرنامج';
+            alert('⚠️ الرمز صحيح، لكن تعذّر تحميل بيانات المحلّ. لا تبدأ البيع: تأكّد من الإنترنت ثمّ أعد فتح البرنامج.');
         } else {
             if (statusEl) statusEl.textContent = '🆕 محل جديد — جاهز للاستخدام';
-            alert('✅ الرمز صحيح — يمكنك البدء الآن.');
+            if (!ui) alert('✅ الرمز صحيح — يمكنك البدء الآن.');
         }
     }
     function loadAllData() {
@@ -6828,7 +7013,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     }
     function _retCust() { return _retCtx ? customers.find(c => c.id == _retCtx.cid) : null; }
     function _retCatalog(cust) {
-        const list = (products || []).map(p => ({ name: p.name || '', barcode: String(p.barcode || ''), productId: p.id, price: parseFloat(p.price) || 0, kg: p.productType === 'weight', prod: p }));
+        const list = (products || []).map(p => ({ name: p.name || '', barcode: String(p.barcode || ''), productId: p.id, price: parseFloat(p.price) || 0, kg: p.productType === 'weight', prod: p, aka: p.aka || '' }));
         _ledItems(cust).forEach(i => { if (!list.some(x => _ledSame(x, i))) list.push({ name: i.name, barcode: i.barcode, productId: i.productId, price: i.unit, kg: i.kg, prod: null }); });
         return list;
     }
@@ -6836,14 +7021,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const cust = _retCust(); if (!cust) return;
         v = String(v || '').trim(); const box = document.getElementById('retResults');
         if (!v) { box.innerHTML = ''; return; }
-        const lv = v.toLowerCase(), all = _retCatalog(cust);
-        const rk = c => (c.barcode === v ? 0 : 2) + (_ledLastBuy(cust, c) ? 0 : 1);
-        const L = all.filter(c => c.barcode.includes(v) || c.name.toLowerCase().includes(lv)).sort((a, b) => rk(a) - rk(b)).slice(0, 8);
+        const all = _retCatalog(cust);
+        // ✅ b60-67: الباركود المطابق، ثمّ ما في دفتره، ثمّ رتبة البحث
+        const L = _sFind(all, v).map(h => ({ c: h.it, a: h.a, r: h.r, k: (h.it.barcode === v ? 0 : 2) + (_ledLastBuy(cust, h.it) ? 0 : 1) })).sort((x, y) => x.k - y.k || x.r - y.r).slice(0, 8).map(h => { h.c._a = h.a; return h.c; });
         _retCtx.list = L;
         const dupN = all.filter(c => c.barcode === v).length;
         box.innerHTML = (dupN > 1 ? `<div class="led-alarm">⚠️ هذا الكودبار مسجَّل لـ <b>${dupN === 2 ? 'منتجين' : dupN + ' منتجات'}</b> — اختر السلعة الصحيحة:</div>` : '') +
             (L.length ? L.map((c, ix) => { const lb = _ledLastBuy(cust, c); const dup = all.filter(x => x.barcode === c.barcode).length > 1;
-                return `<div class="led-res-i" onclick="_retPick(${ix})"><span>${escapeHtml(c.name)} ${_ledUp(c.price, c.kg)}<br><small>${escapeHtml(c.barcode)}${dup ? ' · ⚠️ كودبار مشترك' : ''}${c.prod ? '' : ' · من دفتره (ليست في المخزن)'}</small></span><small>${lb ? '✔️ في دفتره' : ''}</small></div>`; }).join('')
+                return `<div class="led-res-i" onclick="_retPick(${ix})"><span>${escapeHtml(c.name)} ${_akaChip(c._a)} ${_ledUp(c.price, c.kg)}<br><small>${escapeHtml(c.barcode)}${dup ? ' · ⚠️ كودبار مشترك' : ''}${c.prod ? '' : ' · من دفتره (ليست في المخزن)'}</small></span><small>${lb ? '✔️ في دفتره' : ''}</small></div>`; }).join('')
             : '<div class="led-res-none">لا نتيجة</div>');
     }
     window._retPick = function(ix) {
@@ -8613,6 +8798,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         document.getElementById('newProductCategory').value = p.category || '';
         document.getElementById('newProductUnit').value = p.unit || '';
         document.getElementById('newProductNotes').value = p.notes || '';
+        document.getElementById('newProductAka').value = p.aka || '';
         document.getElementById('newProductPrice').value = p.price;
         document.getElementById('newProductWholesalePrice').value = p.wholesalePrice || '';
         document.getElementById('newProductCost').value = p.costPrice || 0;
@@ -8658,19 +8844,17 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     let _productsPage = 0;
     const _productsPageSize = 50;
     let _filteredProductsCache = [];
+    let _prodHits = new Map(), _prodTerm = ''; // ✅ b60-67: رتبة كلّ نتيجة
 
     function updateProductsList() {
         const term = document.getElementById('productSearch')?.value.trim() || '';
         const termLower = term.toLowerCase();
-        const termUpper = term.toUpperCase();
         const container = document.getElementById('productsList');
 
-        let filtered = products.filter(p =>
-            (p.name||'').toLowerCase().includes(termLower) ||
-            (p.barcode||'').toUpperCase().includes(termUpper) ||
-            (p.category && p.category.toLowerCase().includes(termLower)) ||
-            (p.notes && p.notes.toLowerCase().includes(termLower))
-        );
+        // ✅ b60-67: بحث متسامح ومرتّب؛ الصنف والملاحظات كما كانا، في آخر القائمة
+        _prodHits = new Map(); _prodTerm = term;
+        let filtered = !term ? products.slice() : _sFind(products, term, p => (p.category && String(p.category).toLowerCase().includes(termLower)) || (p.notes && String(p.notes).toLowerCase().includes(termLower)))
+            .map(h => { _prodHits.set(h.it, h); return h.it; });
         if (currentCategoryFilter) filtered = filtered.filter(p => p.category === currentCategoryFilter);
 
         _filteredProductsCache = filtered;
@@ -8693,12 +8877,16 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const oldBtn = container.querySelector('.load-more-products');
         if (oldBtn) oldBtn.remove();
 
-        slice.forEach(p => {
+        const _grp = x => { const h = x && _prodHits.get(x); return !h || h.r < 3 ? 0 : h.r === 3 ? 1 : 2; }; // ✅ b60-67
+        const _hasAka = _filteredProductsCache.some(x => _grp(x) === 1);
+        slice.forEach((p, _ix) => {
+            const _hit = _prodHits.get(p), _g = _grp(p), _pg = start + _ix > 0 ? _grp(_filteredProductsCache[start + _ix - 1]) : -1;
+            if (_hasAka && _pg >= 0 && _g !== _pg) { const s = document.createElement('div'); s.className = 'aka-sep'; s.textContent = _g === 1 ? `يسمّونه «${_prodTerm}» أيضاً` : 'نتائج أخرى'; container.appendChild(s); }
             const isLow = p.minStock > 0 && p.stock <= p.minStock;
             const _lv = _stkLevel(p); // ✅ b60-30: نفس مستويات نافذة المخزن
             const div = document.createElement('div');
             div.className = `product-item ${isLow ? 'low-stock-item' : ''} ${_lv !== 'ok' ? 'stk-b-' + _lv : ''}`;
-            div.innerHTML = `<div class="product-info"><div class="pi-l1"><strong>${escapeHtml(p.name)}</strong></div><div class="pi-l2">${(() => { const _wc = _activeWCust(); return (_wc && p.wholesalePrice > 0 && p.wholesalePrice !== p.price) ? `<span class="pi-price pi-ws" dir="ltr"><s>${formatPrice(p.price)}</s> ${_boltS()}${formatPrice(p.wholesalePrice)} ${getCurrencySymbol()}</span>` : `<span class="pi-price" dir="ltr">${formatPrice(p.price)} ${getCurrencySymbol()}</span>`; })()}${_lv !== 'ok' ? `<span class="pi-lv">${_lv === 'zero' ? 'نفد' : _lv === 'danger' ? 'قارب النفاد' : 'وصل الحدّ'}</span>` : ''}<span class="product-barcode-small">📷 ${escapeHtml(p.barcode)}</span><span class="product-stock ${isLow ? 'low-stock' : ''}">· 📦 ${formatNumber(p.stock)}${isLow && _lv === 'ok' ? ' ⚠️ منخفض' : ''}${isLow ? ` · حد: ${p.minStock}` : ''}</span></div></div><span class="pi-btns"><button class="edit-product-btn btn-info" data-id="${escapeHtml(p.id)}" title="معلومات المنتج">ℹ️</button><button class="btn-add-quick add-product-to-floating" data-barcode="${escapeHtml(p.barcode)}" style="background:#10b981;" title="أضف للانتظار">➕</button></span>${_lv !== 'ok' ? _boilHtml(_lv) : ''}`; // ✅ b60-32: الاسم سطرٌ كامل، الزرّان في الزاوية، الباركود باقٍ
+            div.innerHTML = `<div class="product-info"><div class="pi-l1"><strong>${escapeHtml(p.name)}</strong>${_hit && _hit.a ? _akaChip(_hit.a) : ''}</div><div class="pi-l2">${(() => { const _wc = _activeWCust(); return (_wc && p.wholesalePrice > 0 && p.wholesalePrice !== p.price) ? `<span class="pi-price pi-ws" dir="ltr"><s>${formatPrice(p.price)}</s> ${_boltS()}${formatPrice(p.wholesalePrice)} ${getCurrencySymbol()}</span>` : `<span class="pi-price" dir="ltr">${formatPrice(p.price)} ${getCurrencySymbol()}</span>`; })()}${_lv !== 'ok' ? `<span class="pi-lv">${_lv === 'zero' ? 'نفد' : _lv === 'danger' ? 'قارب النفاد' : 'وصل الحدّ'}</span>` : ''}<span class="product-barcode-small">📷 ${escapeHtml(p.barcode)}</span><span class="product-stock ${isLow ? 'low-stock' : ''}">· 📦 ${formatNumber(p.stock)}${isLow && _lv === 'ok' ? ' ⚠️ منخفض' : ''}${isLow ? ` · حد: ${p.minStock}` : ''}</span></div></div><span class="pi-btns"><button class="edit-product-btn btn-info" data-id="${escapeHtml(p.id)}" title="معلومات المنتج">ℹ️</button><button class="btn-add-quick add-product-to-floating" data-barcode="${escapeHtml(p.barcode)}" style="background:#10b981;" title="أضف للانتظار">➕</button></span>${_lv !== 'ok' ? _boilHtml(_lv) : ''}`; // ✅ b60-32: الاسم سطرٌ كامل، الزرّان في الزاوية، الباركود باقٍ
             container.appendChild(div);
             if (_piPopState && p.barcode === _piPopState.bc && Date.now() < _piPopState.until) { try { _piPopApply(div, p.barcode, _piPopState.plus); _piPopState.plus = false; } catch(e) {} } // ✅ b60-30: القفزة تنجو من إعادة الرسم
         });
@@ -10034,15 +10222,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
 
     function _stkGetList(lowOnly){
         const term=(document.getElementById('stockSearchInput')?.value||'').trim();
-        const tl=term.toLowerCase(), tu=term.toUpperCase();
         const cat=document.getElementById('stockCategoryFilter')?.value||'';
         const ctx=_stkCtx(), fl={};
         let list=products.filter(p=>{ const f=_stkFlags(p,ctx); fl[String(p.id)]=f; return _stkLensHas(_stkLens,f); });
-        if(term) list=list.filter(p=>(p.name||'').toLowerCase().includes(tl)||(p.barcode||'').toUpperCase().includes(tu));
+        const rk=new Map(); if(term) list=_sFind(list, term).map(h=>{ rk.set(h.it, h.r); return h.it; }); // ✅ b60-67
         if(cat) list=list.filter(p=>p.category===cat);
         const k=_stkSort.key, d=_stkSort.dir;
         list.sort((a,b)=>{
-            if(k==='priority'){ const x=_stkPrio(fl[String(a.id)]), y=_stkPrio(fl[String(b.id)]); return (x-y) || String(a.name||'').localeCompare(String(b.name||''),'ar'); }
+            if(k==='priority'){ const r=(rk.get(a)||0)-(rk.get(b)||0); if(r) return r; const x=_stkPrio(fl[String(a.id)]), y=_stkPrio(fl[String(b.id)]); return (x-y) || String(a.name||'').localeCompare(String(b.name||''),'ar'); }
             let x=a[k], y=b[k];
             if(k==='name'||k==='category'){ return String(x||'').localeCompare(String(y||''),'ar')*d; }
             return ((parseFloat(x)||0)-(parseFloat(y)||0))*d;
@@ -10127,9 +10314,10 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const catShown = (pd && 'category' in pd)
                 ? `<input class="stk-pend-inp stk-pend-cat" type="text" list="stkCatList" value="${escapeHtml(String(pd.category))}" data-pid="${escapeHtml(id)}" data-pf="category" onclick="event.stopPropagation()" oninput="_stkPendInput(this)">`
                 : (p.category ? escapeHtml(p.category) : '<span style="color:#D98A00">بلا صنف</span>');
+            const akShown = (p.aka||pd&&(pd.aka||pd.akaDel)) ? ' '+_akaChip(p.aka)+(pd&&pd.aka?' '+_akaChip('+ '+pd.aka,'add'):'')+(pd&&pd.akaDel?' '+_akaChip(pd.akaDel,'del'):'') : ''; // ✅ b60-67
             return `<tr class="disp ${sel?'stk-sel-row':''} ${pd?'stk-pend-row':''}" data-id="${escapeHtml(p.id)}">
                 <td class="c" onclick="event.stopPropagation();_stkToggleSelEl(this)"><span class="stk-ck ${sel?'on':''}">${sel?'✓':''}</span></td>
-                <td class="stk-namecell-td" onclick="_stkOpenEditEl(this.closest('tr'))"><div class="stk-name-cell"><span class="stk-lvl-bar" style="background:${_STK_LVLCOL[l]}"></span><div style="min-width:0;"><div class="stk-pname">${escapeHtml(p.name)}<span class="stk-ptype">${p.productType==='weight'?'وزن':p.productType==='cash'?'نقد':'قطعة'}</span>${_stkChips(f)}</div><div class="stk-pmeta">${escapeHtml(p.barcode)} · ${catShown}</div></div></div></td>
+                <td class="stk-namecell-td" onclick="_stkOpenEditEl(this.closest('tr'))"><div class="stk-name-cell"><span class="stk-lvl-bar" style="background:${_STK_LVLCOL[l]}"></span><div style="min-width:0;"><div class="stk-pname">${escapeHtml(p.name)}<span class="stk-ptype">${p.productType==='weight'?'وزن':p.productType==='cash'?'نقد':'قطعة'}</span>${_stkChips(f)}</div><div class="stk-pmeta">${escapeHtml(p.barcode)} · ${catShown}${akShown}</div></div></div></td>
                 ${_STK_CELLF.map(fl=>`<td class="c stk-cell" data-f="${fl}" onclick="_stkCellEdit(this)">${_stkCellHtml(p,fl,f)}</td>`).join('')}
                 <td class="c" onclick="event.stopPropagation()">${_stkAction(f)}</td>
             </tr>`;
@@ -10144,7 +10332,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const stIcon=l==='zero'?'❌':l==='danger'?'🔴':l==='warn'?'⚠️':'';
             return `<div class="stk-card lvl-${l}" data-id="${escapeHtml(p.id)}" onclick="_stkOpenEditEl(this)">
                 <div class="cname">${escapeHtml(p.name)}</div>
-                <div class="cmeta">${escapeHtml(p.barcode)} · ${p.productType==='weight'?'وزن':'قطعة'}</div>
+                <div class="cmeta">${escapeHtml(p.barcode)} · ${p.productType==='weight'?'وزن':'قطعة'}${p.aka?' '+_akaChip(p.aka):''}</div>
                 <div class="cfoot"><div><span class="cprice">${formatPrice(p.price||0)}</span>${p.wholesalePrice>0?`<div style="font-size:10px;color:#1d4ed8;font-family:monospace;padding-inline-start:6px;">جملة ${formatPrice(p.wholesalePrice)}</div>`:''}</div><span class="stk-pill ${pc}">${formatNumber(p.stock||0)} ${stIcon}</span></div>
             </div>`;
         }).join('');
@@ -10182,7 +10370,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             [..._stkSel].forEach(id=>{ if(!products.some(p=>String(p.id)===id)) _stkSel.delete(id); });
             if(_stkSel.size){
                 bb.style.display='flex';
-                bb.innerHTML=`<b>${_stkSel.size} محدّدة:</b><button onclick="_stkBulkAsk('category')">🗂️ الصنف</button><button onclick="_stkBulkAsk('price')">💲 البيع</button><button onclick="_stkBulkAsk('wholesalePrice')">💲 الجملة</button><button onclick="_stkBulkAsk('minStock')">🔻 الحدّ</button><button class="x" onclick="_stkSelClear()" title="إلغاء التحديد">✕</button>`;
+                bb.innerHTML=`<b>${_stkSel.size} محدّدة:</b><button onclick="_stkBulkAsk('category')">🗂️ الصنف</button><button onclick="_stkBulkAsk('price')">💲 البيع</button><button onclick="_stkBulkAsk('wholesalePrice')">💲 الجملة</button><button onclick="_stkBulkAsk('minStock')">🔻 الحدّ</button>${currentUser==='employee'?'':`<button onclick="_stkBulkAsk('aka')">🗣️ الاسم الدارج</button>`}<button class="x" onclick="_stkSelClear()" title="إلغاء التحديد">✕</button>`;
             } else { bb.style.display='none'; bb.innerHTML=''; }
         }
         const sb=document.getElementById('stkSaveBar');
@@ -10192,17 +10380,18 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             else if(!sb._done){ sb.style.display='none'; sb.innerHTML=''; }
         }
     }
-    const _STK_BULK_LBL = { category:'🗂️ الصنف لكلّ المحدّدة', price:'💲 سعر البيع لكلّ المحدّدة', wholesalePrice:'💲 سعر الجملة لكلّ المحدّدة', minStock:'🔻 الحدّ الأدنى لكلّ المحدّدة' };
+    const _STK_BULK_LBL = { category:'🗂️ الصنف لكلّ المحدّدة', price:'💲 سعر البيع لكلّ المحدّدة', wholesalePrice:'💲 سعر الجملة لكلّ المحدّدة', minStock:'🔻 الحدّ الأدنى لكلّ المحدّدة', aka:'🗣️ الاسم الدارج لكلّ المحدّدة' };
     function _stkBulkAsk(field){
         if(!_stkSel.size) return;
         const go=()=>{
             _stockEditingId=null; _stockHasUnsaved=false;
             const box=document.getElementById('stkBulkAsk'); if(!box) return;
-            const isCat=field==='category';
+            const isCat=field==='category', isAka=field==='aka';
+            if(isAka&&currentUser==='employee') return;
             box.innerHTML=`<div class="t">${_STK_BULK_LBL[field]} (${_stkSel.size})</div>
-                <input id="stkBulkVal" ${isCat?'type="text" list="stkCatList" placeholder="اختر أو اكتب"':'type="number" min="0" step="0.01" inputmode="decimal"'}>
-                <div class="h">${isCat?'':'تستطيع بعدها تغيير أيّ سطر وحده قبل الحفظ'}</div>
-                <div class="b"><button class="ok" onclick="_stkBulkApply('${field}')">تطبيق</button><button onclick="_stkBulkClose()">إلغاء</button></div>`;
+                <input id="stkBulkVal" ${isAka?'type="text" maxlength="60" autocomplete="off" placeholder="مثل: تيد"':isCat?'type="text" list="stkCatList" placeholder="اختر أو اكتب"':'type="number" min="0" step="0.01" inputmode="decimal"'}>
+                <div class="h">${isAka?'الاسم الأصليّ لا يتغيّر، ويجدها الموظّف حين يكتب هذا الاسم':isCat?'':'تستطيع بعدها تغيير أيّ سطر وحده قبل الحفظ'}</div>
+                <div class="b"><button class="ok" onclick="_stkBulkApply('${field}')">تطبيق</button>${isAka?`<button onclick="_stkBulkApply('akaDel')" title="أزل هذا الاسم من المحدّدة">إزالة</button>`:''}<button onclick="_stkBulkClose()">إلغاء</button></div>`;
             box.style.display='block';
             const inp=document.getElementById('stkBulkVal');
             inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); _stkBulkApply(field); } else if(e.key==='Escape'){ _stkBulkClose(); } });
@@ -10214,6 +10403,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     }
     function _stkBulkClose(){ const box=document.getElementById('stkBulkAsk'); if(box){ box.style.display='none'; box.innerHTML=''; } }
     function _stkCheckVal(field, raw){ // ⇒ { ok, v, msg }
+        if(field==='aka'||field==='akaDel'){ const v=_akaJoin(_akaList(raw)); return v?{ok:true,v}:{ok:false,msg:/\d{6,}/.test(String(raw||''))?'هذا باركود — اكتب اسماً':'اكتب الاسم الدارج'}; } // ✅ b60-67
         if(field==='category'){ const v=String(raw==null?'':raw).trim(); return v?{ok:true,v}:{ok:false,msg:'اكتب الصنف'}; }
         const s=String(raw==null?'':raw).trim().replace(',','.'); const n=parseFloat(s);
         if(s===''||!isFinite(n)||n<0) return {ok:false,msg:'رقم غير صالح'};
@@ -10225,7 +10415,20 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const inp=document.getElementById('stkBulkVal'); if(!inp) return;
         const r=_stkCheckVal(field, inp.value);
         if(!r.ok){ _stkFlash('⛔ '+r.msg); inp.focus(); return; }
+        if(field==='aka'||field==='akaDel'){ _stkAkaApply(field, r.v); return; } // ✅ b60-67
         _stkSel.forEach(id=>{ const p=products.find(x=>String(x.id)===id); if(!p) return; (_stkPend[id]=_stkPend[id]||{})[field]=r.v; const O=(_stkPendO[id]=_stkPendO[id]||{}); if(!(field in O)) O[field]=p[field]; });
+        _stkSel.clear(); _stkBulkClose(); _stkRerender();
+    }
+    // ✅ b60-67: المعلّق هو الكلمات التي تُضاف (aka) أو تُزال (akaDel)، فتُطبَّق عند الحفظ على الاسم الحيّ
+    function _stkAkaApply(field, words){
+        const oth=field==='aka'?'akaDel':'aka', apply=(cur,o)=>_akaDel(_akaAdd(cur, o.aka||''), o.akaDel||''); let n=0;
+        _stkSel.forEach(id=>{ const p=products.find(x=>String(x.id)===id); if(!p) return; const o=Object.assign({}, _stkPend[id]), cur=_akaJoin(_akaList(p.aka));
+            o[field]=_akaAdd(o[field]||'', words); if(o[oth]) o[oth]=_akaDel(o[oth], words);
+            const L=_akaList(cur).map(_sNorm); // لا يُعلَّق ما لا يغيّر شيئاً
+            o.aka=_akaJoin(_akaList(o.aka).filter(x=>!L.includes(_sNorm(x)))); o.akaDel=_akaJoin(_akaList(o.akaDel).filter(x=>L.includes(_sNorm(x))));
+            if(apply(cur,o)!==cur) n++;
+            ['aka','akaDel'].forEach(f=>{ if(!o[f]) delete o[f]; }); if(Object.keys(o).length) _stkPend[id]=o; else delete _stkPend[id]; });
+        if(!n) _stkFlash(field==='aka'?'كلّ المحدّدة تحمل هذا الاسم من قبل':'لا تحمل المحدّدة هذا الاسم');
         _stkSel.clear(); _stkBulkClose(); _stkRerender();
     }
     // ===== ✅ b60-40: وضع Excel — المس رقماً، اكتب، و«💾 حفظ» واحد للكلّ =====
@@ -10318,13 +10521,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             for(const f of Object.keys(_stkPend[id])){
                 const r=_stkCheckVal(f,_stkPend[id][f]);
                 if(!r.ok){ _stkFlash('⛔ '+(p.name||'')+': '+r.msg); return; }
+                if(f==='aka'||f==='akaDel'){ const o=_stkPend[id]; if(f==='aka'||!o.aka) plan.push({p,f:'aka',v:_akaDel(_akaAdd(p.aka, o.aka||''), o.akaDel||'')}); continue; } // ✅ b60-67
                 let v=r.v;
                 if(f==='stock'){ const O=_qty(parseFloat(_stkPendOrig(id,'stock'))||0); v=_qty(Math.max(0, _qty(p.stock)+(r.v-O))); } // ✅ b60-40: فرقك على الحيّ
                 plan.push({p,f,v});
             }
         }
         let n=0; const now=_serverNow(), touched=new Set();
-        plan.forEach(({p,f,v})=>{ if(p[f]!==v){ p[f]=v; n++; touched.add(p); } });
+        plan.forEach(({p,f,v})=>{ if((f==='aka'?String(p.aka||''):p[f])!==v){ if(f==='aka'&&!v) delete p.aka; else p[f]=v; n++; touched.add(p); } });
         touched.forEach(p=>{ p._modified=now; });
         _stkPend={}; _stkPendO={};
         if(n){ saveAllData(); renderAllUI(); try{ buildCategoryFilterBar(); checkLowStock(); }catch(e){} _stkFillCats(); }
@@ -10877,14 +11081,86 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         }
     }
 
+    // ===== ✅ b60-67: الاسم الدارج والبحث المتسامح =====
+    // p.aka نصّ واحد: «لوبيا، lobia». للبحث فقط.
+    const _AKA_MAX = 12;
+    function _sNorm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/\s+/g, ' ').trim(); }
+    function _akaList(s) { // نصّ ⇒ أسماء بلا تكرار (رقم باركود لا يُقبل اسماً)
+        const seen = {}, out = [];
+        String(s == null ? '' : s).split(/[،,;؛\n]+/).forEach(x => { x = x.replace(/\s+/g, ' ').trim().slice(0, 30); const n = _sNorm(x); if (!n || seen[n] || /^\d{6,}$/.test(n)) return; seen[n] = 1; out.push(x); });
+        return out.slice(0, _AKA_MAX);
+    }
+    function _akaJoin(a) { return _akaList((a || []).join('،')).join('، '); }
+    function _akaAdd(cur, add) { return _akaJoin(_akaList(cur).concat(_akaList(add))); }
+    function _akaDel(cur, del) { const d = _akaList(del).map(_sNorm); return _akaJoin(_akaList(cur).filter(x => !d.includes(_sNorm(x)))); }
+    const _S_SPLIT = /[\s()\[\]{}*\/\\+,،.:;|"'«»\-_×]+/, _S_AL = /^(?:وال|بال|لل|ال)(?=..)/;
+    let _sMemo = new WeakMap();
+    function _sIdx(it) { // فهرس اسمٍ واحد — يُبنى مرّة، ويُعاد إن تغيّر الاسم
+        const nm = String(it.name || ''), ak = String(it.aka || ''); const key = it.prod || it; let m = _sMemo.get(key);
+        if (m && m.nm === nm && m.ak === ak) return m;
+        const tk = s => { const t = s.split(_S_SPLIT).filter(Boolean); return t.concat(t.map(x => x.replace(_S_AL, '')).filter((x, i) => x !== t[i])); };
+        const raw = nm.toLowerCase(), nn = _sNorm(nm);
+        m = { nm, ak, raw, nn, tr: tk(raw), tn: tk(nn), al: _akaList(ak).map(x => { const n = _sNorm(x); return { x, n, t: tk(n) }; }) };
+        _sMemo.set(key, m); return m;
+    }
+    function _sQuery(q) { q = String(q == null ? '' : q).trim(); const lo = q.toLowerCase(); return { q, lo, up: q.toUpperCase(), nq: _sNorm(q), num: /^\d+$/.test(q), w: lo.split(/\s+/).filter(Boolean).map(r => ({ r, n: _sNorm(r) })).filter(x => x.n) }; }
+    // ⇒ null لا يطابق، أو { r: الرتبة, a: الاسم الدارج الذي طابق }
+    // 0 كما كُتب في أوّل كلمة · 1 بالتسامح · 2 داخل كلمة · 3 بالاسم الدارج · 4 بالصنف أو الملاحظات
+    function _sHit(it, Q) {
+        const bc = String(it.barcode || '').toUpperCase();
+        if (Q.up && bc === Q.up) return { r: 0, a: '' };
+        let r = -1, a = '';
+        if (Q.w.length) {
+            const m = _sIdx(it); r = 0;
+            for (const w of Q.w) {
+                let k = m.tr.some(t => t.startsWith(w.r)) ? 0 : m.tn.some(t => t.startsWith(w.n)) ? 1 : -1;
+                if (k < 0 && (m.nn.includes(w.n) || m.raw.includes(w.r))) k = 2;
+                if (k < 0) { const al = m.al.find(x => x.t.some(t => t.startsWith(w.n))); if (al) { k = 3; a = a || al.x; } }
+                if (k < 0) { r = -1; break; }
+                if (k > r) r = k;
+            }
+            if (r < 0) { a = ''; if (m.raw.includes(Q.lo)) r = 2; else { const al = m.al.find(x => x.n.includes(Q.nq)); if (al && Q.nq.length > 2) { r = 3; a = al.x; } } }
+        } else if (Q.lo && String(it.name || '').toLowerCase().includes(Q.lo)) r = 2;
+        if (Q.up && bc.includes(Q.up)) { const b = Q.num ? 1 : 2; if (r < 0 || b < r) { r = b; a = ''; } }
+        return r < 0 ? null : { r, a };
+    }
+    // قائمة مرتّبة: [{ it, r, a }] — الترتيب الأصليّ يبقى داخل كلّ رتبة
+    function _sFind(list, q, extra) {
+        const Q = _sQuery(q), out = []; if (!Q.q) return (list || []).map(it => ({ it, r: 0, a: '' }));
+        (list || []).forEach((it, i) => { if (!it) return; const h = _sHit(it, Q) || (extra && extra(it, Q) ? { r: 4, a: '' } : null); if (h) out.push({ it, r: h.r, a: h.a, i }); });
+        return out.sort((x, y) => x.r - y.r || x.i - y.i);
+    }
+    function _akaChip(a, cls) { return a ? `<span class="aka-chip${cls ? ' ' + cls : ''}">🗣️ ${escapeHtml(a)}</span>` : ''; }
+    // خانة الأسماء في نافذة المنتج
+    function _akaDraw() {
+        const box = document.getElementById('pmAkaBox'), hid = document.getElementById('newProductAka'), inp = document.getElementById('pmAkaIn'); if (!box || !hid || !inp) return;
+        const L = _akaList(hid.value), sig = JSON.stringify(L); if (box._sig === sig) return; box._sig = sig;
+        box.querySelectorAll('.pm-akt').forEach(x => x.remove());
+        L.forEach((x, i) => { const s = document.createElement('span'); s.className = 'pm-akt'; s.innerHTML = `<span dir="auto">${escapeHtml(x)}</span><button type="button" data-i="${i}" title="إزالة">✕</button>`; box.insertBefore(s, inp); });
+    }
+    function _akaCommit() { // ما كُتب ⇒ وسم. يُرجع true إن أُضيف شيء
+        const hid = document.getElementById('newProductAka'), inp = document.getElementById('pmAkaIn'), t = String(inp.value || '').trim(); if (!t) return false;
+        if (/^\d{6,}$/.test(t)) { inp.value = ''; _pmToast('⛔ هذا باركود — اكتب اسماً'); return true; }
+        const was = _akaList(hid.value); if (was.length >= _AKA_MAX) { _pmToast('⛔ أقصى عدد ' + _AKA_MAX + ' اسماً'); return true; }
+        hid.value = _akaJoin(was.concat(_akaList(t))); inp.value = ''; _akaDraw(); if (_pmMode) _pmRefresh(); return true;
+    }
+    function _akaWire() {
+        const box = document.getElementById('pmAkaBox'), inp = document.getElementById('pmAkaIn'), hid = document.getElementById('newProductAka'); if (!box || !inp || !hid) return;
+        box.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[data-i]'); if (b) { const L = _akaList(hid.value); L.splice(+b.dataset.i, 1); hid.value = _akaJoin(L); _akaDraw(); if (_pmMode) _pmRefresh(); return; } if (e.target === box) inp.focus(); });
+        inp.addEventListener('keydown', e => { if (e.isComposing) return;
+            if (e.key === 'Enter') { if (_akaCommit()) { e.preventDefault(); e.stopPropagation(); } }
+            else if (e.key === 'Backspace' && !inp.value) { const L = _akaList(hid.value); if (L.length) { L.pop(); hid.value = _akaJoin(L); _akaDraw(); if (_pmMode) _pmRefresh(); } } });
+        inp.addEventListener('input', () => { if (/[،,;؛]/.test(inp.value)) _akaCommit(); });
+        inp.addEventListener('blur', () => { _akaCommit(); });
+    }
     // ===== ✅ b60-43: نافذة المنتج الجديدة (إضافة وتعديل) =====
     // الحقول بنفس المعرّفات القديمة؛ هذه الطبقة تضيف: الخطوات، المعاينة، شريط الربح، أصناف المحلّ،
     // حفظ وإضافة آخر، وحمايات التعديل (المخزون بالفرق، ما لمسته فقط، الباركود المكرّر، السالب، سجلّ النشاط، صلاحيّات الموظّف).
-    const _PM_F = { bc:'newProductBarcode', name:'newProductName', type:'newProductType', price:'newProductPrice', wp:'newProductWholesalePrice', cost:'newProductCost', unit:'newProductUnit', cat:'newProductCategory', stock:'newProductStock', min:'newProductMinStock', notes:'newProductNotes' };
-    const _PM_P = { bc:'barcode', name:'name', type:'productType', price:'price', wp:'wholesalePrice', cost:'costPrice', unit:'unit', cat:'category', stock:'stock', min:'minStock', notes:'notes' };
+    const _PM_F = { bc:'newProductBarcode', name:'newProductName', type:'newProductType', price:'newProductPrice', wp:'newProductWholesalePrice', cost:'newProductCost', unit:'newProductUnit', cat:'newProductCategory', stock:'newProductStock', min:'newProductMinStock', notes:'newProductNotes', aka:'newProductAka' };
+    const _PM_P = { bc:'barcode', name:'name', type:'productType', price:'price', wp:'wholesalePrice', cost:'costPrice', unit:'unit', cat:'category', stock:'stock', min:'minStock', notes:'notes', aka:'aka' };
     const _PM_NUM = ['price','wp','cost','stock','min'];
-    const _PM_LBL = { bc:'الباركود', name:'الاسم', type:'النوع', price:'البيع', wp:'الجملة', cost:'سعر الشراء', unit:'الوحدة', cat:'الصنف', stock:'المخزون', min:'الحدّ الأدنى', notes:'الملاحظات' };
-    const _PM_EMP_OK = ['name','cat','notes'];
+    const _PM_LBL = { bc:'الباركود', name:'الاسم', type:'النوع', price:'البيع', wp:'الجملة', cost:'سعر الشراء', unit:'الوحدة', cat:'الصنف', stock:'المخزون', min:'الحدّ الأدنى', notes:'الملاحظات', aka:'الاسم الدارج' };
+    const _PM_EMP_OK = ['name','cat','notes','aka'];
     const _PM_DEFCATS = ['حبوب','معجنات','زيوت','توابل','بقوليات','سكريات ومربيات','منتجات الألبان','لحوم ودواجن','أسماك','خضروات','فواكه طازجة','فواكه جافة ومكسرات','معلبات','مشروبات','وجبات خفيفة وبسكويت','خبز ومخبوزات','منظفات','أدوات منزلية','إضاءة وبطاريات','عناية بالجسم','عناية بالشعر','عناية بالفم','عطور','قرطاسية','إلكترونيات صغيرة','ألعاب أطفال','متفرقات'];
     let _pmMode = null, _pmId = null, _pmO = null, _pmOpenStock = 0, _pmSess = [], _pmCur = '', _pmGone = false;
     function _pmEl(k) { return document.getElementById(_PM_F[k]); }
@@ -10896,6 +11172,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (_PM_NUM.includes(k)) return _pmNum(e.value);
         if (k === 'bc') return String(e.value || '').trim().toUpperCase();
         if (k === 'type') return e.value || 'unit';
+        if (k === 'aka') return _akaJoin(_akaList(e.value).concat(_akaList((document.getElementById('pmAkaIn') || {}).value))); // ✅ b60-67: ما كُتب ولم يُضغط بعده Enter لا يضيع
         return String(e.value || '').trim();
     }
     function _pmProdVal(p, k) {
@@ -10933,6 +11210,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _pmAfterOpen(mode, p) {
         _pmMode = mode; _pmCur = ''; _pmGone = false;
         const emp = currentUser === 'employee';
+        { const ai = document.getElementById('pmAkaIn'); if (ai) ai.value = ''; } // ✅ b60-67
         _pmFillCats();
         document.querySelectorAll('#addProductModal .pm-msg').forEach(m => { m.className = 'pm-msg'; m.innerHTML = ''; });
         document.querySelectorAll('#addProductModal .pm-f input, #addProductModal .pm-f select').forEach(e => e.classList.remove('pm-chg', 'pm-bad'));
@@ -11019,20 +11297,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         // الربح
         const bar = document.getElementById('pmMgBar');
         if (bar) { if (v.price > 0 && v.cost > 0) { const pct = (v.price - v.cost) / v.cost * 100; bar.style.width = Math.max(4, Math.min(100, Math.abs(pct) * 2.5)) + '%'; bar.style.background = pct <= 0 ? '#FF4B4B' : (pct < 5 ? '#FF9600' : '#58CC02'); } else bar.style.width = '0%'; }
-        // المعاينة
-        const pv = document.getElementById('pmPreview');
-        if (pv) {
-            const per = v.type === 'weight' ? ' / كلغ' : '', cur = getCurrencySymbol();
-            let pr = isNaN(v.price) ? '—' : formatPrice(v.price) + ' ' + cur + per;
-            if (_pmMode === 'edit' && _pmO && !_pmSame('price', v.price, _pmO.price) && !isNaN(_pmO.price)) pr = `<s>${formatPrice(_pmO.price)}</s> ← ${pr}`;
-            pv.innerHTML = `<div class="pm-pvt">👁️ ${_pmMode === 'edit' ? 'قبل ← بعد' : 'معاينة حيّة — كما سيظهر'}</div><div class="pm-card"><b>${escapeHtml(v.name || 'اسم المنتج')}</b><small>${escapeHtml(v.cat || 'بلا صنف')} · ${v.type === 'weight' ? '⚖️ بالوزن' : (v.type === 'cash' ? '💵 نقد' : '📦 بالقطعة')}</small><span>${pr}</span></div>`;
-        }
+        _akaDraw(); // ✅ b60-67
         // التعديل: الحقول المتغيّرة صفراء + «كان …»
         const chg = _pmChanges();
         if (_pmMode === 'edit') {
             Object.keys(_PM_F).forEach(k => { const e = _pmEl(k); if (!e) return; const on = chg.includes(k); if (k !== 'type') e.classList.toggle('pm-chg', on && !e.classList.contains('pm-bad'));
                 const row = e.closest('.pm-f'), was = row && row.querySelector('.pm-was'); if (was) was.textContent = (on && k !== 'cost') ? 'كان ' + _pmFmt(k, _pmO[k]) : (on ? 'تغيّر' : ''); });
         } else document.querySelectorAll('#addProductModal .pm-was').forEach(x => { x.textContent = ''; });
+        { const ab = document.getElementById('pmAkaBox'); if (ab) ab.classList.toggle('pm-chg', _pmMode === 'edit' && chg.includes('aka')); }
         const cc = document.getElementById('pmChg');
         if (cc) { if (_pmMode === 'edit') { cc.style.display = ''; cc.textContent = currentUser === 'employee' ? '👤 موظّف' + (chg.length ? ' · غيّرت ' + chg.length : '') : (chg.length ? '✏️ غيّرت ' + chg.length + ': ' + chg.map(k => _PM_LBL[k]).join(' · ') : 'لا تغيير بعد'); } else cc.style.display = 'none'; }
         const sb = document.getElementById('saveNewProductBtn');
@@ -11081,12 +11353,13 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const same = products.filter(p => String(p.barcode || '').toLowerCase() === v.bc.toLowerCase());
         if (same.length > 0) { if (!confirm(`⚠️ الباركود "${v.bc}" موجود مسبقاً لـ ${same.length} منتج.\n\nهل تريد إضافة هذا المنتج بنفس الباركود؟ (مثلاً منتج بالوزن ومنتج بالقطعة)`)) return; }
         const np = { id: generateProductId(), barcode: v.bc, name: v.name, price: v.price, wholesalePrice: v.wp || 0, productType: v.type, category: v.cat, unit: v.unit, notes: v.notes, costPrice: v.cost || 0, stock: _qty(v.stock || 0), minStock: v.min || 0, _modified: _serverNow() };
+        if (v.aka) np.aka = v.aka; // ✅ b60-67
         products.push(np);
         saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock();
         logActivity('➕', `تمت إضافة منتج: ${v.name}`);
         if (more) {
             _pmSess.push({ id: np.id, name: v.name });
-            ['bc','name','price','wp','cost','notes'].forEach(k => _pmShow(k, ''));
+            ['bc','name','price','wp','cost','notes','aka'].forEach(k => _pmShow(k, '')); { const ai = document.getElementById('pmAkaIn'); if (ai) ai.value = ''; }
             _pmShow('stock', '0'); _pmShow('min', '0');                      // النوع والصنف يبقيان للمنتج التالي
             const w = document.getElementById('barcodeWarning'); if (w) w.innerHTML = '';
             document.querySelectorAll('#addProductModal .pm-msg').forEach(m => { m.className = 'pm-msg'; m.innerHTML = ''; });
@@ -11123,6 +11396,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const old = _pmProdVal(p, k);
             if (k === 'bc') p.barcode = v.bc;
             else if (_PM_NUM.includes(k)) p[prop] = v[k];
+            else if (k === 'aka') { if (v.aka) p.aka = v.aka; else delete p.aka; }
             else p[prop] = v[k];
             parts.push(k === 'cost' ? 'سعر الشراء تغيّر' : (k === 'notes' ? 'الملاحظات تغيّرت' : `${_PM_LBL[k]} ${_pmFmt(k, old)} ← ${_pmFmt(k, v[k])}`));
         });
@@ -11145,6 +11419,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const sc = t.closest && t.closest('.pm-sc');
             if (sc) { const p = products.find(x => String(x.id) === sc.dataset.id); if (p) { _pmClose(); showEditProductModal(p); } return; }
         });
+        _akaWire(); // ✅ b60-67
         // Enter ⇒ الحقل التالي؛ في آخر حقل ⇒ حفظ. (القارئ في حقل الباركود ينقل إلى الاسم ولا يحفظ)
         const order = ['bc','name','cat','cost','price','wp','stock','min'];
         m.addEventListener('keydown', e => {
@@ -11152,7 +11427,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const t = e.target; if (!t || t.tagName !== 'INPUT') return;
             const row = t.closest('.pm-f'); const k = row && row.dataset.k; if (!k) return;
             e.preventDefault();
-            let i = order.indexOf(k);
+            let i = order.indexOf(k === 'aka' ? 'cat' : k); // ✅ b60-67
             for (i = i + 1; i < order.length; i++) { const n = _pmEl(order[i]); if (n && !n.disabled && n.offsetParent !== null) { try { n.focus(); n.select && n.select(); } catch (x) {} return; } }
             document.getElementById('saveNewProductBtn').click();
         });
@@ -11168,6 +11443,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         document.getElementById('newProductCategory').value='';
         document.getElementById('newProductUnit').value='';
         document.getElementById('newProductNotes').value='';
+        document.getElementById('newProductAka').value='';
         document.getElementById('newProductCost').value='';
         document.getElementById('newProductStock').value='0';
         document.getElementById('newProductMinStock').value='0';
@@ -11582,8 +11858,40 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _pinListen(code) {
         try { if (_pinUnsub) { _pinUnsub(); _pinUnsub = null; } } catch(e) {}
         const ref = _pinRef(code); if (!ref) return;
-        try { _pinUnsub = ref.onSnapshot(d => { _pinApply(d && d.exists ? d.data() : null); }, () => {}); } catch(e) {}
+        // ✅ b60-66: لا نحكم بأنّ المتجر بلا رمز إلّا بجواب الخادم نفسه
+        try { _pinUnsub = ref.onSnapshot({ includeMetadataChanges: true }, d => { _pinApply(d && d.exists ? d.data() : null); if (d && d.metadata && !d.metadata.fromCache) { _pinSeen = code; _pinForceTry(); } }, () => {}); } catch(e) {}
     }
+    // ✅ b60-66: متجر مربوط، والخادم أكّد أنّه بلا رمز ⇒ صاحبه يختار رمزاً بدل 5001. متجرٌ له رمز لا يرى شيئاً.
+    var _pinSeen = '';
+    function _pinForceTry() {
+        const c = getShopCode(), m = document.getElementById('pinForceModal'); if (!m) return;
+        if (getPin('owner')) { m.style.display = 'none'; return; }
+        if (currentUser !== 'owner' || !c || _pinSeen !== c || m.style.display === 'flex') return;
+        ['pfA', 'pfB', 'pfE'].forEach(id => { document.getElementById(id).value = ''; }); document.getElementById('pfErr').textContent = '';
+        document.getElementById('pfEmpRow').style.display = getPin('employee') ? 'none' : 'flex';
+        m.style.display = 'flex'; setTimeout(() => document.getElementById('pfA').focus(), 60);
+    }
+    function _pinWeak(p) { return p === _DEFAULT_PIN || /^(\d)\1+$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p); }
+    function _pinForceSave() {
+        const v = id => document.getElementById(id).value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim(), er = t => { document.getElementById('pfErr').textContent = t; };
+        const a = v('pfA'), b = v('pfB'), hasE = !!getPin('employee'), e = hasE ? '' : v('pfE');
+        if (!/^\d{4,8}$/.test(a)) return er('❌ رمز صاحب المحلّ من 4 إلى 8 أرقام');
+        if (_pinWeak(a)) return er('❌ رمز سهل التخمين، اختر غيره');
+        if (a !== b) return er('❌ الرمزان غير متطابقين');
+        if (e) {
+            if (!/^\d{4,8}$/.test(e)) return er('❌ رمز الموظّف من 4 إلى 8 أرقام');
+            if (_pinWeak(e)) return er('❌ رمز الموظّف سهل التخمين، اختر غيره');
+            if (a.startsWith(e) || e.startsWith(a)) return er('❌ رمز الموظّف يشبه رمزك، اختر غيره');
+        }
+        if (hasE) for (let k = 1; k <= a.length; k++) if (checkPin('employee', a.slice(0, k))) return er('❌ هذا الرمز يشبه رمز الموظّف، اختر غيره');
+        setPin('owner', a);
+        if (e) setPin('employee', e); else if (!hasE) _pinOff('employee');
+        ['pfA', 'pfB', 'pfE'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('pinForceModal').style.display = 'none';
+        logActivity('🔑', 'تم اختيار رمز صاحب المحل بدل الرمز الافتراضيّ');
+    }
+    // بلا رمز ⇒ لا يدخل أحد كموظّف حتّى يضع له صاحب المحلّ رمزاً من «تغيير كلمات المرور»
+    function _pinOff(role) { localStorage.setItem('pos_pin_hash_' + role, 'off'); localStorage.setItem('pos_pin_at_' + role, String(_serverNow())); localStorage.removeItem('pos_pin_len_' + role); _pinPush(role); }
 
     function checkPin(role, entered) {
         const stored = getPin(role);
@@ -11641,6 +11949,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _lgPinLen(role) {
         // طول الرمز المعروف: الافتراضيّ 4؛ رمزٌ مخزَّن بلا طول معروف ⇒ null (يحتاج ✓ مرّة واحدة على هذا الجهاز)
         if (!getPin(role)) return _DEFAULT_PIN.length;
+        if (getPin(role) === 'off') return 1; // ✅ b60-66: موقوف — لا يؤخّر الدخول التلقائيّ
         const n = parseInt(localStorage.getItem('pos_pin_len_' + role) || '0');
         return n > 0 ? n : null;
     }
@@ -11662,8 +11971,25 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const msg = visitor ? 'السلام عليكم، اطّلعت على برنامج IGH POS وأريد معرفة المزيد' : 'السلام عليكم، أحتاج مساعدة في IGH POS';
         return 'https://wa.me/' + _LG_WA + '?text=' + encodeURIComponent(msg);
     }
+    // ✅ b60-66: جهاز لم يُربط قطّ بمحلّ ⇒ لا لوحة أرقام ولا 5001. جهازٌ رُبط من قبل (أُوقف محلّه مثلاً) يبقى يدخل برمزه، فلا يُحجب عن بياناته
+    function _lgGate() { return !getShopCode() && !localStorage.getItem('pos_last_save') && !localStorage.getItem('pos_linked_once'); }
+    let _lgLinking = false;
+    async function _lgLink() {
+        if (_lgLinking || currentUser || !_lgGate()) return;
+        const go = document.getElementById('lgGo'); _lgLinking = true; if (go) go.disabled = true;
+        try {
+            await activateShopCode('lg_');
+            const a = document.getElementById('authScreen');
+            if (!getShopCode() || !a || currentUser || _newerLock) return;
+            // كتب كلمة سرّ المتجر، والخادم يؤكّد أنّ المتجر بلا رمز ⇒ يدخل صاحبه ويختار رمزه. متجرٌ له رمز ⇒ لوحة الأرقام
+            let noPin = false;
+            try { const s = await _withTimeout(_pinRef().get({ source: 'server' }), _NET_TIMEOUT_MS), d = s.exists ? s.data() : null; if (d) _pinApply(d); noPin = !(d && d.owner && d.owner.h) && !getPin('owner'); } catch(e) {}
+            if (currentUser || !document.getElementById('authScreen')) return;
+            if (noPin) loginSuccess('owner'); else _lgMount(a);
+        } finally { _lgLinking = false; const g = document.getElementById('lgGo'); if (g) g.disabled = false; }
+    }
     function _lgMarkup() {
-        const visitor = !getShopCode();
+        const visitor = !getShopCode(), gate = _lgGate();
         const shop = visitor ? '' : _lgShopName();
         const keys = ['1','2','3','4','5','6','7','8','9','del','0','ok'].map(k =>
             k === 'del' ? '<button type="button" class="lg-k lg-s" data-k="del" aria-label="مسح">⌫</button>'
@@ -11673,10 +11999,17 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             <div class="lg-logo"><i>I</i>IGH POS</div>
             ${visitor ? '<div class="lg-vis">هذا الجهاز غير مسجَّل لمحلّ</div>' : (shop ? `<div class="lg-shop">${escapeHtml(shop)}</div>` : '')}
             ${visitor ? '' : '<div class="lg-st"><span class="lg-net" id="lgNet"></span><span class="lg-tm" id="lgTime"></span></div>'}
-            <div class="lg-hint">${visitor ? 'عندك محلّ مسجَّل؟ أدخل رمزك' : 'أدخل رمزك'}</div>
-            <div class="lg-dots" id="lgDots"></div>
+            <div class="lg-hint">${gate ? 'عندك محلّ مسجَّل؟ اربط هذا الجهاز مرّة واحدة' : visitor ? 'عندك محلّ مسجَّل؟ أدخل رمزك' : 'أدخل رمزك'}</div>
+            ${gate ? `<div class="lg-gate">
+                <label for="lg_shopCodeInput">شفرة المتجر</label>
+                <div><input type="password" id="lg_shopCodeInput" dir="ltr" maxlength="20" autocomplete="off" autocapitalize="characters"></div>
+                <label for="lg_shopPwdInput">كلمة السرّ</label>
+                <div id="lg_shopPwdRow"><input type="password" id="lg_shopPwdInput" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters"><button type="button" class="lg-eye" onclick="_pwdEye('lg_shopPwdInput')" aria-label="إظهار">👁</button></div>
+                <div class="lg-gst" id="lg_shopCodeStatus" style="display:block"></div>
+                <button type="button" class="lg-go" id="lgGo" onclick="_lgLink()">🔗 ربط الجهاز</button>
+            </div>` : `<div class="lg-dots" id="lgDots"></div>
             <div class="lg-err" id="authError"></div>
-            <div class="lg-kp" id="lgKp">${keys}</div>
+            <div class="lg-kp" id="lgKp">${keys}</div>`}
             ${visitor ? '' : `<div class="lg-last" id="lgLast">${escapeHtml(_lgLastTxt())}</div>`}
             <div><span class="lg-upd">🔄 الإصدار <b class="lg-v">${escapeHtml(_lgVersion())}</b> · آخر تحديث <b>${escapeHtml(_lgRelease())}</b></span></div>
         </div>`;
@@ -11748,7 +12081,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         loginSuccess(role);
     }
     function _lgKey(k) {
-        if (!document.getElementById('authScreen') || currentUser) return;
+        if (!document.getElementById('authScreen') || currentUser || _lgGate()) return; // ✅ b60-66
         if (_isLocked()) { _lgShowLock(); return; }
         const errEl = document.getElementById('authError');
         if (k === 'del') { _lgBuf = _lgBuf.slice(0, -1); _lgDots(); return; }
@@ -11770,6 +12103,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _lgOnKeydown(e) {
         if (!document.getElementById('authScreen') || currentUser) return;
         e.stopPropagation(); // لا يصل شيء إلى قارئ الباركود أو اختصارات البرنامج والقفل ظاهر
+        if (document.getElementById('lgGo')) { if (e.key === 'Enter' && e.target && /^lg_shop/.test(e.target.id || '')) { e.preventDefault(); if (e.target.id === 'lg_shopCodeInput' && !document.getElementById('lg_shopPwdInput').value) document.getElementById('lg_shopPwdInput').focus(); else _lgLink(); } return; } // ✅ b60-66: خانتا الربط
         const k = e.key;
         const now = Date.now(), fast = (now - _lgKeyT) < 30; _lgKeyT = now;
         // قارئ الباركود يكتب بسرعة لا يكتب بها إنسان — تُتجاهَل دفقته كاملةً ولا تُحسب محاولة
@@ -11812,12 +12146,14 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (lockBtn) lockBtn.style.display = 'inline-flex';
         if (lockBtn) lockBtn.title = role === 'owner' ? '👨‍💼 صاحب المحل — اضغط للقفل' : '👷 موظف — اضغط للقفل';
         applyPermissions(role);
+        if (_pwdNeed) setTimeout(() => _pwdAsk(true), 500); // ✅ b60-66
         logActivity('🔓', 'تم تسجيل الدخول كـ ' + (role === 'owner' ? 'صاحب المحل' : 'موظف'));
         _resetSessionTimer();
         if (role === 'owner') {
             // تحذير إذا لم توجد كلمة مرور مخزّنة (أي لم تُغيَّر بعد)
             const storedHash = localStorage.getItem('pos_pin_hash_owner');
-            if (!storedHash) {
+            if (!storedHash && getShopCode()) setTimeout(_pinForceTry, 500); // ✅ b60-66
+            else if (!storedHash) {
                 setTimeout(() => alert('تنبيه: كلمة مرور صاحب المحل لا تزال الافتراضية (' + _DEFAULT_PIN + '). يُرجى تغييرها من الإعدادات العامة > تغيير كلمات المرور.'), 700);
             }
         }
@@ -11921,6 +12257,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (!isOwnerCorrect) { errEl.textContent = '❌ كلمة المرور الحالية غير صحيحة'; return; }
         if (!newPin || newPin.length < 4) { errEl.textContent = '❌ كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل'; return; }
         if (newPin !== confirm2) { errEl.textContent = '❌ كلمة المرور الجديدة غير متطابقة'; return; }
+        if (newPin === _DEFAULT_PIN) { errEl.textContent = '❌ الرمز 5001 يعرفه الجميع، اختر غيره'; return; } // ✅ b60-66
         // ✅ b60-49: الدور يُعرف من الرمز ⇒ لا يتساوى رمزا المالك والموظّف، ولا يكون رمز أحدهما بدايةَ رمز الآخر
         const other = role === 'owner' ? 'employee' : 'owner';
         for (let k = 1; k <= newPin.length; k++) {
@@ -12113,7 +12450,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         v('newProductName', p.name || ''); v('newProductType', p.productType || 'unit'); _ensureCatOpt(p.category); v('newProductCategory', p.category || ''); v('newProductUnit', p.unit || '');
         v('newProductPrice', p.price != null ? p.price : ''); v('newProductWholesalePrice', p.wholesalePrice || ''); v('newProductMinStock', p.minStock || 0);
         if (_canSeeCost()) v('newProductCost', p.costPrice || '');
-        v('newProductStock', '0'); v('newProductNotes', ''); v('newProductBarcode', '');
+        v('newProductStock', '0'); v('newProductAka', p.aka || ''); v('newProductNotes', ''); v('newProductBarcode', '');
         document.getElementById('productModalTitle').innerHTML = '➕ منتج مشابه لـ «' + escapeHtml(String(p.name || '').slice(0, 40)) + '»';
         const w = document.getElementById('barcodeWarning');
         if (w) w.innerHTML = '<div style="background:#FFF4CC;border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:700;color:#7A5B00">📄 نُسخت البيانات — غيّر الاسم والسعر، وامسح الباركود الجديد. المخزون يبدأ 0.</div>';
@@ -12127,7 +12464,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _lkNorm(s) { return String(s || '').toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
     function _lkFind(q, exId) {
         q = String(q || '').trim(); if (!q) return [];
-        const n = _lkNorm(q), dig = /^\d+$/.test(q), out = [];
+        const n = _lkNorm(q), dig = /^\d+$/.test(q), out = [], _Q = _sQuery(q);
         products.forEach(p => {
             if (!p || (exId != null && String(p.id) === String(exId))) return;
             const bc = String(p.barcode || ''), nm = _lkNorm(p.name);
@@ -12136,6 +12473,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             else if (dig && q.length >= 3 && bc.includes(q)) sc = 2;
             else if (n.length >= 2 && nm.startsWith(n)) sc = 1;
             else if (n.length >= 2 && nm.includes(n)) sc = 3;
+            if (sc < 0 && !dig && n.length >= 2) { const h = _sHit(p, _Q); if (h) sc = 4; } // ✅ b60-67
             if (sc >= 0) out.push([sc, p]);
         });
         out.sort((a, b) => a[0] - b[0] || String(a[1].name || '').length - String(b[1].name || '').length);
@@ -12312,7 +12650,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         const low = phH && nt ? `<div class="pi2-two">${phH}${nt}</div>` : (phH || nt);
         mc.querySelector('.settings-section').innerHTML = `
             <div class="pi2-hd"><div class="pi2-t">🏷️ <span class="pi-sel">${escapeHtml(p.name)}</span><button type="button" class="pi-copy" data-copy="name" title="نسخ الاسم">📋 نسخ</button></div>
-              <div class="pi2-ch">${p.barcode ? `<span>📷 <bdi class="pi-sel">${escapeHtml(String(p.barcode))}</bdi><button type="button" class="pi-copy" data-copy="bc" title="نسخ الباركود">📋</button></span>` : ''}<span>🗂️ ${p.category ? escapeHtml(p.category) : 'بلا صنف'}</span><span>⚖️ ${w ? 'وزن' : (p.productType === 'cash' ? 'نقد' : 'قطعة')}</span>${p.unit ? `<span>📐 ${escapeHtml(p.unit)}</span>` : ''}</div></div>
+              <div class="pi2-ch">${p.barcode ? `<span>📷 <bdi class="pi-sel">${escapeHtml(String(p.barcode))}</bdi><button type="button" class="pi-copy" data-copy="bc" title="نسخ الباركود">📋</button></span>` : ''}<span>🗂️ ${p.category ? escapeHtml(p.category) : 'بلا صنف'}</span><span>⚖️ ${w ? 'وزن' : (p.productType === 'cash' ? 'نقد' : 'قطعة')}</span>${p.unit ? `<span>📐 ${escapeHtml(p.unit)}</span>` : ''}${p.aka ? `<span title="الاسم الدارج">🗣️ ${escapeHtml(p.aka)}</span>` : ''}</div></div>
             <div class="pi2-bd">${al.length ? '<div style="display:flex;flex-direction:column;gap:5px">' + al.join('') + '</div>' : ''}
               <div class="pi2-pr">${pr}</div>${mv}${low}</div>`;
         const del = document.getElementById('piDeleteBtn'); if (del) { del.textContent = '🗑️'; del.title = 'حذف المنتج'; }
@@ -12530,6 +12868,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         document.getElementById('newProductCategory').value = '';
         document.getElementById('newProductUnit').value = '';
         document.getElementById('newProductNotes').value = '';
+        document.getElementById('newProductAka').value = ''; document.getElementById('pmAkaIn').value = ''; _akaDraw();
         document.getElementById('newProductCost').value = '';
         document.getElementById('newProductStock').value = '0';
         document.getElementById('newProductMinStock').value = '0';
@@ -12553,6 +12892,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
             const minStock = parseFloat(document.getElementById('newProductMinStock').value) || 0;
             if (!bc || !nm || isNaN(pr)) { alert('املأ الحقول المطلوبة'); return; }
             products.push({ id: document.getElementById('newProductId').value, barcode: bc, name: nm, price: pr, wholesalePrice: wp, productType: type, category: cat, unit, notes, costPrice: cost, stock, minStock, _modified: _serverNow() });
+            { const ak = _pmRead('aka'); if (ak) products[products.length - 1].aka = ak; } // ✅ b60-67
             receptionSession[idx] = { ...receptionSession[idx], name: nm, type: 'existing', qty: stock, oldStock: 0 };
             saveAllData(); renderAllUI(); buildCategoryFilterBar(); checkLowStock();
             logActivity('➕', `تمت إضافة منتج من الاستلام: ${nm}`);
@@ -13614,8 +13954,8 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     function _rcSuggest(v) {
         const el = document.getElementById('rcSugg'); if (!el) return;
         v = String(v || '').trim().toLowerCase(); if (v.length < 2 || /^\d+$/.test(v)) { el.innerHTML = ''; return; }
-        const ms = products.filter(p => String(p.name || '').toLowerCase().includes(v)).slice(0, 6);
-        el.innerHTML = ms.map(p => `<button class="rc-pick" data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)}<small>${escapeHtml(p.barcode || '')} · ${formatPrice(p.price || 0)}</small></button>`).join('');
+        const hs = _sFind(products, v).slice(0, 6); // ✅ b60-67
+        el.innerHTML = hs.map(({ it: p, a }) => `<button class="rc-pick" data-id="${escapeHtml(String(p.id))}">${escapeHtml(p.name)} ${_akaChip(a)}<small>${escapeHtml(p.barcode || '')} · ${formatPrice(p.price || 0)}</small></button>`).join('');
         el.querySelectorAll('.rc-pick').forEach(b => b.onclick = () => { const sc = document.getElementById('rcScan'); if (sc) sc.value = ''; _rcShowProd(_rcProd(b.dataset.id)); });
     }
 
@@ -14626,6 +14966,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
     // تحقق من الرخصة عند البداية
     const _existingCode = getShopCode();
     if (_existingCode) {
+        try { localStorage.setItem('pos_linked_once', '1'); } catch(e) {} // ✅ b60-66: قبل أن يُنزع رمز محلّ موقوف
         setTimeout(() => {
             const inp = document.getElementById('shopCodeInput');
             if (inp) { inp.value = _existingCode; inp.type = 'password'; }
@@ -14644,6 +14985,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
                     return;
                 }
                 const lic = doc.data();
+                if (lic.pwd) localStorage.setItem(_SPWD_KEY, '1'); // ✅ b60-66
                 // تسجيل الدخول عبر Firebase Auth أولاً
                 if (lic.email && lic.password) {
                     try { await _auth.signInWithEmailAndPassword(lic.email, lic.password); }
