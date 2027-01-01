@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <!--
   ============================================================
+  IGH POS — الإصدار: b60-69 "جارٍ الرفع"
+    ✅ حفظٌ لم يصل خلال 5 ثوانٍ (واي فاي بلا إنترنت) ⇒ «⏳ جارٍ الرفع…» بدل «محفوظ/متصل» حتّى يصل أو يفشل (كانت تبقى نحو 31 ثانية).
+  ============================================================
   IGH POS — الإصدار: b60-68 "لا يقول محفوظ إلّا إن حُفظ"
     ✅ رفضت السحابة الحفظ ⇒ «⚠️ لم يُحفظ في السحابة»، أو لم يصل ⇒ «⏳ لم يُرفع بعد». تبقى حتّى ينجح حفظٌ فعلاً (_upBad)، والعمل يبقى في الجهاز ويُعاد رفعه.
     ✅ الجهاز الداخل بحسابٍ غير حساب متجره يعود إلى حسابه وحده فور الرفض (_upHeal)، بلا إعادة تشغيل.
@@ -2483,7 +2486,7 @@ body.dark-mode .stk-bulk-ask input{background:#0f172a;color:#e2e8f0;}
 </style>
     <script>
         // ✅ b60-2: رقم النسخة وتاريخها — المكان الوحيد. كل الشاشات والطباعة تقرأ من هنا.
-        const APP_VERSION = 'v1.5-b60-68';
+        const APP_VERSION = 'v1.5-b60-69';
         const APP_RELEASE_DATE = '2026-12-30';
         const APP_BUILD = 6061; // ✅ b60-19: رقم البناء للحارس (b60-20 ⇒ 6020) — يُرفع مع كل نسخة
         document.title = 'IGH-SOFT | IGH POS ' + APP_VERSION;
@@ -5375,7 +5378,26 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         } catch(e) { console.warn('[PAR POS] heal:', e && (e.code || e.message)); }
         finally { _upHealing = false; }
     }
+    // ✅ b60-69: الرفع طال ⇒ «جارٍ الرفع» لا «محفوظ». شاشة فقط: لا يغيّر الحفظ ولا مهلته. (1.5 ث انتظار + 3.5 = 5 ث من العمليّة)
+    const _UP_SLOW_MS = 3500, _UP_SLOW_TXT = '⏳ جارٍ الرفع…';
+    let _upSlow = 0, _upHeld = null; // _upHeld: آخر رسالة حُجبت أثناء الرفع
     async function _dxSave() {
+        let mine = false;
+        const t = setTimeout(() => {
+            mine = true; _upSlow++; if (_upBad) return; // بطاقة «لم يُرفع» أبلغ
+            const el = document.getElementById('cloudStatusIndicator');
+            if (el && _upSlow === 1) { _upHeld = [el.textContent, el.style.color]; _updateCloudStatus(_UP_SLOW_TXT, '#fbbf24'); }
+        }, _UP_SLOW_MS);
+        try { return await _dxSaveRun(); }
+        finally {
+            clearTimeout(t);
+            if (mine && --_upSlow === 0) {
+                const el = document.getElementById('cloudStatusIndicator'), h = _upHeld; _upHeld = null;
+                if (h && el && el.textContent === _UP_SLOW_TXT) _updateCloudStatus(h[0], h[1]);
+            }
+        }
+    }
+    async function _dxSaveRun() {
         if (_dxFrozen) return; // بعد تحضير التراجع
         const code = getShopCode();
         if (!code || typeof _db === 'undefined' || !_isOnline || _newerLock) { _queueSnapshot(); return; }
@@ -6464,6 +6486,7 @@ body.dark-mode .cart-card.scan-linked { background:#3b1a22 !important; }
         if (_newerLock) { msg = _NEWER_LOCK_MSG; color = '#b91c1c'; } // ✅ b60-19: رسالة الحارس تبقى ظاهرة
         else if (_pwdNeed) { msg = '🔑 كلمة السرّ'; color = '#b91c1c'; } // ✅ b60-66: تبقى حتّى تُدخَل، والضغط عليها يفتح النافذة
         else if (_upBad && /^(☁️|🔄 تم التحديث|⚠️ انقطع الاتصال)/.test(msg)) [msg, color] = _upLabel(); // ✅ b60-68
+        else if (_upSlow && /^(☁️|🔄 تم التحديث)/.test(msg)) { _upHeld = [msg, color]; msg = _UP_SLOW_TXT; color = '#fbbf24'; } // ✅ b60-69
         { const _b = !!_upBad && msg === _upLabel()[0]; document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.classList.toggle('up-bad', _b); el.classList.toggle('up-wait', _b && _upBad === 'wait'); }); }
         document.querySelectorAll('#cloudStatusIndicator').forEach(el => { el.textContent = msg; el.style.color = color; if (_pwdNeed || el._pw) { el._pw = _pwdNeed; el.style.cursor = _pwdNeed ? 'pointer' : ''; el.onclick = _pwdNeed ? () => _pwdAsk(true) : null; } });
     }
